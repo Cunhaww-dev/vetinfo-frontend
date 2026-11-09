@@ -1,0 +1,17 @@
+import type { components } from '@/types/api'
+
+// Nomes curtos para os tipos gerados do OpenAPI (src/types/api.d.ts).
+// Para atualizar: suba o backend e rode `pnpm api:types`.
+type Schemas = components['schemas']
+
+export type User = Schemas['User']
+export type UserType = User['type']
+export type Species = Schemas['Species']
+export type Breed = Schemas['Breed']
+export type Guardian = Schemas['Guardian']
+export type Address = Schemas['Address']
+export type Patient = Schemas['Patient']
+export type Visit = Schemas['Visit']
+export type VitalSigns = Schemas['VitalSigns']
+export type Soap = Schemas['Soap']
+export type LatestVitalSigns = Schemas['LatestVitalSigns']
