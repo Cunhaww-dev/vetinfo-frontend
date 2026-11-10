@@ -82,8 +82,8 @@ interface VisitFormProps {
 const numberText = (value: number | null | undefined) =>
   value == null ? '' : formatNumber(value)
 
-const toFormValues = (visit?: Visit): VisitValues => ({
-  visitedAt: toDateTimeInput(visit ? new Date(visit.visitedAt) : new Date()),
+const toFormValues = (now: string, visit?: Visit): VisitValues => ({
+  visitedAt: visit ? toDateTimeInput(new Date(visit.visitedAt)) : now,
   weightKg: numberText(visit?.vitalSigns.weightKg),
   temperatureC: numberText(visit?.vitalSigns.temperatureC),
   heartRate: numberText(visit?.vitalSigns.heartRate),
@@ -94,12 +94,23 @@ const toFormValues = (visit?: Visit): VisitValues => ({
   plan: visit?.soap.plan ?? '',
 })
 
-const toInput = (values: VisitValues, visit?: Visit): VisitInput => ({
-  // O input não tem segundos. Se a data não mudou, manda a original.
-  visitedAt:
-    visit && values.visitedAt === toDateTimeInput(new Date(visit.visitedAt))
-      ? visit.visitedAt
-      : new Date(values.visitedAt).toISOString(),
+// O campo de hora não tem segundos. Se a pessoa não mexeu na data:
+// - no atendimento novo, vale o momento de salvar, com segundos. Sem isso,
+//   2 atendimentos no mesmo minuto empatam, e o "último" fica errado.
+// - na edição, vale a data original.
+const toVisitedAt = (value: string, now: string, visit?: Visit) => {
+  if (!visit && value === now) return new Date().toISOString()
+  if (visit && value === toDateTimeInput(new Date(visit.visitedAt)))
+    return visit.visitedAt
+  return new Date(value).toISOString()
+}
+
+const toInput = (
+  values: VisitValues,
+  now: string,
+  visit?: Visit,
+): VisitInput => ({
+  visitedAt: toVisitedAt(values.visitedAt, now, visit),
   vitalSigns: {
     weightKg: parseDecimal(values.weightKg),
     temperatureC: parseDecimal(values.temperatureC),
@@ -125,6 +136,8 @@ export const VisitForm = ({
   onSubmit,
   onCancel,
 }: VisitFormProps) => {
+  // A hora de abrir a tela: valor inicial e limite do campo de data
+  const [now] = useState(() => toDateTimeInput(new Date()))
   const {
     register,
     control,
@@ -133,10 +146,8 @@ export const VisitForm = ({
     formState: { errors },
   } = useForm<VisitValues>({
     resolver: zodResolver(visitSchema),
-    defaultValues: toFormValues(visit),
+    defaultValues: toFormValues(now, visit),
   })
-  // A hora de abrir a tela é o limite do campo de data
-  const [now] = useState(() => toDateTimeInput(new Date()))
 
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
   // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
@@ -148,7 +159,7 @@ export const VisitForm = ({
 
   return (
     <form
-      onSubmit={handleSubmit((values) => onSubmit(toInput(values, visit)))}
+      onSubmit={handleSubmit((values) => onSubmit(toInput(values, now, visit)))}
       className="flex flex-col gap-5"
       noValidate
     >
