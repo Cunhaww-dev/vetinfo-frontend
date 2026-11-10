@@ -8,6 +8,17 @@ import { queryClient } from '@/lib/query-client'
 import { routeTree } from './routeTree.gen'
 import './index.css'
 
+// A 1ª versão do "Atendidos há pouco" (PR #12) guardava nomes de pacientes
+// no localStorage. Agora a lista vem do backend, e estas chaves velhas saem.
+// Dá para apagar este bloco depois do MVP.
+try {
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith('vetinfo:recent-patients:'))
+    .forEach((key) => localStorage.removeItem(key))
+} catch {
+  // Sem acesso ao localStorage (aba anônima): não tem nada para limpar
+}
+
 const router = createRouter({
   routeTree,
   context: { queryClient },
