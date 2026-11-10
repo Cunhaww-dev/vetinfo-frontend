@@ -17,7 +17,10 @@ export const queryClient: QueryClient = new QueryClient({
     queries: {
       // Dado de prontuário muda pouco: 30 segundos sem buscar de novo
       staleTime: 30_000,
-      retry: 1,
+      // Erro 4xx (não existe, sem permissão) não melhora repetindo.
+      // Só repete uma vez quando a API cai (5xx) ou a rede falha.
+      retry: (failureCount, error) =>
+        failureCount < 1 && !(error instanceof ApiError && error.status < 500),
       refetchOnWindowFocus: false,
     },
   },

@@ -11,7 +11,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => (
     <>
       <Outlet />
-      <Toaster position="top-right" />
+      {/* Embaixo, para não cobrir os botões do topo das telas */}
+      <Toaster position="bottom-right" />
     </>
   ),
 })

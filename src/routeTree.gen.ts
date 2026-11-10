@@ -13,6 +13,10 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/index'
+import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
+import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
+import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -33,16 +37,46 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGuardiansIndexRoute = AppGuardiansIndexRouteImport.update({
+  id: '/guardians/',
+  path: '/guardians/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGuardiansNewRoute = AppGuardiansNewRouteImport.update({
+  id: '/guardians/new',
+  path: '/guardians/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGuardiansGuardianIdIndexRoute =
+  AppGuardiansGuardianIdIndexRouteImport.update({
+    id: '/guardians/$guardianId/',
+    path: '/guardians/$guardianId/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppGuardiansGuardianIdEditRoute =
+  AppGuardiansGuardianIdEditRouteImport.update({
+    id: '/guardians/$guardianId/edit',
+    path: '/guardians/$guardianId/edit',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/guardians/new': typeof AppGuardiansNewRoute
+  '/guardians/': typeof AppGuardiansIndexRoute
+  '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/': typeof AppIndexRoute
+  '/guardians/new': typeof AppGuardiansNewRoute
+  '/guardians': typeof AppGuardiansIndexRoute
+  '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/guardians/$guardianId': typeof AppGuardiansGuardianIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -50,13 +84,40 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/guardians/new': typeof AppGuardiansNewRoute
+  '/_app/guardians/': typeof AppGuardiansIndexRoute
+  '/_app/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/_app/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/guardians/new'
+    | '/guardians/'
+    | '/guardians/$guardianId/edit'
+    | '/guardians/$guardianId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/register' | '/'
-  id: '__root__' | '/_app' | '/login' | '/register' | '/_app/'
+  to:
+    | '/login'
+    | '/register'
+    | '/'
+    | '/guardians/new'
+    | '/guardians'
+    | '/guardians/$guardianId/edit'
+    | '/guardians/$guardianId'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/login'
+    | '/register'
+    | '/_app/'
+    | '/_app/guardians/new'
+    | '/_app/guardians/'
+    | '/_app/guardians/$guardianId/edit'
+    | '/_app/guardians/$guardianId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,15 +156,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/guardians/': {
+      id: '/_app/guardians/'
+      path: '/guardians'
+      fullPath: '/guardians/'
+      preLoaderRoute: typeof AppGuardiansIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/guardians/new': {
+      id: '/_app/guardians/new'
+      path: '/guardians/new'
+      fullPath: '/guardians/new'
+      preLoaderRoute: typeof AppGuardiansNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/guardians/$guardianId/': {
+      id: '/_app/guardians/$guardianId/'
+      path: '/guardians/$guardianId'
+      fullPath: '/guardians/$guardianId/'
+      preLoaderRoute: typeof AppGuardiansGuardianIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/guardians/$guardianId/edit': {
+      id: '/_app/guardians/$guardianId/edit'
+      path: '/guardians/$guardianId/edit'
+      fullPath: '/guardians/$guardianId/edit'
+      preLoaderRoute: typeof AppGuardiansGuardianIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
+  AppGuardiansNewRoute: typeof AppGuardiansNewRoute
+  AppGuardiansIndexRoute: typeof AppGuardiansIndexRoute
+  AppGuardiansGuardianIdEditRoute: typeof AppGuardiansGuardianIdEditRoute
+  AppGuardiansGuardianIdIndexRoute: typeof AppGuardiansGuardianIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
+  AppGuardiansNewRoute: AppGuardiansNewRoute,
+  AppGuardiansIndexRoute: AppGuardiansIndexRoute,
+  AppGuardiansGuardianIdEditRoute: AppGuardiansGuardianIdEditRoute,
+  AppGuardiansGuardianIdIndexRoute: AppGuardiansGuardianIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

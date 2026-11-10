@@ -1,0 +1,43 @@
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { PageHeader } from '@/components/page-header'
+import { GuardianForm } from '@/features/guardians/components/guardian-form'
+import { useCreateGuardian } from '@/features/guardians/hooks'
+
+export const Route = createFileRoute('/_app/guardians/new')({
+  component: NewGuardianPage,
+})
+
+function NewGuardianPage() {
+  const navigate = useNavigate()
+  const createGuardian = useCreateGuardian()
+
+  return (
+    <div className="animate-fade-up mx-auto max-w-3xl">
+      <PageHeader
+        title="Novo tutor"
+        description="Só o nome é obrigatório. O resto você completa quando quiser."
+      />
+      <GuardianForm
+        submitLabel="Cadastrar tutor"
+        isPending={createGuardian.isPending}
+        error={createGuardian.error}
+        onCancel={() => navigate({ to: '/guardians' })}
+        onSubmit={({ contact, address }) =>
+          createGuardian.mutate(
+            { ...contact, address },
+            {
+              onSuccess: (guardian) => {
+                toast.success('Tutor cadastrado')
+                navigate({
+                  to: '/guardians/$guardianId',
+                  params: { guardianId: guardian.id },
+                })
+              },
+            },
+          )
+        }
+      />
+    </div>
+  )
+}
