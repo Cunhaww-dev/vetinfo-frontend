@@ -8,6 +8,7 @@ import {
   createVisit,
   getLatestVitalSigns,
   getVisit,
+  listRecentPatients,
   listVisits,
   updateVisit,
   type VisitInput,
@@ -25,6 +26,12 @@ export const visitQuery = (visitId: string) =>
     queryKey: ['visits', visitId],
     queryFn: () => getVisit(visitId),
   })
+
+// A chave começa com 'visits': um atendimento novo ou editado já atualiza a lista
+export const recentPatientsQuery = queryOptions({
+  queryKey: ['visits', 'recent'],
+  queryFn: () => listRecentPatients(3),
+})
 
 export const latestVitalSignsQuery = (patientId: string) =>
   queryOptions({
