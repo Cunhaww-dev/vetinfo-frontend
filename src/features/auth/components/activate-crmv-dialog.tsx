@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { BadgeCheck, Loader2 } from 'lucide-react'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -13,7 +12,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { CRMV_FORMAT_MESSAGE, isValidCrmv, normalizeCrmv } from '../crmv'
@@ -25,10 +23,18 @@ const crmvSchema = z.object({
 
 type CrmvValues = z.infer<typeof crmvSchema>
 
+interface ActivateCrmvDialogProps {
+  // Quem abre é o menu do usuário, na sidebar
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
 // O estudante que se formou ativa o CRMV e vira veterinário.
 // Não tem volta (regra do backend), por isso o aviso antes do botão.
-export const ActivateCrmvDialog = () => {
-  const [open, setOpen] = useState(false)
+export const ActivateCrmvDialog = ({
+  open,
+  onOpenChange,
+}: ActivateCrmvDialogProps) => {
   const activateCrmv = useActivateCrmv()
   const {
     register,
@@ -42,7 +48,7 @@ export const ActivateCrmvDialog = () => {
 
   // Fechar limpa o campo e o erro da última tentativa
   const changeOpen = (next: boolean) => {
-    setOpen(next)
+    onOpenChange(next)
     if (next) return
     reset()
     activateCrmv.reset()
@@ -50,14 +56,6 @@ export const ActivateCrmvDialog = () => {
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogTrigger asChild>
-        <button
-          type="button"
-          className="text-brand-600 text-[11px] font-semibold hover:underline"
-        >
-          Ativar CRMV
-        </button>
-      </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form
           noValidate

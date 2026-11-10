@@ -6,10 +6,11 @@ interface LogoProps {
 
 export const Logo = ({ subtitle = 'Prontuário digital' }: LogoProps) => (
   <div className="flex items-center gap-2.5">
-    <div className="bg-brand-500 shadow-brand flex size-9.5 items-center justify-center rounded-xl">
+    <div className="bg-brand-500 shadow-brand flex size-9.5 shrink-0 items-center justify-center rounded-xl">
       <PawPrint className="size-5 fill-white" />
     </div>
-    <div className="leading-tight">
+    {/* Na sidebar fechada (só ícones), fica só a pata */}
+    <div className="leading-tight group-data-[collapsible=icon]:hidden">
       <p className="text-foreground text-lg font-extrabold tracking-tight">
         VetInfo
       </p>
