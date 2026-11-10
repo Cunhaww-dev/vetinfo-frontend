@@ -15,6 +15,7 @@ export type Visit = Schemas['Visit']
 export type VitalSigns = Schemas['VitalSigns']
 export type Soap = Schemas['Soap']
 export type LatestVitalSigns = Schemas['LatestVitalSigns']
+export type RecentPatient = Schemas['RecentPatient']
 
 // Montados no front a partir das rotas do catálogo (features/catalog).
 // Ficam aqui porque mais de uma feature usa.
