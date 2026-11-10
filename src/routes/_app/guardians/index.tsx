@@ -4,11 +4,13 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { GuardianList } from '@/features/guardians/components/guardian-list'
 import { guardiansQuery } from '@/features/guardians/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/guardians/')({
   // Busca a lista antes de abrir a tela. Com o preload do router, a busca
   // começa quando o mouse passa em cima do link.
   loader: ({ context }) => context.queryClient.ensureQueryData(guardiansQuery),
+  head: () => pageTitle('Tutores'),
   component: GuardiansPage,
 })
 

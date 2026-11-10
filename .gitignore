@@ -26,3 +26,6 @@ dist-ssr
 
 # Prints e logs do Playwright (teste local)
 .playwright-mcp
+
+# Arquivos temporários do plugin do TanStack Router
+.tanstack

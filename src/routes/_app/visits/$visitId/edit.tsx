@@ -6,12 +6,18 @@ import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitForm } from '@/features/visits/components/visit-form'
 import { useUpdateVisit, useVisit, visitQuery } from '@/features/visits/hooks'
 import { formatDateTime } from '@/lib/format'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/visits/$visitId/edit')({
   loader: async ({ context: { queryClient }, params }) => {
     const visit = await queryClient.ensureQueryData(visitQuery(params.visitId))
-    await queryClient.ensureQueryData(patientQuery(visit.patientId))
+    // O paciente volta para o título da aba
+    return queryClient.ensureQueryData(patientQuery(visit.patientId))
   },
+  head: ({ loaderData }) =>
+    pageTitle(
+      loaderData ? `Editar atendimento de ${loaderData.name}` : 'Atendimento',
+    ),
   component: EditVisitPage,
 })
 

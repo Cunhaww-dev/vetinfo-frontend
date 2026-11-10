@@ -101,6 +101,19 @@
       transform: translateY(0);
     }
   }
+
+  /* Barra fina no topo enquanto a próxima tela carrega. O atraso de 150ms
+     evita que ela pisque quando a tela já está no cache. */
+  --animate-loading-bar: loading-bar 1.1s ease-in-out 150ms infinite both;
+
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 }
 
 :root {
