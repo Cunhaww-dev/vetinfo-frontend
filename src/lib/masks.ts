@@ -25,11 +25,24 @@ export const maskPhone = (value: string) => {
   return phone.replace(/(\d{2})(\d)/, '($1) $2').replace(split, '$1-$2')
 }
 
-// Aplica a máscara no campo antes do React Hook Form ler o valor.
-// Uso: <Input {...withMask(register('cpf'), maskCpf)} />
 // O microchip ISO 11784, usado no Brasil, tem 15 números e nenhum separador
 export const maskMicrochip = (value: string) => digits(value, 15)
 
+// Número com até 2 casas depois da vírgula: "12,5". O ponto vira vírgula.
+export const maskDecimal = (value: string) => {
+  const [whole, ...rest] = value
+    .replace('.', ',')
+    .replace(/[^\d,]/g, '')
+    .split(',')
+  if (rest.length === 0) return whole.slice(0, 4)
+  return `${whole.slice(0, 4)},${rest.join('').slice(0, 2)}`
+}
+
+// Número inteiro de até 3 dígitos (frequência cardíaca e respiratória)
+export const maskInteger = (value: string) => digits(value, 3)
+
+// Aplica a máscara no campo antes do React Hook Form ler o valor.
+// Uso: <Input {...withMask(register('cpf'), maskCpf)} />
 export const withMask = (
   field: UseFormRegisterReturn,
   mask: (value: string) => string,

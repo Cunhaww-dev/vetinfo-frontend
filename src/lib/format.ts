@@ -53,3 +53,16 @@ export const normalizeText = (text: string) =>
 
 // Campo vazio vira null: é assim que a API entende "sem valor"
 export const emptyToNull = (value: string) => value.trim() || null
+
+// 12.5 vira "12,5". O número clínico aparece com vírgula, como no Brasil.
+export const formatNumber = (value: number) => value.toLocaleString('pt-BR')
+
+// "12,5" ou "12.5" vira 12.5. Texto vazio vira null.
+export const parseDecimal = (value: string) => {
+  const text = value.trim().replace(',', '.')
+  return text ? Number(text) : null
+}
+
+// Data e hora local no formato do <input type="datetime-local"> (2026-11-10T14:30)
+export const toDateTimeInput = (date: Date) =>
+  date.toLocaleString('sv-SE').replace(' ', 'T').slice(0, 16)
