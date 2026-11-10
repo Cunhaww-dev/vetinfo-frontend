@@ -297,6 +297,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/visits/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pacientes atendidos há pouco
+         * @description Um item por paciente, com o atendimento mais novo dele, do mais novo para o mais velho. Serve para a lista "atendidos há pouco" da sidebar. Sem atendimentos, a lista vem vazia.
+         */
+        get: operations["listRecentPatients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/visits/{visitId}": {
         parameters: {
             query?: never;
@@ -401,6 +421,11 @@ export interface components {
             birthDate: string;
             /** @description Só o endereço atual */
             address: components["schemas"]["Address"] | null;
+            /**
+             * Format: date-time
+             * @description Data do cadastro
+             */
+            createdAt: string;
         };
         Address: {
             /** @example Rua das Flores */
@@ -440,6 +465,11 @@ export interface components {
             /** @example 2020-05-31 */
             birthDate: string | null;
             microchip: string | null;
+            /**
+             * Format: date-time
+             * @description Data do cadastro
+             */
+            createdAt: string;
         };
         Visit: {
             /**
@@ -502,6 +532,29 @@ export interface components {
             /** @example 24 */
             respiratoryRate: number | null;
         } | null;
+        RecentPatient: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            visitId: string;
+            /** Format: date-time */
+            visitedAt: string;
+            patient: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                breedId: string;
+            };
+        };
     };
     responses: never;
     parameters: never;
@@ -1484,6 +1537,38 @@ export interface operations {
             };
             /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listRecentPatients: {
+        parameters: {
+            query?: {
+                /** @description Quantos pacientes, de 1 a 10. O padrão é 3 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os pacientes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentPatient"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -52,6 +52,11 @@ export const useUpdatePatient = (patientId: string) => {
 
   return useMutation({
     mutationFn: (input: PatientInput) => updatePatient(patientId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['patients'] }),
+        // A lista "Atendidos há pouco" da sidebar mostra o nome do paciente
+        queryClient.invalidateQueries({ queryKey: ['visits', 'recent'] }),
+      ]),
   })
 }

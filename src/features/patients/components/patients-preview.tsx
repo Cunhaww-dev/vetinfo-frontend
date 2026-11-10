@@ -15,13 +15,17 @@ interface PatientsPreviewProps {
   guardians: Guardian[]
 }
 
-// Os primeiros pacientes, na home. A API não tem data de criação,
-// então a ordem é a da lista (por nome). Ver o backlog do backend.
+// Os últimos pacientes cadastrados, na home. A API devolve a lista por
+// nome, então a ordem por data do cadastro (createdAt) é feita aqui.
 export const PatientsPreview = ({
   catalog,
   guardians,
 }: PatientsPreviewProps) => {
   const patients = usePatients()
+  // O texto ISO da data compara direto: o maior é o mais novo
+  const newestFirst = [...patients].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  )
   const guardianNames = new Map(guardians.map((g) => [g.id, g.name]))
 
   return (
@@ -64,7 +68,7 @@ export const PatientsPreview = ({
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {patients.slice(0, PREVIEW_SIZE).map((patient) => (
+          {newestFirst.slice(0, PREVIEW_SIZE).map((patient) => (
             <PatientCard
               key={patient.id}
               patient={patient}

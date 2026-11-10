@@ -5,6 +5,7 @@ import {
   type LinkProps,
 } from '@tanstack/react-router'
 import { House, PawPrint, Users, type LucideIcon } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { NavUser } from '@/components/layout/nav-user'
@@ -23,8 +24,8 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { useCurrentUser } from '@/features/auth/hooks'
-import { useRecentPatients } from '@/features/patients/recent'
+import { catalogQuery } from '@/features/catalog/hooks'
+import { recentPatientsQuery } from '@/features/visits/hooks'
 
 interface NavItem {
   label: string
@@ -68,7 +69,7 @@ interface NavLinkProps {
   label: string
   isActive: boolean
   // O fundo e a barrinha marcam só a seção (Início, Pacientes, Tutores).
-  // Nos recentes, o ativo fica só com o texto verde: 2 barras disputariam o olho.
+  // Nos atendidos há pouco, o ativo fica só com o texto verde: 2 barras disputariam o olho.
   withIndicator?: boolean
   children: ReactNode
   link: Pick<LinkProps, 'to' | 'params'>
@@ -104,9 +105,13 @@ const NavLink = ({
 
 const groupLabelClass = 'text-grey-500 text-[11px] font-bold'
 
+// "Atendidos há pouco": os 3 pacientes com o atendimento mais novo (rota do back).
+// useQuery, e não a versão suspense: a sidebar não segura a tela enquanto carrega.
+// Ela só aparece quando os dados chegam.
 const RecentPatients = () => {
-  const user = useCurrentUser()
-  const recent = useRecentPatients(user.id)
+  const { data: recent = [] } = useQuery(recentPatientsQuery)
+  // O item só traz o breedId. A espécie (para o ícone) vem do catálogo.
+  const { data: catalog } = useQuery(catalogQuery)
   const matchRoute = useMatchRoute()
 
   if (recent.length === 0) return null
@@ -114,10 +119,10 @@ const RecentPatients = () => {
   return (
     <SidebarGroup className="px-3">
       <SidebarGroupLabel className={groupLabelClass}>
-        Abertos há pouco
+        Atendidos há pouco
       </SidebarGroupLabel>
       <SidebarMenu>
-        {recent.map((patient) => (
+        {recent.map(({ patient }) => (
           <NavLink
             key={patient.id}
             label={patient.name}
@@ -133,7 +138,11 @@ const RecentPatients = () => {
               params: { patientId: patient.id },
             }}
           >
-            <SpeciesIcon species={patient.species} />
+            <SpeciesIcon
+              species={
+                catalog?.byBreedId.get(patient.breedId)?.species.name ?? ''
+              }
+            />
             <span>{patient.name}</span>
           </NavLink>
         ))}
