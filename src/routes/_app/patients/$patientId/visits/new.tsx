@@ -1,0 +1,61 @@
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { BackLink } from '@/components/back-link'
+import { PageHeader } from '@/components/page-header'
+import { patientQuery, usePatient } from '@/features/patients/hooks'
+import { VisitForm } from '@/features/visits/components/visit-form'
+import {
+  latestVitalSignsQuery,
+  useCreateVisit,
+  useLatestVitalSigns,
+} from '@/features/visits/hooks'
+
+export const Route = createFileRoute('/_app/patients/$patientId/visits/new')({
+  loader: ({ context: { queryClient }, params }) =>
+    Promise.all([
+      queryClient.ensureQueryData(patientQuery(params.patientId)),
+      queryClient.ensureQueryData(latestVitalSignsQuery(params.patientId)),
+    ]),
+  component: NewVisitPage,
+})
+
+function NewVisitPage() {
+  const { patientId } = Route.useParams()
+  const navigate = useNavigate()
+  const patient = usePatient(patientId)
+  const latest = useLatestVitalSigns(patientId)
+  const createVisit = useCreateVisit(patientId)
+
+  const goToPatient = () =>
+    navigate({ to: '/patients/$patientId', params: { patientId } })
+
+  return (
+    <div className="animate-fade-up mx-auto max-w-3xl">
+      <BackLink to="/patients/$patientId" params={{ patientId }}>
+        {patient.name}
+      </BackLink>
+      <PageHeader
+        title="Novo atendimento"
+        description={`${patient.name}. Preencha só o que você mediu ou observou.`}
+      />
+      <VisitForm
+        latest={latest}
+        submitLabel="Registrar atendimento"
+        isPending={createVisit.isPending}
+        error={createVisit.error}
+        onCancel={goToPatient}
+        onSubmit={(input) =>
+          createVisit.mutate(input, {
+            onSuccess: (visit) => {
+              toast.success('Atendimento registrado')
+              navigate({
+                to: '/visits/$visitId',
+                params: { visitId: visit.id },
+              })
+            },
+          })
+        }
+      />
+    </div>
+  )
+}

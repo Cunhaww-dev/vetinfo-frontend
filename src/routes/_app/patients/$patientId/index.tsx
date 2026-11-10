@@ -4,6 +4,8 @@ import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery } from '@/features/patients/hooks'
+import { VisitHistory } from '@/features/visits/components/visit-history'
+import { patientVisitsQuery } from '@/features/visits/hooks'
 
 export const Route = createFileRoute('/_app/patients/$patientId/')({
   loader: ({ context: { queryClient }, params }) =>
@@ -11,6 +13,7 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
       queryClient.ensureQueryData(patientQuery(params.patientId)),
       queryClient.ensureQueryData(catalogQuery),
       queryClient.ensureQueryData(guardiansQuery),
+      queryClient.ensureQueryData(patientVisitsQuery(params.patientId)),
     ]),
   component: PatientPage,
 })
@@ -28,6 +31,7 @@ function PatientPage() {
         catalog={catalog}
         guardians={guardians}
       />
+      <VisitHistory patientId={patientId} />
     </div>
   )
 }
