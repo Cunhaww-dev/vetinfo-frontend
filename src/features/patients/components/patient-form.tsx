@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { Controller, useForm, type DefaultValues } from 'react-hook-form'
 import { z } from 'zod'
 import { ChoiceGroup } from '@/components/choice-group'
+import { DatePicker } from '@/components/date-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -264,12 +265,19 @@ export const PatientForm = ({
             error={errors.birthDate?.message}
             hint="Opcional. Se não souber o dia, use uma data aproximada."
           >
-            <Input
-              id="birthDate"
-              type="date"
-              max={todayIso()}
-              aria-invalid={!!errors.birthDate}
-              {...register('birthDate')}
+            <Controller
+              control={control}
+              name="birthDate"
+              render={({ field }) => (
+                <DatePicker
+                  id="birthDate"
+                  value={field.value}
+                  onChange={field.onChange}
+                  fromYear={1990}
+                  invalid={!!errors.birthDate}
+                  clearable
+                />
+              )}
             />
           </FormField>
 

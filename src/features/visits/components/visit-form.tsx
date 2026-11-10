@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { History, Loader2 } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { DateTimePicker } from '@/components/date-time-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -126,6 +127,7 @@ export const VisitForm = ({
 }: VisitFormProps) => {
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     formState: { errors },
@@ -158,12 +160,18 @@ export const VisitForm = ({
             required
             error={errors.visitedAt?.message}
           >
-            <Input
-              id="visitedAt"
-              type="datetime-local"
-              max={now}
-              aria-invalid={!!errors.visitedAt}
-              {...register('visitedAt')}
+            <Controller
+              control={control}
+              name="visitedAt"
+              render={({ field }) => (
+                <DateTimePicker
+                  id="visitedAt"
+                  value={field.value}
+                  onChange={field.onChange}
+                  max={now}
+                  invalid={!!errors.visitedAt}
+                />
+              )}
             />
           </FormField>
         </div>

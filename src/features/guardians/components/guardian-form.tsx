@@ -3,6 +3,7 @@ import { Loader2, MapPin, Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { DatePicker } from '@/components/date-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -216,12 +217,17 @@ export const GuardianForm = ({
             required
             error={errors.birthDate?.message}
           >
-            <Input
-              id="birthDate"
-              type="date"
-              max={todayIso()}
-              aria-invalid={!!errors.birthDate}
-              {...register('birthDate')}
+            <Controller
+              control={control}
+              name="birthDate"
+              render={({ field }) => (
+                <DatePicker
+                  id="birthDate"
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={!!errors.birthDate}
+                />
+              )}
             />
           </FormField>
           <FormField
