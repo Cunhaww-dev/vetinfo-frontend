@@ -1,9 +1,8 @@
-import { useCurrentUser } from '@/features/auth/hooks'
 import { StudentBadge } from '@/components/student-badge'
+import { ActivateCrmvDialog } from '@/features/auth/components/activate-crmv-dialog'
+import { formatCrmv } from '@/features/auth/crmv'
+import { useCurrentUser } from '@/features/auth/hooks'
 import { initials } from '@/lib/format'
-
-// "SP12345" vira "CRMV-SP 12345", como no Design System
-const formatCrmv = (crmv: string) => `CRMV-${crmv.slice(0, 2)} ${crmv.slice(2)}`
 
 export const UserCard = () => {
   const user = useCurrentUser()
@@ -22,8 +21,10 @@ export const UserCard = () => {
             {formatCrmv(user.crmv)}
           </p>
         ) : (
-          <div className="mt-0.5">
+          <div className="mt-0.5 flex items-center gap-2">
             <StudentBadge />
+            {/* O estudante que se formou ativa o CRMV por aqui */}
+            <ActivateCrmvDialog />
           </div>
         )}
       </div>
