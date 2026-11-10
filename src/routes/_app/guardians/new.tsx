@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { GuardianForm } from '@/features/guardians/components/guardian-form'
 import { useCreateGuardian } from '@/features/guardians/hooks'
@@ -13,6 +14,10 @@ export const Route = createFileRoute('/_app/guardians/new')({
 function NewGuardianPage() {
   const navigate = useNavigate()
   const createGuardian = useCreateGuardian()
+  useBreadcrumb([
+    { label: 'Tutores', to: '/guardians' },
+    { label: 'Novo tutor' },
+  ])
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">

@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { BackLink } from '@/components/back-link'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitForm } from '@/features/visits/components/visit-form'
 import { useUpdateVisit, useVisit, visitQuery } from '@/features/visits/hooks'
-import { formatDateTime } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/visits/$visitId/edit')({
@@ -27,15 +27,26 @@ function EditVisitPage() {
   const visit = useVisit(visitId)
   const patient = usePatient(visit.patientId)
   const updateVisit = useUpdateVisit(visitId)
+  useBreadcrumb([
+    { label: 'Pacientes', to: '/patients' },
+    {
+      label: patient.name,
+      to: '/patients/$patientId',
+      params: { patientId: patient.id },
+    },
+    {
+      label: `Atendimento de ${formatDate(visit.visitedAt)}`,
+      to: '/visits/$visitId',
+      params: { visitId },
+    },
+    { label: 'Editar' },
+  ])
 
   const goToDetails = () =>
     navigate({ to: '/visits/$visitId', params: { visitId } })
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
-      <BackLink to="/visits/$visitId" params={{ visitId }}>
-        Atendimento de {formatDateTime(visit.visitedAt)}
-      </BackLink>
       <PageHeader title="Editar atendimento" description={patient.name} />
       <VisitForm
         visit={visit}

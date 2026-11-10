@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { BackLink } from '@/components/back-link'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitForm } from '@/features/visits/components/visit-form'
@@ -32,15 +32,17 @@ function NewVisitPage() {
   const patient = usePatient(patientId)
   const latest = useLatestVitalSigns(patientId)
   const createVisit = useCreateVisit(patientId)
+  useBreadcrumb([
+    { label: 'Pacientes', to: '/patients' },
+    { label: patient.name, to: '/patients/$patientId', params: { patientId } },
+    { label: 'Novo atendimento' },
+  ])
 
   const goToPatient = () =>
     navigate({ to: '/patients/$patientId', params: { patientId } })
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
-      <BackLink to="/patients/$patientId" params={{ patientId }}>
-        {patient.name}
-      </BackLink>
       <PageHeader
         title="Novo atendimento"
         description={`${patient.name}. Preencha só o que você mediu ou observou.`}

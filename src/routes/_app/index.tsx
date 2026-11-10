@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { QuickActions } from '@/components/layout/quick-actions'
 import { WelcomeBanner } from '@/components/layout/welcome-banner'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/_app/')({
 function HomePage() {
   const catalog = useCatalog()
   const guardians = useGuardians()
+  useBreadcrumb([{ label: 'Início' }])
 
   return (
     <div className="animate-fade-up flex flex-col gap-6">

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { BackLink } from '@/components/back-link'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import type { AddressInput } from '@/features/guardians/api'
 import { GuardianForm } from '@/features/guardians/components/guardian-form'
@@ -33,15 +33,21 @@ function EditGuardianPage() {
   const navigate = useNavigate()
   const guardian = useGuardian(guardianId)
   const updateGuardian = useUpdateGuardian(guardianId)
+  useBreadcrumb([
+    { label: 'Tutores', to: '/guardians' },
+    {
+      label: guardian.name,
+      to: '/guardians/$guardianId',
+      params: { guardianId },
+    },
+    { label: 'Editar' },
+  ])
 
   const goToDetails = () =>
     navigate({ to: '/guardians/$guardianId', params: { guardianId } })
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
-      <BackLink to="/guardians/$guardianId" params={{ guardianId }}>
-        {guardian.name}
-      </BackLink>
       <PageHeader title="Editar tutor" />
       <GuardianForm
         guardian={guardian}

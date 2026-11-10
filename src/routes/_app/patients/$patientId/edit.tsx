@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { BackLink } from '@/components/back-link'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
@@ -31,15 +31,17 @@ function EditPatientPage() {
   const updatePatient = useUpdatePatient(patientId)
   const catalog = useCatalog()
   const guardians = useGuardians()
+  useBreadcrumb([
+    { label: 'Pacientes', to: '/patients' },
+    { label: patient.name, to: '/patients/$patientId', params: { patientId } },
+    { label: 'Editar' },
+  ])
 
   const goToDetails = () =>
     navigate({ to: '/patients/$patientId', params: { patientId } })
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
-      <BackLink to="/patients/$patientId" params={{ patientId }}>
-        {patient.name}
-      </BackLink>
       <PageHeader title="Editar paciente" />
       <PatientForm
         catalog={catalog}
