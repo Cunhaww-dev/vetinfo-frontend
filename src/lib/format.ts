@@ -43,3 +43,13 @@ export const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
 // Data de hoje no fuso do navegador, no formato da API (2026-11-10)
 export const todayIso = () => new Date().toLocaleDateString('sv-SE')
+
+// Para a busca: "joão" encontra "Joao", sem acento e sem diferença de maiúscula
+export const normalizeText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+// Campo vazio vira null: é assim que a API entende "sem valor"
+export const emptyToNull = (value: string) => value.trim() || null

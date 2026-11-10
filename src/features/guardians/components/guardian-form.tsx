@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { onlyDigits, todayIso } from '@/lib/format'
+import { emptyToNull, onlyDigits, todayIso } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
 import type { AddressInput, UpdateGuardianInput } from '../api'
@@ -94,9 +94,6 @@ interface GuardianFormProps {
   onSubmit: (result: GuardianFormResult) => void
   onCancel: () => void
 }
-
-// Campo vazio vira null: é assim que a API entende "sem valor"
-const emptyToNull = (value: string) => value.trim() || null
 
 const toFormValues = (guardian?: Guardian): GuardianValues => ({
   name: guardian?.name ?? '',

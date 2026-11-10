@@ -1,38 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import {
-  Cake,
-  IdCard,
-  Mail,
-  MapPin,
-  Pencil,
-  Phone,
-  type LucideIcon,
-} from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Cake, IdCard, Mail, MapPin, Pencil, Phone } from 'lucide-react'
+import { InfoRow, NotInformed } from '@/components/info-row'
 import { Button } from '@/components/ui/button'
 import { formatAge, formatDate, initials } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode } from '@/lib/masks'
 import { useGuardian } from '../hooks'
-
-interface InfoRowProps {
-  icon: LucideIcon
-  label: string
-  children: ReactNode
-}
-
-const InfoRow = ({ icon: Icon, label, children }: InfoRowProps) => (
-  <div className="flex gap-3">
-    <div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-      <Icon className="size-4" />
-    </div>
-    <div className="min-w-0">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <div className="font-medium break-words">{children}</div>
-    </div>
-  </div>
-)
-
-const notInformed = <span className="text-muted-foreground">Não informado</span>
 
 interface GuardianDetailsProps {
   guardianId: string
@@ -83,7 +55,7 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
             </span>
           </InfoRow>
           <InfoRow icon={IdCard} label="CPF">
-            {guardian.cpf ? maskCpf(guardian.cpf) : notInformed}
+            {guardian.cpf ? maskCpf(guardian.cpf) : <NotInformed />}
           </InfoRow>
         </section>
 

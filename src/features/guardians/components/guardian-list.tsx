@@ -5,15 +5,9 @@ import { EmptyState } from '@/components/empty-state'
 import { EmptyGuardians } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { normalizeText } from '@/lib/format'
 import { useGuardians } from '../hooks'
 import { GuardianCard } from './guardian-card'
-
-// "joão" encontra "Joao": sem acento e sem diferença de maiúscula
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
 
 export const GuardianList = () => {
   const guardians = useGuardians()
@@ -40,7 +34,7 @@ export const GuardianList = () => {
 
   // A lista é pequena e já está no cache. Filtrar aqui evita uma chamada por letra.
   const filtered = guardians.filter((guardian) =>
-    normalize(guardian.name).includes(normalize(search.trim())),
+    normalizeText(guardian.name).includes(normalizeText(search.trim())),
   )
 
   return (
