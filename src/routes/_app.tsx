@@ -23,13 +23,14 @@ function AppLayout() {
     <TooltipProvider>
       <SidebarProvider>
         <AppSidebar />
+        {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
           <header className="bg-card sticky top-0 z-10 flex h-14 items-center border-b px-4 md:hidden">
             <SidebarTrigger />
           </header>
-          <main className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-7">
+          <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-7">
             <Outlet />
-          </main>
+          </div>
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>
