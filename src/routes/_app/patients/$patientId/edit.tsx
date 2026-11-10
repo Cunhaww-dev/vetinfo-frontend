@@ -2,8 +2,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { BackLink } from '@/components/back-link'
 import { PageHeader } from '@/components/page-header'
-import { catalogQuery } from '@/features/catalog/hooks'
-import { guardiansQuery } from '@/features/guardians/hooks'
+import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
+import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientForm } from '@/features/patients/components/patient-form'
 import {
   patientQuery,
@@ -26,6 +26,8 @@ function EditPatientPage() {
   const navigate = useNavigate()
   const patient = usePatient(patientId)
   const updatePatient = useUpdatePatient(patientId)
+  const catalog = useCatalog()
+  const guardians = useGuardians()
 
   const goToDetails = () =>
     navigate({ to: '/patients/$patientId', params: { patientId } })
@@ -37,6 +39,8 @@ function EditPatientPage() {
       </BackLink>
       <PageHeader title="Editar paciente" />
       <PatientForm
+        catalog={catalog}
+        guardians={guardians}
         patient={patient}
         submitLabel="Salvar alterações"
         isPending={updatePatient.isPending}

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BackLink } from '@/components/back-link'
-import { catalogQuery } from '@/features/catalog/hooks'
+import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { GuardianDetails } from '@/features/guardians/components/guardian-details'
 import { guardianQuery } from '@/features/guardians/hooks'
 import { GuardianPatients } from '@/features/patients/components/guardian-patients'
@@ -19,12 +19,13 @@ export const Route = createFileRoute('/_app/guardians/$guardianId/')({
 // A rota junta as 2 features: o tutor e os pacientes dele
 function GuardianPage() {
   const { guardianId } = Route.useParams()
+  const catalog = useCatalog()
 
   return (
     <div className="animate-fade-up">
       <BackLink to="/guardians">Tutores</BackLink>
       <GuardianDetails guardianId={guardianId} />
-      <GuardianPatients guardianId={guardianId} />
+      <GuardianPatients guardianId={guardianId} catalog={catalog} />
     </div>
   )
 }

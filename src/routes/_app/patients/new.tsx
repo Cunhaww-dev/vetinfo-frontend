@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/page-header'
-import { catalogQuery } from '@/features/catalog/hooks'
-import { guardiansQuery } from '@/features/guardians/hooks'
+import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
+import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientForm } from '@/features/patients/components/patient-form'
 import { useCreatePatient } from '@/features/patients/hooks'
 
@@ -28,6 +28,8 @@ function NewPatientPage() {
   const { guardianId } = Route.useSearch()
   const navigate = useNavigate()
   const createPatient = useCreatePatient()
+  const catalog = useCatalog()
+  const guardians = useGuardians()
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
@@ -36,6 +38,8 @@ function NewPatientPage() {
         description="Os campos com * são obrigatórios. O resto pode ficar para depois."
       />
       <PatientForm
+        catalog={catalog}
+        guardians={guardians}
         defaultGuardianId={guardianId}
         submitLabel="Cadastrar paciente"
         isPending={createPatient.isPending}

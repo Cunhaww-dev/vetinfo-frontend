@@ -1,9 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Cake, User } from 'lucide-react'
-import type { BreedInfo } from '@/features/catalog/hooks'
-import { SpeciesIcon } from '@/features/catalog/components/species-icon'
+import { SpeciesIcon } from '@/components/species-icon'
 import { formatAge } from '@/lib/format'
-import type { Patient } from '@/types/models'
+import type { BreedInfo, Patient } from '@/types/models'
 import { SEX_LABELS } from '../labels'
 
 interface PatientCardProps {

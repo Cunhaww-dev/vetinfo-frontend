@@ -3,18 +3,21 @@ import { Plus } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
-import { useCatalog } from '@/features/catalog/hooks'
+import type { Catalog } from '@/types/models'
 import { useGuardianPatients } from '../hooks'
 import { PatientCard } from './patient-card'
 
 interface GuardianPatientsProps {
   guardianId: string
+  catalog: Catalog
 }
 
 // Os pacientes de um tutor, na tela do tutor
-export const GuardianPatients = ({ guardianId }: GuardianPatientsProps) => {
+export const GuardianPatients = ({
+  guardianId,
+  catalog,
+}: GuardianPatientsProps) => {
   const patients = useGuardianPatients(guardianId)
-  const catalog = useCatalog()
 
   const newPatientButton = (
     <Button variant={patients.length ? 'outline' : 'default'} asChild>

@@ -14,11 +14,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useCatalog } from '@/features/catalog/hooks'
-import { useGuardians } from '@/features/guardians/hooks'
 import { emptyToNull, todayIso } from '@/lib/format'
 import { maskMicrochip, withMask } from '@/lib/masks'
-import type { Patient } from '@/types/models'
+import type { Catalog, Guardian, Patient } from '@/types/models'
 import type { PatientInput } from '../api'
 
 // O Select do Radix não aceita valor vazio. "none" quer dizer "sem tutor".
@@ -60,6 +58,9 @@ const NEUTERED_OPTIONS = [
 ]
 
 interface PatientFormProps {
+  // O catálogo e os tutores vêm da rota: uma feature não importa a outra
+  catalog: Catalog
+  guardians: Guardian[]
   patient?: Patient
   // Vem da tela do tutor: o paciente novo já sai ligado a ele
   defaultGuardianId?: string
@@ -84,6 +85,8 @@ const toInput = (values: PatientValues): PatientInput => ({
 const sectionClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
 
 export const PatientForm = ({
+  catalog,
+  guardians,
   patient,
   defaultGuardianId,
   submitLabel,
@@ -92,9 +95,6 @@ export const PatientForm = ({
   onSubmit,
   onCancel,
 }: PatientFormProps) => {
-  const catalog = useCatalog()
-  const guardians = useGuardians()
-
   // Um id de tutor na URL que não existe vira "sem tutor"
   const initialGuardianId = patient
     ? patient.guardianId

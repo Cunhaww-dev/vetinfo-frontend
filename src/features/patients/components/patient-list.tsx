@@ -4,19 +4,22 @@ import { useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
+import { SpeciesIcon } from '@/components/species-icon'
 import { Input } from '@/components/ui/input'
-import { useCatalog } from '@/features/catalog/hooks'
-import { SpeciesIcon } from '@/features/catalog/components/species-icon'
-import { useGuardians } from '@/features/guardians/hooks'
 import { normalizeText } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import type { Catalog, Guardian } from '@/types/models'
 import { usePatients } from '../hooks'
 import { PatientCard } from './patient-card'
 
-export const PatientList = () => {
+// O catálogo e os tutores vêm da rota: uma feature não importa a outra
+interface PatientListProps {
+  catalog: Catalog
+  guardians: Guardian[]
+}
+
+export const PatientList = ({ catalog, guardians }: PatientListProps) => {
   const patients = usePatients()
-  const catalog = useCatalog()
-  const guardians = useGuardians()
   const [search, setSearch] = useState('')
   // null = todas as espécies
   const [speciesId, setSpeciesId] = useState<string | null>(null)

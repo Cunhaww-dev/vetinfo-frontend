@@ -12,24 +12,30 @@ import {
   Venus,
 } from 'lucide-react'
 import { InfoRow, NotInformed } from '@/components/info-row'
+import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
-import { useCatalog } from '@/features/catalog/hooks'
-import { SpeciesIcon } from '@/features/catalog/components/species-icon'
-import { useGuardians } from '@/features/guardians/hooks'
 import { formatAge, formatDate } from '@/lib/format'
 import { maskPhone } from '@/lib/masks'
+import type { Catalog, Guardian } from '@/types/models'
 import { usePatient } from '../hooks'
 import { neuteredLabel, SEX_LABELS } from '../labels'
 
 interface PatientDetailsProps {
   patientId: string
+  // O catálogo e os tutores vêm da rota: uma feature não importa a outra
+  catalog: Catalog
+  guardians: Guardian[]
 }
 
-export const PatientDetails = ({ patientId }: PatientDetailsProps) => {
+export const PatientDetails = ({
+  patientId,
+  catalog,
+  guardians,
+}: PatientDetailsProps) => {
   const patient = usePatient(patientId)
-  const breedInfo = useCatalog().byBreedId.get(patient.breedId)
+  const breedInfo = catalog.byBreedId.get(patient.breedId)
   // A lista de tutores já está no cache. Não precisa de outra chamada.
-  const guardian = useGuardians().find(({ id }) => id === patient.guardianId)
+  const guardian = guardians.find(({ id }) => id === patient.guardianId)
 
   return (
     <div className="flex flex-col gap-5">

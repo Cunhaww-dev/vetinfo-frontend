@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BackLink } from '@/components/back-link'
-import { catalogQuery } from '@/features/catalog/hooks'
-import { guardiansQuery } from '@/features/guardians/hooks'
+import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
+import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery } from '@/features/patients/hooks'
 
@@ -17,11 +17,17 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
 
 function PatientPage() {
   const { patientId } = Route.useParams()
+  const catalog = useCatalog()
+  const guardians = useGuardians()
 
   return (
     <div className="animate-fade-up">
       <BackLink to="/patients">Pacientes</BackLink>
-      <PatientDetails patientId={patientId} />
+      <PatientDetails
+        patientId={patientId}
+        catalog={catalog}
+        guardians={guardians}
+      />
     </div>
   )
 }
