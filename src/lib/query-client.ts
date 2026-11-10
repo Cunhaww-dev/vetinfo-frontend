@@ -15,7 +15,10 @@ export const queryClient: QueryClient = new QueryClient({
   mutationCache: new MutationCache({ onError: handleUnauthorized }),
   defaultOptions: {
     queries: {
-      // Dado de prontuário muda pouco: 30 segundos sem buscar de novo
+      // Dado de prontuário muda pouco: 30 segundos sem buscar de novo.
+      // Os loaders das rotas usam fetchQuery, e não ensureQueryData: depois de
+      // salvar, a query fica velha (invalidada), e o fetchQuery busca de novo.
+      // O ensureQueryData devolvia o dado velho, e o form abria desatualizado.
       staleTime: 30_000,
       // Erro 4xx (não existe, sem permissão) não melhora repetindo.
       // Só repete uma vez quando a API cai (5xx) ou a rede falha.

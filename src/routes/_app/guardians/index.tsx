@@ -9,7 +9,7 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/guardians/')({
   // Busca a lista antes de abrir a tela. Com o preload do router, a busca
   // começa quando o mouse passa em cima do link.
-  loader: ({ context }) => context.queryClient.ensureQueryData(guardiansQuery),
+  loader: ({ context }) => context.queryClient.fetchQuery(guardiansQuery),
   head: () => pageTitle('Tutores'),
   component: GuardiansPage,
 })

@@ -10,9 +10,9 @@ import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/visits/$visitId/edit')({
   loader: async ({ context: { queryClient }, params }) => {
-    const visit = await queryClient.ensureQueryData(visitQuery(params.visitId))
+    const visit = await queryClient.fetchQuery(visitQuery(params.visitId))
     // O paciente volta para o título da aba
-    return queryClient.ensureQueryData(patientQuery(visit.patientId))
+    return queryClient.fetchQuery(patientQuery(visit.patientId))
   },
   head: ({ loaderData }) =>
     pageTitle(
