@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Mail, MapPin, Phone } from 'lucide-react'
-import { formatPhone, initials } from '@/lib/format'
+import { initials } from '@/lib/format'
+import { maskPhone } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
 
 interface GuardianCardProps {
@@ -22,7 +23,7 @@ export const GuardianCard = ({ guardian }: GuardianCardProps) => (
       <ul className="text-muted-foreground mt-1.5 flex flex-col gap-1 text-[13px]">
         <li className="flex items-center gap-2">
           <Phone className="size-3.5 shrink-0" />
-          {formatPhone(guardian.phone)}
+          {maskPhone(guardian.phone)}
         </li>
         <li className="flex items-center gap-2">
           <Mail className="size-3.5 shrink-0" />

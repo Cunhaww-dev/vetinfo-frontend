@@ -13,13 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  formatCpf,
-  formatPhone,
-  formatZipCode,
-  onlyDigits,
-  todayIso,
-} from '@/lib/format'
+import { onlyDigits, todayIso } from '@/lib/format'
+import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
 import type { AddressInput, UpdateGuardianInput } from '../api'
 import { isValidCpf } from '../cpf'
@@ -105,12 +100,12 @@ const emptyToNull = (value: string) => value.trim() || null
 
 const toFormValues = (guardian?: Guardian): GuardianValues => ({
   name: guardian?.name ?? '',
-  phone: guardian ? formatPhone(guardian.phone) : '',
+  phone: guardian ? maskPhone(guardian.phone) : '',
   email: guardian?.email ?? '',
-  cpf: guardian?.cpf ? formatCpf(guardian.cpf) : '',
+  cpf: guardian?.cpf ? maskCpf(guardian.cpf) : '',
   birthDate: guardian?.birthDate.slice(0, 10) ?? '',
   hasAddress: !!guardian?.address,
-  zipCode: guardian?.address ? formatZipCode(guardian.address.zipCode) : '',
+  zipCode: guardian?.address ? maskZipCode(guardian.address.zipCode) : '',
   street: guardian?.address?.street ?? '',
   number: guardian?.address?.number ?? '',
   complement: guardian?.address?.complement ?? '',
@@ -201,7 +196,7 @@ export const GuardianForm = ({
               inputMode="tel"
               placeholder="(21) 99999-0000"
               aria-invalid={!!errors.phone}
-              {...register('phone')}
+              {...withMask(register('phone'), maskPhone)}
             />
           </FormField>
           <FormField
@@ -243,7 +238,7 @@ export const GuardianForm = ({
               inputMode="numeric"
               placeholder="000.000.000-00"
               aria-invalid={!!errors.cpf}
-              {...register('cpf')}
+              {...withMask(register('cpf'), maskCpf)}
             />
           </FormField>
         </div>
@@ -303,7 +298,7 @@ export const GuardianForm = ({
                     inputMode="numeric"
                     placeholder="20010-000"
                     aria-invalid={!!errors.zipCode}
-                    {...register('zipCode')}
+                    {...withMask(register('zipCode'), maskZipCode)}
                   />
                 </FormField>
               </div>

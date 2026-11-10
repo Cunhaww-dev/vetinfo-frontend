@@ -10,14 +10,8 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import {
-  formatAge,
-  formatCpf,
-  formatDate,
-  formatPhone,
-  formatZipCode,
-  initials,
-} from '@/lib/format'
+import { formatAge, formatDate, initials } from '@/lib/format'
+import { maskCpf, maskPhone, maskZipCode } from '@/lib/masks'
 import { useGuardian } from '../hooks'
 
 interface InfoRowProps {
@@ -73,7 +67,7 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
           <h2 className="text-base font-bold">Dados do tutor</h2>
           <InfoRow icon={Phone} label="Telefone">
             <a href={`tel:${guardian.phone}`} className="hover:underline">
-              {formatPhone(guardian.phone)}
+              {maskPhone(guardian.phone)}
             </a>
           </InfoRow>
           <InfoRow icon={Mail} label="E-mail">
@@ -89,7 +83,7 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
             </span>
           </InfoRow>
           <InfoRow icon={IdCard} label="CPF">
-            {guardian.cpf ? formatCpf(guardian.cpf) : notInformed}
+            {guardian.cpf ? maskCpf(guardian.cpf) : notInformed}
           </InfoRow>
         </section>
 
@@ -98,7 +92,7 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
           {address ? (
             <InfoRow
               icon={MapPin}
-              label={`CEP ${formatZipCode(address.zipCode)}`}
+              label={`CEP ${maskZipCode(address.zipCode)}`}
             >
               <p>
                 {address.street}, {address.number}

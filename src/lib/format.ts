@@ -41,25 +41,5 @@ export const initials = (name: string) =>
 
 export const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
-// 21999990000 vira (21) 99999-0000. Número fora do padrão aparece como veio.
-export const formatPhone = (phone: string) => {
-  const digits = onlyDigits(phone)
-  if (digits.length === 11)
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-  if (digits.length === 10)
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
-  return phone
-}
-
-// 20010000 vira 20010-000
-export const formatZipCode = (zipCode: string) =>
-  zipCode.length === 8 ? `${zipCode.slice(0, 5)}-${zipCode.slice(5)}` : zipCode
-
-// 52998224725 vira 529.982.247-25
-export const formatCpf = (cpf: string) =>
-  cpf.length === 11
-    ? `${cpf.slice(0, 3)}.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-${cpf.slice(9)}`
-    : cpf
-
 // Data de hoje no fuso do navegador, no formato da API (2026-11-10)
 export const todayIso = () => new Date().toLocaleDateString('sv-SE')
