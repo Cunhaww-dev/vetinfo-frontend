@@ -14,8 +14,8 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/patients/$patientId/visits/new')({
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
-      queryClient.ensureQueryData(patientQuery(params.patientId)),
-      queryClient.ensureQueryData(latestVitalSignsQuery(params.patientId)),
+      queryClient.fetchQuery(patientQuery(params.patientId)),
+      queryClient.fetchQuery(latestVitalSignsQuery(params.patientId)),
     ]),
   head: ({ loaderData }) =>
     pageTitle(

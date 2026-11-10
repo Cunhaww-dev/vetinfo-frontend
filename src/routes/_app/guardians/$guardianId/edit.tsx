@@ -14,7 +14,7 @@ import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/guardians/$guardianId/edit')({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(guardianQuery(params.guardianId)),
+    context.queryClient.fetchQuery(guardianQuery(params.guardianId)),
   head: ({ loaderData }) =>
     pageTitle(loaderData ? `Editar ${loaderData.name}` : 'Editar tutor'),
   component: EditGuardianPage,

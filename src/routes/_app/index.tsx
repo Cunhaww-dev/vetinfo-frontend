@@ -9,9 +9,9 @@ import { patientsQuery } from '@/features/patients/hooks'
 export const Route = createFileRoute('/_app/')({
   loader: ({ context: { queryClient } }) =>
     Promise.all([
-      queryClient.ensureQueryData(patientsQuery),
-      queryClient.ensureQueryData(catalogQuery),
-      queryClient.ensureQueryData(guardiansQuery),
+      queryClient.fetchQuery(patientsQuery),
+      queryClient.fetchQuery(catalogQuery),
+      queryClient.fetchQuery(guardiansQuery),
     ]),
   component: HomePage,
 })

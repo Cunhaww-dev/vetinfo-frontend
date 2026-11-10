@@ -11,10 +11,10 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/patients/$patientId/')({
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
-      queryClient.ensureQueryData(patientQuery(params.patientId)),
-      queryClient.ensureQueryData(catalogQuery),
-      queryClient.ensureQueryData(guardiansQuery),
-      queryClient.ensureQueryData(patientVisitsQuery(params.patientId)),
+      queryClient.fetchQuery(patientQuery(params.patientId)),
+      queryClient.fetchQuery(catalogQuery),
+      queryClient.fetchQuery(guardiansQuery),
+      queryClient.fetchQuery(patientVisitsQuery(params.patientId)),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,

@@ -10,9 +10,9 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/guardians/$guardianId/')({
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
-      queryClient.ensureQueryData(guardianQuery(params.guardianId)),
-      queryClient.ensureQueryData(guardianPatientsQuery(params.guardianId)),
-      queryClient.ensureQueryData(catalogQuery),
+      queryClient.fetchQuery(guardianQuery(params.guardianId)),
+      queryClient.fetchQuery(guardianPatientsQuery(params.guardianId)),
+      queryClient.fetchQuery(catalogQuery),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Tutor'),
   component: GuardianPage,

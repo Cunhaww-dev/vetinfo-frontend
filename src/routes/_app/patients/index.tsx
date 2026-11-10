@@ -12,9 +12,9 @@ export const Route = createFileRoute('/_app/patients/')({
   // O card mostra a raça e o tutor. Por isso a tela espera as 3 buscas.
   loader: ({ context: { queryClient } }) =>
     Promise.all([
-      queryClient.ensureQueryData(patientsQuery),
-      queryClient.ensureQueryData(catalogQuery),
-      queryClient.ensureQueryData(guardiansQuery),
+      queryClient.fetchQuery(patientsQuery),
+      queryClient.fetchQuery(catalogQuery),
+      queryClient.fetchQuery(guardiansQuery),
     ]),
   head: () => pageTitle('Pacientes'),
   component: PatientsPage,

@@ -15,9 +15,9 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/patients/$patientId/edit')({
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
-      queryClient.ensureQueryData(patientQuery(params.patientId)),
-      queryClient.ensureQueryData(catalogQuery),
-      queryClient.ensureQueryData(guardiansQuery),
+      queryClient.fetchQuery(patientQuery(params.patientId)),
+      queryClient.fetchQuery(catalogQuery),
+      queryClient.fetchQuery(guardiansQuery),
     ]),
   head: ({ loaderData }) =>
     pageTitle(loaderData ? `Editar ${loaderData[0].name}` : 'Editar paciente'),

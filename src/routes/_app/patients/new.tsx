@@ -19,8 +19,8 @@ export const Route = createFileRoute('/_app/patients/new')({
   }),
   loader: ({ context: { queryClient } }) =>
     Promise.all([
-      queryClient.ensureQueryData(catalogQuery),
-      queryClient.ensureQueryData(guardiansQuery),
+      queryClient.fetchQuery(catalogQuery),
+      queryClient.fetchQuery(guardiansQuery),
     ]),
   head: () => pageTitle('Novo paciente'),
   component: NewPatientPage,
