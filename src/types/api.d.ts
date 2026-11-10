@@ -164,7 +164,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um tutor
-         * @description O endereço é opcional. O CEP aceita hífen (`01310-100`).
+         * @description O CPF e o endereço são opcionais. O CPF aceita pontos e hífen (`529.982.247-25`). O CEP aceita hífen (`01310-100`).
          */
         post: operations["createGuardian"];
         delete?: never;
@@ -188,8 +188,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Muda nome, telefone ou e-mail
-         * @description Campo ausente não muda. `null` apaga o campo.
+         * Muda os dados do tutor
+         * @description Campo ausente não muda. Só o CPF aceita `null`, que apaga o campo.
          */
         patch: operations["updateGuardian"];
         trace?: never;
@@ -383,8 +383,22 @@ export interface components {
             /** @example Maria Souza */
             name: string;
             /** @example 21999990000 */
-            phone: string | null;
-            email: string | null;
+            phone: string;
+            /**
+             * Format: email
+             * @example maria@email.com
+             */
+            email: string;
+            /**
+             * @description Só os 11 dígitos
+             * @example 52998224725
+             */
+            cpf: string | null;
+            /**
+             * Format: date
+             * @example 1990-05-31
+             */
+            birthDate: string;
             /** @description Só o endereço atual */
             address: components["schemas"]["Address"] | null;
         };
@@ -853,8 +867,12 @@ export interface operations {
             content: {
                 "application/json": {
                     name: string;
-                    phone?: string | null;
-                    email?: string | null;
+                    phone: string;
+                    /** Format: email */
+                    email: string;
+                    cpf?: string | null;
+                    /** Format: date */
+                    birthDate: string;
                     address?: {
                         street: string;
                         number: string;
@@ -895,7 +913,16 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description UF ou CEP inválido (INVALID_ADDRESS) */
+            /** @description Outro tutor deste usuário já tem o CPF (CPF_ALREADY_IN_USE) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Endereço (INVALID_ADDRESS), CPF (INVALID_CPF) ou nascimento (INVALID_BIRTH_DATE) inválido */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -959,8 +986,12 @@ export interface operations {
             content: {
                 "application/json": {
                     name?: string;
-                    phone?: string | null;
-                    email?: string | null;
+                    phone?: string;
+                    /** Format: email */
+                    email?: string;
+                    cpf?: string | null;
+                    /** Format: date */
+                    birthDate?: string;
                 };
             };
         };
@@ -994,6 +1025,24 @@ export interface operations {
             };
             /** @description Tutor não existe ou é de outro usuário (GUARDIAN_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Outro tutor deste usuário já tem o CPF (CPF_ALREADY_IN_USE) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description CPF inválido (INVALID_CPF) ou nascimento no futuro (INVALID_BIRTH_DATE) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
