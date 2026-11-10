@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_ADDRESS:
     'Endereço inválido. Confira a UF (2 letras) e o CEP (8 números).',
   PATIENT_NOT_FOUND: 'Paciente não encontrado.',
+  INVALID_CPF: 'CPF inválido. Confira os números.',
+  CPF_ALREADY_IN_USE: 'Já existe um tutor com este CPF.',
   INVALID_BIRTH_DATE: 'A data de nascimento não pode estar no futuro.',
   VISIT_NOT_FOUND: 'Atendimento não encontrado.',
   INVALID_VISIT_DATE: 'A data do atendimento não pode estar no futuro.',
