@@ -12,6 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import { useSignOut } from '@/features/auth/hooks'
 
@@ -34,6 +35,8 @@ const itemClass =
 export const AppSidebar = () => {
   const matchRoute = useMatchRoute()
   const signOut = useSignOut()
+  // No celular o menu é uma gaveta. Ela fecha quando a pessoa escolhe a tela.
+  const { setOpenMobile } = useSidebar()
 
   return (
     <Sidebar>
@@ -60,7 +63,7 @@ export const AppSidebar = () => {
                     !!matchRoute({ to: item.to, fuzzy: item.to !== '/' })
                   }
                 >
-                  <Link to={item.to}>
+                  <Link to={item.to} onClick={() => setOpenMobile(false)}>
                     <item.icon />
                     {item.label}
                   </Link>
