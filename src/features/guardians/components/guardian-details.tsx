@@ -1,8 +1,23 @@
 import { Link } from '@tanstack/react-router'
-import { Mail, MapPin, Pencil, Phone, type LucideIcon } from 'lucide-react'
+import {
+  Cake,
+  IdCard,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
-import { formatPhone, formatZipCode, initials } from '@/lib/format'
+import {
+  formatAge,
+  formatCpf,
+  formatDate,
+  formatPhone,
+  formatZipCode,
+  initials,
+} from '@/lib/format'
 import { useGuardian } from '../hooks'
 
 interface InfoRowProps {
@@ -55,24 +70,26 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
-          <h2 className="text-base font-bold">Contato</h2>
+          <h2 className="text-base font-bold">Dados do tutor</h2>
           <InfoRow icon={Phone} label="Telefone">
-            {guardian.phone ? (
-              <a href={`tel:${guardian.phone}`} className="hover:underline">
-                {formatPhone(guardian.phone)}
-              </a>
-            ) : (
-              notInformed
-            )}
+            <a href={`tel:${guardian.phone}`} className="hover:underline">
+              {formatPhone(guardian.phone)}
+            </a>
           </InfoRow>
           <InfoRow icon={Mail} label="E-mail">
-            {guardian.email ? (
-              <a href={`mailto:${guardian.email}`} className="hover:underline">
-                {guardian.email}
-              </a>
-            ) : (
-              notInformed
-            )}
+            <a href={`mailto:${guardian.email}`} className="hover:underline">
+              {guardian.email}
+            </a>
+          </InfoRow>
+          <InfoRow icon={Cake} label="Data de nascimento">
+            {formatDate(guardian.birthDate)}
+            <span className="text-muted-foreground font-normal">
+              {' '}
+              ({formatAge(guardian.birthDate)})
+            </span>
+          </InfoRow>
+          <InfoRow icon={IdCard} label="CPF">
+            {guardian.cpf ? formatCpf(guardian.cpf) : notInformed}
           </InfoRow>
         </section>
 
