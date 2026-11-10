@@ -1,5 +1,5 @@
 import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router'
-import { House, LogOut, Users, type LucideIcon } from 'lucide-react'
+import { House, LogOut, PawPrint, Users, type LucideIcon } from 'lucide-react'
 import { Logo } from '@/components/logo'
 import { UserCard } from '@/components/layout/user-card'
 import {
@@ -23,6 +23,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Início', to: '/', icon: House },
+  { label: 'Pacientes', to: '/patients', icon: PawPrint },
   { label: 'Tutores', to: '/guardians', icon: Users },
 ]
 

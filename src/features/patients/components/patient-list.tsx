@@ -1,0 +1,124 @@
+import { Link } from '@tanstack/react-router'
+import { Plus, Search } from 'lucide-react'
+import { useState } from 'react'
+import { EmptyState } from '@/components/empty-state'
+import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { useCatalog } from '@/features/catalog/hooks'
+import { SpeciesIcon } from '@/features/catalog/components/species-icon'
+import { useGuardians } from '@/features/guardians/hooks'
+import { normalizeText } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { usePatients } from '../hooks'
+import { PatientCard } from './patient-card'
+
+export const PatientList = () => {
+  const patients = usePatients()
+  const catalog = useCatalog()
+  const guardians = useGuardians()
+  const [search, setSearch] = useState('')
+  // null = todas as espécies
+  const [speciesId, setSpeciesId] = useState<string | null>(null)
+
+  if (patients.length === 0)
+    return (
+      <div className="bg-card shadow-card rounded-2xl">
+        <EmptyState
+          illustration={<EmptyPatients />}
+          title="Nenhum paciente cadastrado"
+          description="Cadastre o primeiro paciente para começar a registrar os atendimentos."
+          action={
+            <Button asChild>
+              <Link to="/patients/new">
+                <Plus />
+                Cadastrar paciente
+              </Link>
+            </Button>
+          }
+        />
+      </div>
+    )
+
+  const guardianNames = new Map(guardians.map((g) => [g.id, g.name]))
+  const guardianName = (guardianId: string | null) =>
+    guardianId ? (guardianNames.get(guardianId) ?? null) : null
+
+  // A busca acha o paciente pelo nome dele ou pelo nome do tutor
+  const term = normalizeText(search.trim())
+  const filtered = patients.filter((patient) => {
+    const info = catalog.byBreedId.get(patient.breedId)
+    if (speciesId && info?.species.id !== speciesId) return false
+    const names = `${patient.name} ${guardianName(patient.guardianId) ?? ''}`
+    return normalizeText(names).includes(term)
+  })
+
+  const chipClass = (active: boolean) =>
+    cn(
+      'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors',
+      active
+        ? 'border-brand-500 bg-brand-100 text-brand-600'
+        : 'bg-card text-muted-foreground hover:bg-muted',
+    )
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-sm">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
+          <Input
+            type="search"
+            placeholder="Buscar pelo paciente ou tutor"
+            aria-label="Buscar pelo nome do paciente ou do tutor"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filtrar por espécie"
+        >
+          <button
+            type="button"
+            className={chipClass(speciesId === null)}
+            aria-pressed={speciesId === null}
+            onClick={() => setSpeciesId(null)}
+          >
+            Todos
+          </button>
+          {catalog.species.map((species) => (
+            <button
+              key={species.id}
+              type="button"
+              className={chipClass(speciesId === species.id)}
+              aria-pressed={speciesId === species.id}
+              onClick={() => setSpeciesId(species.id)}
+            >
+              <SpeciesIcon species={species.name} className="size-4" />
+              {species.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="text-muted-foreground py-10 text-center">
+          Nenhum paciente encontrado com esse filtro.
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((patient) => (
+            <PatientCard
+              key={patient.id}
+              patient={patient}
+              breedInfo={catalog.byBreedId.get(patient.breedId)}
+              guardianName={guardianName(patient.guardianId)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

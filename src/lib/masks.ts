@@ -27,6 +27,9 @@ export const maskPhone = (value: string) => {
 
 // Aplica a máscara no campo antes do React Hook Form ler o valor.
 // Uso: <Input {...withMask(register('cpf'), maskCpf)} />
+// O microchip ISO 11784, usado no Brasil, tem 15 números e nenhum separador
+export const maskMicrochip = (value: string) => digits(value, 15)
+
 export const withMask = (
   field: UseFormRegisterReturn,
   mask: (value: string) => string,
