@@ -17,6 +17,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // O backend só aceita login vindo desta porta (BETTER_AUTH_TRUSTED_ORIGINS).
+    // Se ela estiver ocupada, o Vite para com erro em vez de ir para a 5174.
+    strictPort: true,
     proxy: {
       '/backend': {
         target: 'http://localhost:3334',
