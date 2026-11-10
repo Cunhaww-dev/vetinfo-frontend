@@ -1,0 +1,270 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { History, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { FormField } from '@/components/form-field'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  emptyToNull,
+  formatDate,
+  formatNumber,
+  parseDecimal,
+  toDateTimeInput,
+} from '@/lib/format'
+import { maskDecimal, maskInteger, withMask } from '@/lib/masks'
+import type { LatestVitalSigns, Visit } from '@/types/models'
+import type { VisitInput } from '../api'
+import { SOAP_FIELDS } from '../soap'
+import { VITAL_SIGNS } from '../vital-signs'
+
+// Vazio passa. Preenchido precisa estar dentro da faixa do backend.
+const vitalSign = (min: number, max: number, unit: string) =>
+  z.string().refine(
+    (value) => {
+      const number = parseDecimal(value)
+      return number === null || (number >= min && number <= max)
+    },
+    `Use um valor entre ${formatNumber(min)} e ${formatNumber(max)} ${unit}.`,
+  )
+
+const [weight, temperature, heartRate, respiratoryRate] = VITAL_SIGNS.map(
+  ({ min, max, unit }) => vitalSign(min, max, unit),
+)
+
+const visitSchema = z
+  .object({
+    visitedAt: z
+      .string()
+      .min(1, 'Informe a data e a hora.')
+      .refine(
+        (value) => value <= toDateTimeInput(new Date()),
+        'A data não pode estar no futuro.',
+      ),
+    weightKg: weight,
+    temperatureC: temperature,
+    heartRate,
+    respiratoryRate,
+    subjective: z.string(),
+    objective: z.string(),
+    assessment: z.string(),
+    plan: z.string(),
+  })
+  // A API aceita um atendimento vazio, mas ele não serve para nada
+  .superRefine((values, ctx) => {
+    const filled = Object.entries(values).some(
+      ([name, value]) => name !== 'visitedAt' && value.trim(),
+    )
+    if (!filled)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['root'],
+        message: 'Preencha pelo menos um sinal vital ou um campo do SOAP.',
+      })
+  })
+
+type VisitValues = z.infer<typeof visitSchema>
+
+interface VisitFormProps {
+  visit?: Visit
+  // Só no atendimento novo: os sinais do último atendimento, como dica
+  latest?: LatestVitalSigns
+  submitLabel: string
+  isPending: boolean
+  error: Error | null
+  onSubmit: (input: VisitInput) => void
+  onCancel: () => void
+}
+
+const numberText = (value: number | null | undefined) =>
+  value == null ? '' : formatNumber(value)
+
+const toFormValues = (visit?: Visit): VisitValues => ({
+  visitedAt: toDateTimeInput(visit ? new Date(visit.visitedAt) : new Date()),
+  weightKg: numberText(visit?.vitalSigns.weightKg),
+  temperatureC: numberText(visit?.vitalSigns.temperatureC),
+  heartRate: numberText(visit?.vitalSigns.heartRate),
+  respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
+  subjective: visit?.soap.subjective ?? '',
+  objective: visit?.soap.objective ?? '',
+  assessment: visit?.soap.assessment ?? '',
+  plan: visit?.soap.plan ?? '',
+})
+
+const toInput = (values: VisitValues, visit?: Visit): VisitInput => ({
+  // O input não tem segundos. Se a data não mudou, manda a original.
+  visitedAt:
+    visit && values.visitedAt === toDateTimeInput(new Date(visit.visitedAt))
+      ? visit.visitedAt
+      : new Date(values.visitedAt).toISOString(),
+  vitalSigns: {
+    weightKg: parseDecimal(values.weightKg),
+    temperatureC: parseDecimal(values.temperatureC),
+    heartRate: parseDecimal(values.heartRate),
+    respiratoryRate: parseDecimal(values.respiratoryRate),
+  },
+  soap: {
+    subjective: emptyToNull(values.subjective),
+    objective: emptyToNull(values.objective),
+    assessment: emptyToNull(values.assessment),
+    plan: emptyToNull(values.plan),
+  },
+})
+
+const sectionClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
+
+export const VisitForm = ({
+  visit,
+  latest,
+  submitLabel,
+  isPending,
+  error,
+  onSubmit,
+  onCancel,
+}: VisitFormProps) => {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<VisitValues>({
+    resolver: zodResolver(visitSchema),
+    defaultValues: toFormValues(visit),
+  })
+  // A hora de abrir a tela é o limite do campo de data
+  const [now] = useState(() => toDateTimeInput(new Date()))
+
+  // Copia os últimos sinais para os campos. Quem decide é a pessoa:
+  // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
+  const repeatLatest = () => {
+    if (!latest) return
+    for (const { name } of VITAL_SIGNS)
+      setValue(name, numberText(latest[name]), { shouldValidate: true })
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit((values) => onSubmit(toInput(values, visit)))}
+      className="flex flex-col gap-5"
+      noValidate
+    >
+      <section className={sectionClass}>
+        <div className="md:w-1/2">
+          <FormField
+            label="Data e hora do atendimento"
+            htmlFor="visitedAt"
+            required
+            error={errors.visitedAt?.message}
+          >
+            <Input
+              id="visitedAt"
+              type="datetime-local"
+              max={now}
+              aria-invalid={!!errors.visitedAt}
+              {...register('visitedAt')}
+            />
+          </FormField>
+        </div>
+      </section>
+
+      <section className={sectionClass}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-bold">Sinais vitais</h2>
+          {latest && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={repeatLatest}
+            >
+              <History />
+              Repetir os de {formatDate(latest.visitedAt)}
+            </Button>
+          )}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {VITAL_SIGNS.map(({ name, label, unit, integer }) => {
+            const last = latest?.[name]
+            return (
+              <FormField
+                key={name}
+                label={label}
+                htmlFor={name}
+                error={errors[name]?.message}
+                hint={
+                  last != null
+                    ? `Último: ${formatNumber(last)} ${unit}`
+                    : undefined
+                }
+              >
+                <div className="relative">
+                  <Input
+                    id={name}
+                    inputMode={integer ? 'numeric' : 'decimal'}
+                    autoComplete="off"
+                    className="pr-12"
+                    aria-invalid={!!errors[name]}
+                    {...withMask(
+                      register(name),
+                      integer ? maskInteger : maskDecimal,
+                    )}
+                  />
+                  <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
+                    {unit}
+                  </span>
+                </div>
+              </FormField>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className={sectionClass}>
+        <h2 className="mb-4 text-base font-bold">SOAP</h2>
+        <div className="flex flex-col gap-4">
+          {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
+            <div key={name} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
+              >
+                {letter}
+              </span>
+              <div className="min-w-0 flex-1">
+                <FormField label={label} htmlFor={name}>
+                  <Textarea
+                    id={name}
+                    placeholder={placeholder}
+                    className="min-h-20"
+                    {...register(name)}
+                  />
+                </FormField>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {(errors.root || error) && (
+        <p
+          className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px]"
+          role="alert"
+        >
+          {errors.root?.message ?? error?.message}
+        </p>
+      )}
+
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" size="lg" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
+          {submitLabel}
+        </Button>
+      </div>
+    </form>
+  )
+}

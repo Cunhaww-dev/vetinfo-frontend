@@ -1,0 +1,47 @@
+import type { VitalSigns } from '@/types/models'
+
+interface VitalSignField {
+  name: keyof VitalSigns
+  label: string
+  unit: string
+  min: number
+  max: number
+  integer: boolean
+}
+
+// As mesmas faixas do backend. Elas só pegam erro de digitação
+// (386 no lugar de 38,6), e não dizem se o valor é normal.
+export const VITAL_SIGNS: VitalSignField[] = [
+  {
+    name: 'weightKg',
+    label: 'Peso',
+    unit: 'kg',
+    min: 0.01,
+    max: 2000,
+    integer: false,
+  },
+  {
+    name: 'temperatureC',
+    label: 'Temperatura',
+    unit: '°C',
+    min: 25,
+    max: 45,
+    integer: false,
+  },
+  {
+    name: 'heartRate',
+    label: 'Frequência cardíaca',
+    unit: 'bpm',
+    min: 1,
+    max: 400,
+    integer: true,
+  },
+  {
+    name: 'respiratoryRate',
+    label: 'Frequência respiratória',
+    unit: 'mpm',
+    min: 1,
+    max: 200,
+    integer: true,
+  },
+]
