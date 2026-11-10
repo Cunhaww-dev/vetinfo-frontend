@@ -41,16 +41,28 @@ export const initials = (name: string) =>
 
 export const onlyDigits = (value: string) => value.replace(/\D/g, '')
 
-// 21999990000 vira (21) 99999-0000. Número fora do padrão aparece como veio.
-export const formatPhone = (phone: string) => {
-  const digits = onlyDigits(phone)
-  if (digits.length === 11)
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-  if (digits.length === 10)
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
-  return phone
+// Data de hoje no fuso do navegador, no formato da API (2026-11-10)
+export const todayIso = () => new Date().toLocaleDateString('sv-SE')
+
+// Para a busca: "joão" encontra "Joao", sem acento e sem diferença de maiúscula
+export const normalizeText = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+// Campo vazio vira null: é assim que a API entende "sem valor"
+export const emptyToNull = (value: string) => value.trim() || null
+
+// 12.5 vira "12,5". O número clínico aparece com vírgula, como no Brasil.
+export const formatNumber = (value: number) => value.toLocaleString('pt-BR')
+
+// "12,5" ou "12.5" vira 12.5. Texto vazio vira null.
+export const parseDecimal = (value: string) => {
+  const text = value.trim().replace(',', '.')
+  return text ? Number(text) : null
 }
 
-// 20010000 vira 20010-000
-export const formatZipCode = (zipCode: string) =>
-  zipCode.length === 8 ? `${zipCode.slice(0, 5)}-${zipCode.slice(5)}` : zipCode
+// Data e hora local no formato do <input type="datetime-local"> (2026-11-10T14:30)
+export const toDateTimeInput = (date: Date) =>
+  date.toLocaleString('sv-SE').replace(' ', 'T').slice(0, 16)

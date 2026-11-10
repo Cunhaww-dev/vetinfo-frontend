@@ -16,7 +16,7 @@ function NewGuardianPage() {
     <div className="animate-fade-up mx-auto max-w-3xl">
       <PageHeader
         title="Novo tutor"
-        description="Só o nome é obrigatório. O resto você completa quando quiser."
+        description="Os campos com * são obrigatórios. CPF e endereço podem ficar para depois."
       />
       <GuardianForm
         submitLabel="Cadastrar tutor"

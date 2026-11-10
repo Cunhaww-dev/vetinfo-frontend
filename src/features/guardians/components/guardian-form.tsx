@@ -13,9 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { formatPhone, formatZipCode, onlyDigits } from '@/lib/format'
+import { emptyToNull, onlyDigits, todayIso } from '@/lib/format'
+import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
 import type { AddressInput, UpdateGuardianInput } from '../api'
+import { isValidCpf } from '../cpf'
 import { STATES } from '../states'
 
 const ADDRESS_FIELDS = [
@@ -35,10 +37,25 @@ const guardianSchema = z
     phone: z
       .string()
       .refine(
-        (value) => [0, 10, 11].includes(onlyDigits(value).length),
+        (value) => [10, 11].includes(onlyDigits(value).length),
         'Informe o DDD e o número, por exemplo (21) 99999-0000.',
       ),
-    email: z.union([z.literal(''), z.email('Informe um e-mail válido.')]),
+    email: z.email('Informe um e-mail válido.'),
+    // Opcional: vazio passa, preenchido precisa ser um CPF válido
+    cpf: z
+      .string()
+      .refine(
+        (value) => !value.trim() || isValidCpf(value),
+        'CPF inválido. Confira os números.',
+      ),
+    // O input de data devolve "AAAA-MM-DD", e esse texto compara como data
+    birthDate: z
+      .string()
+      .min(1, 'Informe a data de nascimento.')
+      .refine(
+        (value) => value <= todayIso(),
+        'A data não pode estar no futuro.',
+      ),
     hasAddress: z.boolean(),
     zipCode: z.string(),
     street: z.string(),
@@ -78,15 +95,14 @@ interface GuardianFormProps {
   onCancel: () => void
 }
 
-// Campo vazio vira null: é assim que a API entende "sem valor"
-const emptyToNull = (value: string) => value.trim() || null
-
 const toFormValues = (guardian?: Guardian): GuardianValues => ({
   name: guardian?.name ?? '',
-  phone: guardian?.phone ? formatPhone(guardian.phone) : '',
+  phone: guardian ? maskPhone(guardian.phone) : '',
   email: guardian?.email ?? '',
+  cpf: guardian?.cpf ? maskCpf(guardian.cpf) : '',
+  birthDate: guardian?.birthDate.slice(0, 10) ?? '',
   hasAddress: !!guardian?.address,
-  zipCode: guardian?.address ? formatZipCode(guardian.address.zipCode) : '',
+  zipCode: guardian?.address ? maskZipCode(guardian.address.zipCode) : '',
   street: guardian?.address?.street ?? '',
   number: guardian?.address?.number ?? '',
   complement: guardian?.address?.complement ?? '',
@@ -98,8 +114,10 @@ const toFormValues = (guardian?: Guardian): GuardianValues => ({
 const toResult = (values: GuardianValues): GuardianFormResult => ({
   contact: {
     name: values.name.trim(),
-    phone: emptyToNull(onlyDigits(values.phone)),
-    email: emptyToNull(values.email),
+    phone: onlyDigits(values.phone),
+    email: values.email.trim(),
+    cpf: emptyToNull(onlyDigits(values.cpf)),
+    birthDate: values.birthDate,
   },
   address: values.hasAddress
     ? {
@@ -146,7 +164,7 @@ export const GuardianForm = ({
       noValidate
     >
       <section className={sectionClass}>
-        <h2 className="mb-4 text-base font-bold">Contato</h2>
+        <h2 className="mb-4 text-base font-bold">Dados do tutor</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <FormField
@@ -166,6 +184,7 @@ export const GuardianForm = ({
           <FormField
             label="Telefone"
             htmlFor="phone"
+            required
             error={errors.phone?.message}
           >
             <Input
@@ -174,12 +193,13 @@ export const GuardianForm = ({
               inputMode="tel"
               placeholder="(21) 99999-0000"
               aria-invalid={!!errors.phone}
-              {...register('phone')}
+              {...withMask(register('phone'), maskPhone)}
             />
           </FormField>
           <FormField
             label="E-mail"
             htmlFor="email"
+            required
             error={errors.email?.message}
           >
             <Input
@@ -188,6 +208,34 @@ export const GuardianForm = ({
               placeholder="tutor@email.com"
               aria-invalid={!!errors.email}
               {...register('email')}
+            />
+          </FormField>
+          <FormField
+            label="Data de nascimento"
+            htmlFor="birthDate"
+            required
+            error={errors.birthDate?.message}
+          >
+            <Input
+              id="birthDate"
+              type="date"
+              max={todayIso()}
+              aria-invalid={!!errors.birthDate}
+              {...register('birthDate')}
+            />
+          </FormField>
+          <FormField
+            label="CPF"
+            htmlFor="cpf"
+            error={errors.cpf?.message}
+            hint="Opcional."
+          >
+            <Input
+              id="cpf"
+              inputMode="numeric"
+              placeholder="000.000.000-00"
+              aria-invalid={!!errors.cpf}
+              {...withMask(register('cpf'), maskCpf)}
             />
           </FormField>
         </div>
@@ -247,7 +295,7 @@ export const GuardianForm = ({
                     inputMode="numeric"
                     placeholder="20010-000"
                     aria-invalid={!!errors.zipCode}
-                    {...register('zipCode')}
+                    {...withMask(register('zipCode'), maskZipCode)}
                   />
                 </FormField>
               </div>

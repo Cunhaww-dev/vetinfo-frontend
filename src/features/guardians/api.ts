@@ -8,8 +8,10 @@ export type AddressInput = Omit<Address, 'complement'> & {
 
 export interface CreateGuardianInput {
   name: string
-  phone: string | null
-  email: string | null
+  phone: string
+  email: string
+  cpf: string | null
+  birthDate: string
   address: AddressInput | null
 }
 

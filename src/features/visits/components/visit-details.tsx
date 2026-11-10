@@ -1,0 +1,101 @@
+import { Link } from '@tanstack/react-router'
+import { Pencil, Stethoscope } from 'lucide-react'
+import { StudentBadge } from '@/components/student-badge'
+import { Button } from '@/components/ui/button'
+import { formatDateTime, formatNumber } from '@/lib/format'
+import { useVisit } from '../hooks'
+import { SOAP_FIELDS } from '../soap'
+import { VITAL_SIGNS } from '../vital-signs'
+
+interface VisitDetailsProps {
+  visitId: string
+  patientName: string
+}
+
+export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
+  const visit = useVisit(visitId)
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
+        <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
+          <Stethoscope className="size-7" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            Atendimento de {patientName}
+            {visit.authorType === 'student' && <StudentBadge />}
+          </p>
+          <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
+            {formatDateTime(visit.visitedAt)}
+          </h1>
+        </div>
+        <Button variant="outline" asChild>
+          <Link to="/visits/$visitId/edit" params={{ visitId }}>
+            <Pencil />
+            Editar
+          </Link>
+        </Button>
+      </div>
+
+      <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
+        <h2 className="mb-4 text-base font-bold">Sinais vitais</h2>
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {VITAL_SIGNS.map(({ name, label, unit }) => {
+            const value = visit.vitalSigns[name]
+            return (
+              <div key={name} className="bg-muted rounded-xl px-4 py-3">
+                <dt className="text-muted-foreground text-xs">{label}</dt>
+                <dd className="mt-1">
+                  {value == null ? (
+                    <span className="text-muted-foreground">Não medido</span>
+                  ) : (
+                    <>
+                      <span className="text-xl font-extrabold">
+                        {formatNumber(value)}
+                      </span>{' '}
+                      <span className="text-muted-foreground text-sm">
+                        {unit}
+                      </span>
+                    </>
+                  )}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      </section>
+
+      <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
+        <h2 className="mb-4 text-base font-bold">SOAP</h2>
+        <div className="flex flex-col gap-5">
+          {SOAP_FIELDS.map(({ name, letter, label }) => {
+            const text = visit.soap[name]
+            return (
+              <div key={name} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="bg-brand-100 text-brand-600 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
+                >
+                  {letter}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-muted-foreground text-xs">{label}</h3>
+                  {text ? (
+                    <p className="mt-0.5 break-words whitespace-pre-wrap">
+                      {text}
+                    </p>
+                  ) : (
+                    <p className="text-muted-foreground mt-0.5">
+                      Não preenchido
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+    </div>
+  )
+}

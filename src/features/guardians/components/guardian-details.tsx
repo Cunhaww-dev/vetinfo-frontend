@@ -1,29 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { Mail, MapPin, Pencil, Phone, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Cake, IdCard, Mail, MapPin, Pencil, Phone } from 'lucide-react'
+import { InfoRow, NotInformed } from '@/components/info-row'
 import { Button } from '@/components/ui/button'
-import { formatPhone, formatZipCode, initials } from '@/lib/format'
+import { formatAge, formatDate, initials } from '@/lib/format'
+import { maskCpf, maskPhone, maskZipCode } from '@/lib/masks'
 import { useGuardian } from '../hooks'
-
-interface InfoRowProps {
-  icon: LucideIcon
-  label: string
-  children: ReactNode
-}
-
-const InfoRow = ({ icon: Icon, label, children }: InfoRowProps) => (
-  <div className="flex gap-3">
-    <div className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
-      <Icon className="size-4" />
-    </div>
-    <div className="min-w-0">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <div className="font-medium break-words">{children}</div>
-    </div>
-  </div>
-)
-
-const notInformed = <span className="text-muted-foreground">Não informado</span>
 
 interface GuardianDetailsProps {
   guardianId: string
@@ -55,24 +36,26 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
-          <h2 className="text-base font-bold">Contato</h2>
+          <h2 className="text-base font-bold">Dados do tutor</h2>
           <InfoRow icon={Phone} label="Telefone">
-            {guardian.phone ? (
-              <a href={`tel:${guardian.phone}`} className="hover:underline">
-                {formatPhone(guardian.phone)}
-              </a>
-            ) : (
-              notInformed
-            )}
+            <a href={`tel:${guardian.phone}`} className="hover:underline">
+              {maskPhone(guardian.phone)}
+            </a>
           </InfoRow>
           <InfoRow icon={Mail} label="E-mail">
-            {guardian.email ? (
-              <a href={`mailto:${guardian.email}`} className="hover:underline">
-                {guardian.email}
-              </a>
-            ) : (
-              notInformed
-            )}
+            <a href={`mailto:${guardian.email}`} className="hover:underline">
+              {guardian.email}
+            </a>
+          </InfoRow>
+          <InfoRow icon={Cake} label="Data de nascimento">
+            {formatDate(guardian.birthDate)}
+            <span className="text-muted-foreground font-normal">
+              {' '}
+              ({formatAge(guardian.birthDate)})
+            </span>
+          </InfoRow>
+          <InfoRow icon={IdCard} label="CPF">
+            {guardian.cpf ? maskCpf(guardian.cpf) : <NotInformed />}
           </InfoRow>
         </section>
 
@@ -81,7 +64,7 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
           {address ? (
             <InfoRow
               icon={MapPin}
-              label={`CEP ${formatZipCode(address.zipCode)}`}
+              label={`CEP ${maskZipCode(address.zipCode)}`}
             >
               <p>
                 {address.street}, {address.number}

@@ -15,8 +15,15 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/index'
 import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
+import { Route as AppPatientsIndexRouteImport } from './routes/_app/patients/index'
+import { Route as AppPatientsNewRouteImport } from './routes/_app/patients/new'
 import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
 import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
+import { Route as AppPatientsPatientIdIndexRouteImport } from './routes/_app/patients/$patientId/index'
+import { Route as AppPatientsPatientIdEditRouteImport } from './routes/_app/patients/$patientId/edit'
+import { Route as AppVisitsVisitIdIndexRouteImport } from './routes/_app/visits/$visitId/index'
+import { Route as AppVisitsVisitIdEditRouteImport } from './routes/_app/visits/$visitId/edit'
+import { Route as AppPatientsPatientIdVisitsNewRouteImport } from './routes/_app/patients/$patientId/visits/new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -47,6 +54,16 @@ const AppGuardiansNewRoute = AppGuardiansNewRouteImport.update({
   path: '/guardians/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPatientsIndexRoute = AppPatientsIndexRouteImport.update({
+  id: '/patients/',
+  path: '/patients/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPatientsNewRoute = AppPatientsNewRouteImport.update({
+  id: '/patients/new',
+  path: '/patients/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGuardiansGuardianIdIndexRoute =
   AppGuardiansGuardianIdIndexRouteImport.update({
     id: '/guardians/$guardianId/',
@@ -59,24 +76,66 @@ const AppGuardiansGuardianIdEditRoute =
     path: '/guardians/$guardianId/edit',
     getParentRoute: () => AppRoute,
   } as any)
+const AppPatientsPatientIdIndexRoute =
+  AppPatientsPatientIdIndexRouteImport.update({
+    id: '/patients/$patientId/',
+    path: '/patients/$patientId/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppPatientsPatientIdEditRoute =
+  AppPatientsPatientIdEditRouteImport.update({
+    id: '/patients/$patientId/edit',
+    path: '/patients/$patientId/edit',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppVisitsVisitIdIndexRoute = AppVisitsVisitIdIndexRouteImport.update({
+  id: '/visits/$visitId/',
+  path: '/visits/$visitId/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVisitsVisitIdEditRoute = AppVisitsVisitIdEditRouteImport.update({
+  id: '/visits/$visitId/edit',
+  path: '/visits/$visitId/edit',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPatientsPatientIdVisitsNewRoute =
+  AppPatientsPatientIdVisitsNewRouteImport.update({
+    id: '/patients/$patientId/visits/new',
+    path: '/patients/$patientId/visits/new',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/guardians/new': typeof AppGuardiansNewRoute
+  '/patients/new': typeof AppPatientsNewRoute
   '/guardians/': typeof AppGuardiansIndexRoute
+  '/patients/': typeof AppPatientsIndexRoute
   '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
+  '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
+  '/patients/$patientId/': typeof AppPatientsPatientIdIndexRoute
+  '/visits/$visitId/': typeof AppVisitsVisitIdIndexRoute
+  '/patients/$patientId/visits/new': typeof AppPatientsPatientIdVisitsNewRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/': typeof AppIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
+  '/patients/new': typeof AppPatientsNewRoute
   '/guardians': typeof AppGuardiansIndexRoute
+  '/patients': typeof AppPatientsIndexRoute
   '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
+  '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/guardians/$guardianId': typeof AppGuardiansGuardianIdIndexRoute
+  '/patients/$patientId': typeof AppPatientsPatientIdIndexRoute
+  '/visits/$visitId': typeof AppVisitsVisitIdIndexRoute
+  '/patients/$patientId/visits/new': typeof AppPatientsPatientIdVisitsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,9 +144,16 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_app/': typeof AppIndexRoute
   '/_app/guardians/new': typeof AppGuardiansNewRoute
+  '/_app/patients/new': typeof AppPatientsNewRoute
   '/_app/guardians/': typeof AppGuardiansIndexRoute
+  '/_app/patients/': typeof AppPatientsIndexRoute
   '/_app/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
+  '/_app/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
+  '/_app/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/_app/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
+  '/_app/patients/$patientId/': typeof AppPatientsPatientIdIndexRoute
+  '/_app/visits/$visitId/': typeof AppVisitsVisitIdIndexRoute
+  '/_app/patients/$patientId/visits/new': typeof AppPatientsPatientIdVisitsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,18 +162,32 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/guardians/new'
+    | '/patients/new'
     | '/guardians/'
+    | '/patients/'
     | '/guardians/$guardianId/edit'
+    | '/patients/$patientId/edit'
+    | '/visits/$visitId/edit'
     | '/guardians/$guardianId/'
+    | '/patients/$patientId/'
+    | '/visits/$visitId/'
+    | '/patients/$patientId/visits/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/register'
     | '/'
     | '/guardians/new'
+    | '/patients/new'
     | '/guardians'
+    | '/patients'
     | '/guardians/$guardianId/edit'
+    | '/patients/$patientId/edit'
+    | '/visits/$visitId/edit'
     | '/guardians/$guardianId'
+    | '/patients/$patientId'
+    | '/visits/$visitId'
+    | '/patients/$patientId/visits/new'
   id:
     | '__root__'
     | '/_app'
@@ -115,9 +195,16 @@ export interface FileRouteTypes {
     | '/register'
     | '/_app/'
     | '/_app/guardians/new'
+    | '/_app/patients/new'
     | '/_app/guardians/'
+    | '/_app/patients/'
     | '/_app/guardians/$guardianId/edit'
+    | '/_app/patients/$patientId/edit'
+    | '/_app/visits/$visitId/edit'
     | '/_app/guardians/$guardianId/'
+    | '/_app/patients/$patientId/'
+    | '/_app/visits/$visitId/'
+    | '/_app/patients/$patientId/visits/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,6 +257,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGuardiansNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/patients/': {
+      id: '/_app/patients/'
+      path: '/patients'
+      fullPath: '/patients/'
+      preLoaderRoute: typeof AppPatientsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/patients/new': {
+      id: '/_app/patients/new'
+      path: '/patients/new'
+      fullPath: '/patients/new'
+      preLoaderRoute: typeof AppPatientsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/guardians/$guardianId/': {
       id: '/_app/guardians/$guardianId/'
       path: '/guardians/$guardianId'
@@ -184,23 +285,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppGuardiansGuardianIdEditRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/patients/$patientId/': {
+      id: '/_app/patients/$patientId/'
+      path: '/patients/$patientId'
+      fullPath: '/patients/$patientId/'
+      preLoaderRoute: typeof AppPatientsPatientIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/patients/$patientId/edit': {
+      id: '/_app/patients/$patientId/edit'
+      path: '/patients/$patientId/edit'
+      fullPath: '/patients/$patientId/edit'
+      preLoaderRoute: typeof AppPatientsPatientIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/visits/$visitId/': {
+      id: '/_app/visits/$visitId/'
+      path: '/visits/$visitId'
+      fullPath: '/visits/$visitId/'
+      preLoaderRoute: typeof AppVisitsVisitIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/visits/$visitId/edit': {
+      id: '/_app/visits/$visitId/edit'
+      path: '/visits/$visitId/edit'
+      fullPath: '/visits/$visitId/edit'
+      preLoaderRoute: typeof AppVisitsVisitIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/patients/$patientId/visits/new': {
+      id: '/_app/patients/$patientId/visits/new'
+      path: '/patients/$patientId/visits/new'
+      fullPath: '/patients/$patientId/visits/new'
+      preLoaderRoute: typeof AppPatientsPatientIdVisitsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppGuardiansNewRoute: typeof AppGuardiansNewRoute
+  AppPatientsNewRoute: typeof AppPatientsNewRoute
   AppGuardiansIndexRoute: typeof AppGuardiansIndexRoute
+  AppPatientsIndexRoute: typeof AppPatientsIndexRoute
   AppGuardiansGuardianIdEditRoute: typeof AppGuardiansGuardianIdEditRoute
+  AppPatientsPatientIdEditRoute: typeof AppPatientsPatientIdEditRoute
+  AppVisitsVisitIdEditRoute: typeof AppVisitsVisitIdEditRoute
   AppGuardiansGuardianIdIndexRoute: typeof AppGuardiansGuardianIdIndexRoute
+  AppPatientsPatientIdIndexRoute: typeof AppPatientsPatientIdIndexRoute
+  AppVisitsVisitIdIndexRoute: typeof AppVisitsVisitIdIndexRoute
+  AppPatientsPatientIdVisitsNewRoute: typeof AppPatientsPatientIdVisitsNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppGuardiansNewRoute: AppGuardiansNewRoute,
+  AppPatientsNewRoute: AppPatientsNewRoute,
   AppGuardiansIndexRoute: AppGuardiansIndexRoute,
+  AppPatientsIndexRoute: AppPatientsIndexRoute,
   AppGuardiansGuardianIdEditRoute: AppGuardiansGuardianIdEditRoute,
+  AppPatientsPatientIdEditRoute: AppPatientsPatientIdEditRoute,
+  AppVisitsVisitIdEditRoute: AppVisitsVisitIdEditRoute,
   AppGuardiansGuardianIdIndexRoute: AppGuardiansGuardianIdIndexRoute,
+  AppPatientsPatientIdIndexRoute: AppPatientsPatientIdIndexRoute,
+  AppVisitsVisitIdIndexRoute: AppVisitsVisitIdIndexRoute,
+  AppPatientsPatientIdVisitsNewRoute: AppPatientsPatientIdVisitsNewRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

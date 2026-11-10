@@ -15,3 +15,20 @@ export type Visit = Schemas['Visit']
 export type VitalSigns = Schemas['VitalSigns']
 export type Soap = Schemas['Soap']
 export type LatestVitalSigns = Schemas['LatestVitalSigns']
+
+// Montados no front a partir das rotas do catálogo (features/catalog).
+// Ficam aqui porque mais de uma feature usa.
+export interface SpeciesWithBreeds extends Species {
+  breeds: Breed[]
+}
+
+export interface BreedInfo {
+  breed: Breed
+  species: Species
+}
+
+export interface Catalog {
+  species: SpeciesWithBreeds[]
+  // O paciente só tem o breedId. Este mapa acha a raça e a espécie dele.
+  byBreedId: Map<string, BreedInfo>
+}

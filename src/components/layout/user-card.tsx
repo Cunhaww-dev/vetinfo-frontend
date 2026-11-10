@@ -1,4 +1,5 @@
 import { useCurrentUser } from '@/features/auth/hooks'
+import { StudentBadge } from '@/components/student-badge'
 import { initials } from '@/lib/format'
 
 // "SP12345" vira "CRMV-SP 12345", como no Design System
@@ -21,9 +22,9 @@ export const UserCard = () => {
             {formatCrmv(user.crmv)}
           </p>
         ) : (
-          <span className="bg-warning-light text-warning-dark mt-0.5 inline-flex rounded-md px-1.5 py-px text-[11px] font-semibold">
-            Estudante
-          </span>
+          <div className="mt-0.5">
+            <StudentBadge />
+          </div>
         )}
       </div>
     </div>

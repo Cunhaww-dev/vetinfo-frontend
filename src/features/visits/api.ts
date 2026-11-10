@@ -1,0 +1,23 @@
+import { api } from '@/lib/api-client'
+import type { LatestVitalSigns, Soap, Visit, VitalSigns } from '@/types/models'
+
+// O POST e o PATCH recebem os mesmos campos. O autor vem da sessão.
+export interface VisitInput {
+  visitedAt: string
+  vitalSigns: VitalSigns
+  soap: Soap
+}
+
+export const listVisits = (patientId: string) =>
+  api<Visit[]>(`/patients/${patientId}/visits`)
+
+export const getLatestVitalSigns = (patientId: string) =>
+  api<LatestVitalSigns>(`/patients/${patientId}/vital-signs/latest`)
+
+export const getVisit = (visitId: string) => api<Visit>(`/visits/${visitId}`)
+
+export const createVisit = (patientId: string, input: VisitInput) =>
+  api<Visit>(`/patients/${patientId}/visits`, { method: 'POST', body: input })
+
+export const updateVisit = (visitId: string, input: VisitInput) =>
+  api<Visit>(`/visits/${visitId}`, { method: 'PATCH', body: input })
