@@ -3,8 +3,10 @@ import { toast } from 'sonner'
 import { PageHeader } from '@/components/page-header'
 import { GuardianForm } from '@/features/guardians/components/guardian-form'
 import { useCreateGuardian } from '@/features/guardians/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/guardians/new')({
+  head: () => pageTitle('Novo tutor'),
   component: NewGuardianPage,
 })
 

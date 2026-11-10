@@ -5,6 +5,7 @@ import { GuardianDetails } from '@/features/guardians/components/guardian-detail
 import { guardianQuery } from '@/features/guardians/hooks'
 import { GuardianPatients } from '@/features/patients/components/guardian-patients'
 import { guardianPatientsQuery } from '@/features/patients/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/guardians/$guardianId/')({
   loader: ({ context: { queryClient }, params }) =>
@@ -13,6 +14,7 @@ export const Route = createFileRoute('/_app/guardians/$guardianId/')({
       queryClient.ensureQueryData(guardianPatientsQuery(params.guardianId)),
       queryClient.ensureQueryData(catalogQuery),
     ]),
+  head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Tutor'),
   component: GuardianPage,
 })
 

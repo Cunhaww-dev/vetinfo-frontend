@@ -6,6 +6,7 @@ import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { patientVisitsQuery } from '@/features/visits/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/patients/$patientId/')({
   loader: ({ context: { queryClient }, params }) =>
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
       queryClient.ensureQueryData(guardiansQuery),
       queryClient.ensureQueryData(patientVisitsQuery(params.patientId)),
     ]),
+  head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,
 })
 

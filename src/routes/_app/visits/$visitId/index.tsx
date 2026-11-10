@@ -3,13 +3,17 @@ import { BackLink } from '@/components/back-link'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitDetails } from '@/features/visits/components/visit-details'
 import { useVisit, visitQuery } from '@/features/visits/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/visits/$visitId/')({
   // O paciente só é conhecido depois que o atendimento chega
   loader: async ({ context: { queryClient }, params }) => {
     const visit = await queryClient.ensureQueryData(visitQuery(params.visitId))
-    await queryClient.ensureQueryData(patientQuery(visit.patientId))
+    // O paciente volta para o título da aba
+    return queryClient.ensureQueryData(patientQuery(visit.patientId))
   },
+  head: ({ loaderData }) =>
+    pageTitle(loaderData ? `Atendimento de ${loaderData.name}` : 'Atendimento'),
   component: VisitPage,
 })
 

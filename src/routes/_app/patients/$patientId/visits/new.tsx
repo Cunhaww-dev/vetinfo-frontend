@@ -9,6 +9,7 @@ import {
   useCreateVisit,
   useLatestVitalSigns,
 } from '@/features/visits/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/patients/$patientId/visits/new')({
   loader: ({ context: { queryClient }, params }) =>
@@ -16,6 +17,12 @@ export const Route = createFileRoute('/_app/patients/$patientId/visits/new')({
       queryClient.ensureQueryData(patientQuery(params.patientId)),
       queryClient.ensureQueryData(latestVitalSignsQuery(params.patientId)),
     ]),
+  head: ({ loaderData }) =>
+    pageTitle(
+      loaderData
+        ? `Novo atendimento de ${loaderData[0].name}`
+        : 'Novo atendimento',
+    ),
   component: NewVisitPage,
 })
 

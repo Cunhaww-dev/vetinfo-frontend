@@ -10,6 +10,7 @@ import {
   usePatient,
   useUpdatePatient,
 } from '@/features/patients/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/patients/$patientId/edit')({
   loader: ({ context: { queryClient }, params }) =>
@@ -18,6 +19,8 @@ export const Route = createFileRoute('/_app/patients/$patientId/edit')({
       queryClient.ensureQueryData(catalogQuery),
       queryClient.ensureQueryData(guardiansQuery),
     ]),
+  head: ({ loaderData }) =>
+    pageTitle(loaderData ? `Editar ${loaderData[0].name}` : 'Editar paciente'),
   component: EditPatientPage,
 })
 

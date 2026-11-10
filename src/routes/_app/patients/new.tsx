@@ -5,6 +5,7 @@ import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientForm } from '@/features/patients/components/patient-form'
 import { useCreatePatient } from '@/features/patients/hooks'
+import { pageTitle } from '@/lib/page-title'
 
 interface NewPatientSearch {
   // /patients/new?guardianId=... vem da tela do tutor
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_app/patients/new')({
       queryClient.ensureQueryData(catalogQuery),
       queryClient.ensureQueryData(guardiansQuery),
     ]),
+  head: () => pageTitle('Novo paciente'),
   component: NewPatientPage,
 })
 
