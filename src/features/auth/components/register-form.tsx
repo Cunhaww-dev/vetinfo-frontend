@@ -7,14 +7,9 @@ import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { CRMV_FORMAT_MESSAGE, isValidCrmv, normalizeCrmv } from '../crmv'
 import { useRegister } from '../hooks'
 
-// "sp 12.345" vira "SP12345", o formato que a API aceita
-const normalizeCrmv = (value: string) =>
-  value.toUpperCase().replace(/[^A-Z0-9]/g, '')
-
-// A regra do CRMV também mora no backend (entidade User). Aqui ela só
-// avisa antes, para o veterinário não esperar a resposta da API.
 const registerSchema = z
   .object({
     name: z.string().trim().min(3, 'Informe o nome completo.'),
@@ -23,15 +18,10 @@ const registerSchema = z
     type: z.enum(['professional', 'student']),
     crmv: z.string(),
   })
-  .refine(
-    (values) =>
-      values.type === 'student' ||
-      /^[A-Z]{2}\d+$/.test(normalizeCrmv(values.crmv)),
-    {
-      path: ['crmv'],
-      message: 'Informe a UF e o número, por exemplo SP12345.',
-    },
-  )
+  .refine((values) => values.type === 'student' || isValidCrmv(values.crmv), {
+    path: ['crmv'],
+    message: CRMV_FORMAT_MESSAGE,
+  })
 
 type RegisterValues = z.infer<typeof registerSchema>
 
