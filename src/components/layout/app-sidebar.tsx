@@ -1,7 +1,15 @@
-import { Link, useMatchRoute, type LinkProps } from '@tanstack/react-router'
-import { House, LogOut, PawPrint, Users, type LucideIcon } from 'lucide-react'
+import {
+  Link,
+  useLocation,
+  useMatchRoute,
+  type LinkProps,
+} from '@tanstack/react-router'
+import { House, PawPrint, Users, type LucideIcon } from 'lucide-react'
+import { MotionConfig, motion } from 'motion/react'
+import type { ReactNode } from 'react'
+import { NavUser } from '@/components/layout/nav-user'
 import { Logo } from '@/components/logo'
-import { UserCard } from '@/components/layout/user-card'
+import { SpeciesIcon } from '@/components/species-icon'
 import {
   Sidebar,
   SidebarContent,
@@ -12,82 +20,176 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { useSignOut } from '@/features/auth/hooks'
+import { useCurrentUser } from '@/features/auth/hooks'
+import { useRecentPatients } from '@/features/patients/recent'
 
 interface NavItem {
   label: string
   to: LinkProps['to']
   icon: LucideIcon
+  // Começos de URL que pertencem à seção. O atendimento (/visits/...)
+  // é parte da ficha do paciente, então ele acende "Pacientes".
+  paths: string[]
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Início', to: '/', icon: House },
-  { label: 'Pacientes', to: '/patients', icon: PawPrint },
-  { label: 'Tutores', to: '/guardians', icon: Users },
+  { label: 'Início', to: '/', icon: House, paths: [] },
+  {
+    label: 'Pacientes',
+    to: '/patients',
+    icon: PawPrint,
+    paths: ['/patients', '/visits'],
+  },
+  { label: 'Tutores', to: '/guardians', icon: Users, paths: ['/guardians'] },
 ]
 
-// Item ativo: fundo verde claro, texto verde escuro e a barrinha de 3px à esquerda
+// Item ativo: texto verde escuro. O fundo verde claro e a barrinha de 3px
+// ficam no <ActiveIndicator>, que desliza de um item para o outro.
+// Fechada (só ícones), o item vira um quadrado de 40px com o ícone no meio.
 const itemClass =
-  'relative h-10 gap-3 px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-brand-100 data-[active=true]:font-semibold data-[active=true]:text-brand-600 data-[active=true]:before:absolute data-[active=true]:before:top-1/2 data-[active=true]:before:left-0 data-[active=true]:before:h-5 data-[active=true]:before:w-[3px] data-[active=true]:before:-translate-y-1/2 data-[active=true]:before:rounded-r data-[active=true]:before:bg-brand-500 [&>svg]:size-4.5'
+  'relative isolate h-10 gap-3 px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-transparent data-[active=true]:font-semibold data-[active=true]:text-brand-600 [&>svg]:size-4.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-[11px]!'
 
-export const AppSidebar = () => {
-  const matchRoute = useMatchRoute()
-  const signOut = useSignOut()
+// O único movimento automático da sidebar: ao trocar de tela, o fundo e a
+// barrinha escorregam até o novo item. O layoutId faz o motion animar a troca.
+const ActiveIndicator = () => (
+  <motion.span
+    layoutId="sidebar-active"
+    transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+    className="bg-brand-100 absolute inset-0 -z-10 rounded-lg"
+  >
+    <span className="bg-brand-500 absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r" />
+  </motion.span>
+)
+
+interface NavLinkProps {
+  label: string
+  isActive: boolean
+  // O fundo e a barrinha marcam só a seção (Início, Pacientes, Tutores).
+  // Nos recentes, o ativo fica só com o texto verde: 2 barras disputariam o olho.
+  withIndicator?: boolean
+  children: ReactNode
+  link: Pick<LinkProps, 'to' | 'params'>
+}
+
+const NavLink = ({
+  label,
+  isActive,
+  withIndicator,
+  children,
+  link,
+}: NavLinkProps) => {
   // No celular o menu é uma gaveta. Ela fecha quando a pessoa escolhe a tela.
   const { setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar>
-      <SidebarHeader className="border-b px-5 py-5">
-        <Logo />
-      </SidebarHeader>
+    <SidebarMenuItem>
+      {/* Fechada, o nome aparece ao passar o mouse no ícone */}
+      <SidebarMenuButton
+        asChild
+        className={itemClass}
+        isActive={isActive}
+        tooltip={{ children: label, sideOffset: 12 }}
+      >
+        <Link {...link} onClick={() => setOpenMobile(false)}>
+          {isActive && withIndicator && <ActiveIndicator />}
+          {children}
+        </Link>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
 
-      <SidebarContent>
-        <div className="border-b px-4 py-3">
-          <UserCard />
-        </div>
+const groupLabelClass = 'text-grey-500 text-[11px] font-bold'
 
-        <SidebarGroup className="px-3">
-          <SidebarGroupLabel className="text-grey-500 text-[11px] font-bold">
-            Menu
-          </SidebarGroupLabel>
-          <SidebarMenu>
-            {NAV_ITEMS.map((item) => (
-              <SidebarMenuItem key={item.label}>
-                <SidebarMenuButton
-                  asChild
-                  className={itemClass}
-                  isActive={
-                    !!matchRoute({ to: item.to, fuzzy: item.to !== '/' })
-                  }
+const RecentPatients = () => {
+  const user = useCurrentUser()
+  const recent = useRecentPatients(user.id)
+  const matchRoute = useMatchRoute()
+
+  if (recent.length === 0) return null
+
+  return (
+    <SidebarGroup className="px-3">
+      <SidebarGroupLabel className={groupLabelClass}>
+        Abertos há pouco
+      </SidebarGroupLabel>
+      <SidebarMenu>
+        {recent.map((patient) => (
+          <NavLink
+            key={patient.id}
+            label={patient.name}
+            isActive={
+              !!matchRoute({
+                to: '/patients/$patientId',
+                params: { patientId: patient.id },
+                fuzzy: true,
+              })
+            }
+            link={{
+              to: '/patients/$patientId',
+              params: { patientId: patient.id },
+            }}
+          >
+            <SpeciesIcon species={patient.species} />
+            <span>{patient.name}</span>
+          </NavLink>
+        ))}
+      </SidebarMenu>
+    </SidebarGroup>
+  )
+}
+
+export const AppSidebar = () => {
+  const { pathname } = useLocation()
+  const isSectionActive = (item: NavItem) =>
+    item.to === '/'
+      ? pathname === '/'
+      : item.paths.some((path) => pathname.startsWith(path))
+
+  return (
+    // reducedMotion="user": quem pediu menos movimento no sistema não vê o deslize
+    <MotionConfig reducedMotion="user">
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="border-b px-5 py-5 transition-[padding] group-data-[collapsible=icon]:px-[13px]">
+          <Link to="/" aria-label="VetInfo, início">
+            <Logo />
+          </Link>
+        </SidebarHeader>
+
+        <SidebarContent>
+          <SidebarGroup className="px-3 pt-3">
+            <SidebarGroupLabel className={groupLabelClass}>
+              Menu
+            </SidebarGroupLabel>
+            <SidebarMenu>
+              {NAV_ITEMS.map((item) => (
+                <NavLink
+                  key={item.label}
+                  label={item.label}
+                  withIndicator
+                  isActive={isSectionActive(item)}
+                  link={{ to: item.to }}
                 >
-                  <Link to={item.to} onClick={() => setOpenMobile(false)}>
-                    <item.icon />
-                    {item.label}
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
 
-      <SidebarFooter className="border-t p-3">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              className={itemClass}
-              onClick={() => signOut.mutate()}
-              disabled={signOut.isPending}
-            >
-              <LogOut />
-              Sair
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+          <RecentPatients />
+        </SidebarContent>
+
+        <SidebarFooter className="border-t p-3">
+          <NavUser />
+        </SidebarFooter>
+
+        {/* A borda da sidebar também abre e fecha (clique) */}
+        <SidebarRail />
+      </Sidebar>
+    </MotionConfig>
   )
 }

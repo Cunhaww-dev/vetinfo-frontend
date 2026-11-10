@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/_app/patients/')({
 function PatientsPage() {
   const catalog = useCatalog()
   const guardians = useGuardians()
+  useBreadcrumb([{ label: 'Pacientes' }])
 
   return (
     <div className="animate-fade-up">

@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
@@ -32,6 +33,10 @@ function NewPatientPage() {
   const createPatient = useCreatePatient()
   const catalog = useCatalog()
   const guardians = useGuardians()
+  useBreadcrumb([
+    { label: 'Pacientes', to: '/patients' },
+    { label: 'Novo paciente' },
+  ])
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">

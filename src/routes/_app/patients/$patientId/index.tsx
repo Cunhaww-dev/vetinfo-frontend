@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { BackLink } from '@/components/back-link'
+import { useCurrentUser } from '@/features/auth/hooks'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
-import { patientQuery } from '@/features/patients/hooks'
+import { patientQuery, usePatient } from '@/features/patients/hooks'
+import { useRememberPatient } from '@/features/patients/recent'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { patientVisitsQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
@@ -24,10 +26,21 @@ function PatientPage() {
   const { patientId } = Route.useParams()
   const catalog = useCatalog()
   const guardians = useGuardians()
+  const patient = usePatient(patientId)
+  const user = useCurrentUser()
+  useBreadcrumb([
+    { label: 'Pacientes', to: '/patients' },
+    { label: patient.name },
+  ])
+  // Abrir a ficha coloca o paciente em "Abertos há pouco", na sidebar
+  useRememberPatient(user.id, {
+    id: patient.id,
+    name: patient.name,
+    species: catalog.byBreedId.get(patient.breedId)?.species.name ?? '',
+  })
 
   return (
     <div className="animate-fade-up">
-      <BackLink to="/patients">Pacientes</BackLink>
       <PatientDetails
         patientId={patientId}
         catalog={catalog}

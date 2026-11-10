@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { GuardianList } from '@/features/guardians/components/guardian-list'
@@ -15,6 +16,8 @@ export const Route = createFileRoute('/_app/guardians/')({
 })
 
 function GuardiansPage() {
+  useBreadcrumb([{ label: 'Tutores' }])
+
   return (
     <div className="animate-fade-up">
       <PageHeader

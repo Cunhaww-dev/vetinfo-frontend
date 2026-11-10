@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { BackLink } from '@/components/back-link'
+import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { GuardianDetails } from '@/features/guardians/components/guardian-details'
-import { guardianQuery } from '@/features/guardians/hooks'
+import { guardianQuery, useGuardian } from '@/features/guardians/hooks'
 import { GuardianPatients } from '@/features/patients/components/guardian-patients'
 import { guardianPatientsQuery } from '@/features/patients/hooks'
 import { pageTitle } from '@/lib/page-title'
@@ -22,10 +22,14 @@ export const Route = createFileRoute('/_app/guardians/$guardianId/')({
 function GuardianPage() {
   const { guardianId } = Route.useParams()
   const catalog = useCatalog()
+  const guardian = useGuardian(guardianId)
+  useBreadcrumb([
+    { label: 'Tutores', to: '/guardians' },
+    { label: guardian.name },
+  ])
 
   return (
     <div className="animate-fade-up">
-      <BackLink to="/guardians">Tutores</BackLink>
       <GuardianDetails guardianId={guardianId} />
       <GuardianPatients guardianId={guardianId} catalog={catalog} />
     </div>

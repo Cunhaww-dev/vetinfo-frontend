@@ -1,5 +1,8 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import type { CSSProperties } from 'react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { HeaderBreadcrumb } from '@/components/layout/breadcrumbs'
+import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
   SidebarProvider,
@@ -18,15 +21,21 @@ export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
+// Fechada, a sidebar tem 64px: ícone de 40px com 12px de cada lado
+const sidebarStyle = { '--sidebar-width-icon': '4rem' } as CSSProperties
+
 function AppLayout() {
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      <SidebarProvider style={sidebarStyle}>
         <AppSidebar />
         {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
-          <header className="bg-card sticky top-0 z-10 flex h-14 items-center border-b px-4 md:hidden">
-            <SidebarTrigger />
+          {/* Botão de abrir e fechar a sidebar (ou Ctrl+B) e o caminho da tela */}
+          <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
+            <SidebarTrigger className="text-muted-foreground -ml-1" />
+            <Separator orientation="vertical" className="h-4!" />
+            <HeaderBreadcrumb />
           </header>
           <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-7">
             <Outlet />
