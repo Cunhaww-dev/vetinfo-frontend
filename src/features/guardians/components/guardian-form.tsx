@@ -16,10 +16,11 @@ import {
 } from '@/components/ui/select'
 import { emptyToNull, onlyDigits, todayIso } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
+import { hasValidDdd } from '@/lib/phone'
+import { STATES } from '@/lib/states'
 import type { Guardian } from '@/types/models'
 import type { AddressInput, UpdateGuardianInput } from '../api'
 import { isValidCpf } from '../cpf'
-import { STATES } from '../states'
 
 const ADDRESS_FIELDS = [
   'zipCode',
@@ -40,6 +41,10 @@ const guardianSchema = z
       .refine(
         (value) => [10, 11].includes(onlyDigits(value).length),
         'Informe o DDD e o número, por exemplo (21) 99999-0000.',
+      )
+      .refine(
+        (value) => hasValidDdd(onlyDigits(value)),
+        'Esse DDD não existe. Confira o número.',
       ),
     email: z.email('Informe um e-mail válido.'),
     // Opcional: vazio passa, preenchido precisa ser um CPF válido

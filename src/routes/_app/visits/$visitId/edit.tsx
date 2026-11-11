@@ -49,6 +49,7 @@ function EditVisitPage() {
     <div className="animate-fade-up mx-auto max-w-3xl">
       <PageHeader title="Editar atendimento" description={patient.name} />
       <VisitForm
+        birthDate={patient.birthDate}
         visit={visit}
         submitLabel="Salvar alterações"
         isPending={updateVisit.isPending}

@@ -1,3 +1,5 @@
+import { STATES } from '@/lib/states'
+
 // A regra do CRMV também mora no backend (entidade User). Aqui ela só
 // avisa antes, para a pessoa não esperar a resposta da API.
 
@@ -5,8 +7,11 @@
 export const normalizeCrmv = (value: string) =>
   value.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
-export const isValidCrmv = (value: string) =>
-  /^[A-Z]{2}\d+$/.test(normalizeCrmv(value))
+// A UF precisa existir. O backend ainda não checa isso (está no backlog dele).
+export const isValidCrmv = (value: string) => {
+  const crmv = normalizeCrmv(value)
+  return /^[A-Z]{2}\d+$/.test(crmv) && STATES.includes(crmv.slice(0, 2))
+}
 
 export const CRMV_FORMAT_MESSAGE =
   'Informe a UF e o número, por exemplo SP 12345.'
