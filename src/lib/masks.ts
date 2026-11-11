@@ -28,6 +28,21 @@ export const maskPhone = (value: string) => {
 // O microchip ISO 11784, usado no Brasil, tem 15 números e nenhum separador
 export const maskMicrochip = (value: string) => digits(value, 15)
 
+// "sp12345" vira "SP 12345": 2 letras da UF, um espaço e até 6 números.
+// Se a pessoa colar "CRMV-SP 12345", o "CRMV" sai.
+// O espaço é só visual. O normalizeCrmv tira ele antes de enviar.
+export const maskCrmv = (value: string) => {
+  const clean = value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/^CRMV/, '')
+  const uf = clean.match(/^[A-Z]{0,2}/)?.[0] ?? ''
+  // Os números só entram depois das 2 letras
+  if (uf.length < 2) return uf
+  const number = digits(clean.slice(2), 6)
+  return number ? `${uf} ${number}` : uf
+}
+
 // Número com até 2 casas depois da vírgula: "12,5". O ponto vira vírgula.
 export const maskDecimal = (value: string) => {
   const [whole, ...rest] = value

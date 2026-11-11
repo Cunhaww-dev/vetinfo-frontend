@@ -9,7 +9,7 @@ export const isValidCrmv = (value: string) =>
   /^[A-Z]{2}\d+$/.test(normalizeCrmv(value))
 
 export const CRMV_FORMAT_MESSAGE =
-  'Informe a UF e o número, por exemplo SP12345.'
+  'Informe a UF e o número, por exemplo SP 12345.'
 
 // "SP12345" vira "CRMV-SP 12345", como no Design System
 export const formatCrmv = (crmv: string) =>

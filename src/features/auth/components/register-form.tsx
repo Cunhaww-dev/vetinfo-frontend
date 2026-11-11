@@ -7,6 +7,7 @@ import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { maskCrmv, withMask } from '@/lib/masks'
 import { CRMV_FORMAT_MESSAGE, isValidCrmv, normalizeCrmv } from '../crmv'
 import { useRegister } from '../hooks'
 
@@ -122,9 +123,10 @@ export const RegisterForm = () => {
         <FormField label="CRMV" htmlFor="crmv" error={errors.crmv?.message}>
           <Input
             id="crmv"
-            placeholder="SP12345"
+            placeholder="SP 12345"
+            autoCapitalize="characters"
             aria-invalid={!!errors.crmv}
-            {...register('crmv')}
+            {...withMask(register('crmv'), maskCrmv)}
           />
         </FormField>
       ) : (
