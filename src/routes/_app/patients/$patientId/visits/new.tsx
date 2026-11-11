@@ -48,6 +48,7 @@ function NewVisitPage() {
         description={`${patient.name}. Preencha só o que você mediu ou observou.`}
       />
       <VisitForm
+        birthDate={patient.birthDate}
         latest={latest}
         submitLabel="Registrar atendimento"
         isPending={createVisit.isPending}

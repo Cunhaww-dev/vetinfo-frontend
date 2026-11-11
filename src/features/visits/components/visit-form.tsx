@@ -68,10 +68,24 @@ const visitSchema = z
 
 type VisitValues = z.infer<typeof visitSchema>
 
+// O atendimento não pode ser antes do nascimento do paciente.
+// Sem data de nascimento, qualquer data no passado vale.
+const visitSchemaFor = (birthDate?: string | null) =>
+  visitSchema.superRefine((values, ctx) => {
+    if (birthDate && values.visitedAt.slice(0, 10) < birthDate)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['visitedAt'],
+        message: `O paciente nasceu em ${formatDate(birthDate)}. O atendimento não pode ser antes.`,
+      })
+  })
+
 interface VisitFormProps {
   visit?: Visit
   // Só no atendimento novo: os sinais do último atendimento, como dica
   latest?: LatestVitalSigns
+  // "AAAA-MM-DD", do paciente. Serve de limite para a data do atendimento
+  birthDate?: string | null
   submitLabel: string
   isPending: boolean
   error: Error | null
@@ -130,6 +144,7 @@ const sectionClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
 export const VisitForm = ({
   visit,
   latest,
+  birthDate,
   submitLabel,
   isPending,
   error,
@@ -138,6 +153,8 @@ export const VisitForm = ({
 }: VisitFormProps) => {
   // A hora de abrir a tela: valor inicial e limite do campo de data
   const [now] = useState(() => toDateTimeInput(new Date()))
+  // O nascimento não muda com a tela aberta, então o schema é criado uma vez
+  const [schema] = useState(() => visitSchemaFor(birthDate))
   const {
     register,
     control,
@@ -145,7 +162,7 @@ export const VisitForm = ({
     setValue,
     formState: { errors },
   } = useForm<VisitValues>({
-    resolver: zodResolver(visitSchema),
+    resolver: zodResolver(schema),
     defaultValues: toFormValues(now, visit),
   })
 
