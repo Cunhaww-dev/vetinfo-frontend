@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { maskCrmv, withMask } from '@/lib/masks'
 import { CRMV_FORMAT_MESSAGE, isValidCrmv, normalizeCrmv } from '../crmv'
 import { useActivateCrmv } from '../hooks'
 
@@ -88,10 +89,11 @@ export const ActivateCrmvDialog = ({
           >
             <Input
               id="activate-crmv"
-              placeholder="SP12345"
+              placeholder="SP 12345"
+              autoCapitalize="characters"
               autoComplete="off"
               aria-invalid={!!errors.crmv}
-              {...register('crmv')}
+              {...withMask(register('crmv'), maskCrmv)}
             />
           </FormField>
 
