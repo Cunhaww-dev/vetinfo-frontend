@@ -16,10 +16,10 @@ import {
 } from '@/components/ui/select'
 import { emptyToNull, onlyDigits, todayIso } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
+import { STATES } from '@/lib/states'
 import type { Guardian } from '@/types/models'
 import type { AddressInput, UpdateGuardianInput } from '../api'
 import { isValidCpf } from '../cpf'
-import { STATES } from '../states'
 
 const ADDRESS_FIELDS = [
   'zipCode',
