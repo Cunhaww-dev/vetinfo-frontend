@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Cadastra um veterinário
-         * @description `professional` exige CRMV (ex.: `RJ54321`). `student` entra sem CRMV.
+         * @description `professional` exige CRMV: UF + 1 a 6 números, com `S` no fim na inscrição secundária (ex.: `RJ54321`, `SP1234S`). `student` entra sem CRMV.
          */
         post: operations["registerUser"];
         delete?: never;
@@ -73,6 +73,8 @@ export interface paths {
         /**
          * Login
          * @description Grava o cookie de sessão. E-mail inexistente e senha errada dão a mesma resposta (401).
+         *
+         *     O token não vem no corpo, só no cookie httpOnly. Assim um script de XSS não consegue ler o token.
          */
         post: operations["signIn"];
         delete?: never;
@@ -164,7 +166,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um tutor
-         * @description O CPF e o endereço são opcionais. O CPF aceita pontos e hífen (`529.982.247-25`). O CEP aceita hífen (`01310-100`).
+         * @description O CPF e o endereço são opcionais. O telefone aceita máscara (`(21) 99999-0000`) e precisa de um DDD válido. O CPF aceita pontos e hífen (`529.982.247-25`). O CEP aceita hífen (`01310-100`).
          */
         post: operations["createGuardian"];
         delete?: never;
@@ -251,7 +253,7 @@ export interface paths {
         head?: never;
         /**
          * Muda um paciente
-         * @description Campo ausente não muda. `null` apaga o campo.
+         * @description Campo ausente não muda. `null` apaga o campo. O nascimento não aceita `null`.
          */
         patch: operations["updatePatient"];
         trace?: never;
@@ -402,7 +404,10 @@ export interface components {
             id: string;
             /** @example Maria Souza */
             name: string;
-            /** @example 21999990000 */
+            /**
+             * @description DDD + número, só os dígitos
+             * @example 21999990000
+             */
             phone: string;
             /**
              * Format: email
@@ -410,7 +415,7 @@ export interface components {
              */
             email: string;
             /**
-             * @description Só os 11 dígitos
+             * @description Só os 11 dígitos. Na lista (`GET /guardians`), vem mascarado: `***.982.247-**`
              * @example 52998224725
              */
             cpf: string | null;
@@ -455,6 +460,25 @@ export interface components {
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
              */
             breedId: string;
+            breed: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Labrador */
+                name: string;
+            };
+            /** @description Vem pela raça */
+            species: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Cão */
+                name: string;
+            };
             /** @example Rex */
             name: string;
             /** @enum {string} */
@@ -462,8 +486,11 @@ export interface components {
             neutered: boolean;
             /** @example Caramelo */
             coatColor: string | null;
-            /** @example 2020-05-31 */
-            birthDate: string | null;
+            /**
+             * Format: date
+             * @example 2020-05-31
+             */
+            birthDate: string;
             microchip: string | null;
             /**
              * Format: date-time
@@ -742,7 +769,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        token: string;
+                        redirect: boolean;
                         user: {
                             [key: string]: unknown;
                         };
@@ -889,7 +916,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Os tutores, por nome */
+            /** @description Os tutores, por nome. O CPF vem mascarado (`***.982.247-**`). Para ver o CPF inteiro, use o GET do tutor */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -975,7 +1002,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Endereço (INVALID_ADDRESS), CPF (INVALID_CPF) ou nascimento (INVALID_BIRTH_DATE) inválido */
+            /** @description Endereço (INVALID_ADDRESS), telefone (INVALID_PHONE), CPF (INVALID_CPF) ou nascimento (INVALID_BIRTH_DATE) inválido */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1094,7 +1121,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description CPF inválido (INVALID_CPF) ou nascimento no futuro (INVALID_BIRTH_DATE) */
+            /** @description Telefone (INVALID_PHONE) ou CPF (INVALID_CPF) inválido, ou nascimento no futuro (INVALID_BIRTH_DATE) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1224,7 +1251,8 @@ export interface operations {
                     sex: "male" | "female";
                     neutered?: boolean;
                     coatColor?: string | null;
-                    birthDate?: string | null;
+                    /** Format: date */
+                    birthDate: string;
                     microchip?: string | null;
                 };
             };
@@ -1259,6 +1287,15 @@ export interface operations {
             };
             /** @description Raça não existe (BREED_NOT_FOUND) ou tutor não existe (GUARDIAN_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Outro paciente deste usuário já tem o microchip (MICROCHIP_ALREADY_IN_USE) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1336,7 +1373,8 @@ export interface operations {
                     sex?: "male" | "female";
                     neutered?: boolean;
                     coatColor?: string | null;
-                    birthDate?: string | null;
+                    /** Format: date */
+                    birthDate?: string;
                     microchip?: string | null;
                 };
             };
@@ -1371,6 +1409,15 @@ export interface operations {
             };
             /** @description Paciente, raça ou tutor não existe (PATIENT_NOT_FOUND, BREED_NOT_FOUND, GUARDIAN_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Outro paciente deste usuário já tem o microchip (MICROCHIP_ALREADY_IN_USE) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1495,7 +1542,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Data no futuro (INVALID_VISIT_DATE) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
+            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1684,7 +1731,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Data no futuro (INVALID_VISIT_DATE) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
+            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
             422: {
                 headers: {
                     [name: string]: unknown;

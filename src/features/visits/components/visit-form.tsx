@@ -69,10 +69,9 @@ const visitSchema = z
 type VisitValues = z.infer<typeof visitSchema>
 
 // O atendimento não pode ser antes do nascimento do paciente.
-// Sem data de nascimento, qualquer data no passado vale.
-const visitSchemaFor = (birthDate?: string | null) =>
+const visitSchemaFor = (birthDate: string) =>
   visitSchema.superRefine((values, ctx) => {
-    if (birthDate && values.visitedAt.slice(0, 10) < birthDate)
+    if (values.visitedAt.slice(0, 10) < birthDate)
       ctx.addIssue({
         code: 'custom',
         path: ['visitedAt'],
@@ -85,7 +84,7 @@ interface VisitFormProps {
   // Só no atendimento novo: os sinais do último atendimento, como dica
   latest?: LatestVitalSigns
   // "AAAA-MM-DD", do paciente. Serve de limite para a data do atendimento
-  birthDate?: string | null
+  birthDate: string
   submitLabel: string
   isPending: boolean
   error: Error | null

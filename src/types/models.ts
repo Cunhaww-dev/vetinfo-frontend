@@ -30,6 +30,7 @@ export interface BreedInfo {
 
 export interface Catalog {
   species: SpeciesWithBreeds[]
-  // O paciente só tem o breedId. Este mapa acha a raça e a espécie dele.
+  // O paciente já vem com a raça e a espécie. Este mapa serve para o
+  // GET /visits/recent (sidebar), que ainda manda só o breedId.
   byBreedId: Map<string, BreedInfo>
 }

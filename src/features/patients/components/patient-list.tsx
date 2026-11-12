@@ -50,8 +50,7 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
   // A busca acha o paciente pelo nome dele ou pelo nome do tutor
   const term = normalizeText(search.trim())
   const filtered = patients.filter((patient) => {
-    const info = catalog.byBreedId.get(patient.breedId)
-    if (speciesId && info?.species.id !== speciesId) return false
+    if (speciesId && patient.species.id !== speciesId) return false
     const names = `${patient.name} ${guardianName(patient.guardianId) ?? ''}`
     return normalizeText(names).includes(term)
   })
@@ -116,7 +115,6 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
             <PatientCard
               key={patient.id}
               patient={patient}
-              breedInfo={catalog.byBreedId.get(patient.breedId)}
               guardianName={guardianName(patient.guardianId)}
             />
           ))}

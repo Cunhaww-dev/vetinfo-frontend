@@ -1,6 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
-import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
@@ -12,7 +11,6 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
       queryClient.fetchQuery(patientQuery(params.patientId)),
-      queryClient.fetchQuery(catalogQuery),
       queryClient.fetchQuery(guardiansQuery),
       queryClient.fetchQuery(patientVisitsQuery(params.patientId)),
     ]),
@@ -22,7 +20,6 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
 
 function PatientPage() {
   const { patientId } = Route.useParams()
-  const catalog = useCatalog()
   const guardians = useGuardians()
   const patient = usePatient(patientId)
   useBreadcrumb([
@@ -32,11 +29,7 @@ function PatientPage() {
 
   return (
     <div className="animate-fade-up">
-      <PatientDetails
-        patientId={patientId}
-        catalog={catalog}
-        guardians={guardians}
-      />
+      <PatientDetails patientId={patientId} guardians={guardians} />
       <VisitHistory patientId={patientId} />
     </div>
   )

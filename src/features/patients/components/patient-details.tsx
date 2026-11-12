@@ -16,24 +16,21 @@ import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
 import { formatAge, formatDate } from '@/lib/format'
 import { maskPhone } from '@/lib/masks'
-import type { Catalog, Guardian } from '@/types/models'
+import type { Guardian } from '@/types/models'
 import { usePatient } from '../hooks'
 import { neuteredLabel, SEX_LABELS } from '../labels'
 
 interface PatientDetailsProps {
   patientId: string
-  // O catálogo e os tutores vêm da rota: uma feature não importa a outra
-  catalog: Catalog
+  // Os tutores vêm da rota: uma feature não importa a outra
   guardians: Guardian[]
 }
 
 export const PatientDetails = ({
   patientId,
-  catalog,
   guardians,
 }: PatientDetailsProps) => {
   const patient = usePatient(patientId)
-  const breedInfo = catalog.byBreedId.get(patient.breedId)
   // A lista de tutores já está no cache. Não precisa de outra chamada.
   const guardian = guardians.find(({ id }) => id === patient.guardianId)
 
@@ -41,10 +38,7 @@ export const PatientDetails = ({
     <div className="flex flex-col gap-5">
       <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
         <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
-          <SpeciesIcon
-            species={breedInfo?.species.name ?? ''}
-            className="size-7"
-          />
+          <SpeciesIcon species={patient.species.name} className="size-7" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground text-xs">Paciente</p>
@@ -64,9 +58,7 @@ export const PatientDetails = ({
         <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
           <h2 className="text-base font-bold">Dados do paciente</h2>
           <InfoRow icon={PawPrint} label="Espécie e raça">
-            {breedInfo
-              ? `${breedInfo.species.name}, ${breedInfo.breed.name}`
-              : 'Raça não encontrada'}
+            {`${patient.species.name}, ${patient.breed.name}`}
           </InfoRow>
           <InfoRow icon={patient.sex === 'female' ? Venus : Mars} label="Sexo">
             {SEX_LABELS[patient.sex]}
@@ -76,17 +68,11 @@ export const PatientDetails = ({
             </span>
           </InfoRow>
           <InfoRow icon={Cake} label="Data de nascimento">
-            {patient.birthDate ? (
-              <>
-                {formatDate(patient.birthDate)}
-                <span className="text-muted-foreground font-normal">
-                  {' '}
-                  ({formatAge(patient.birthDate)})
-                </span>
-              </>
-            ) : (
-              <NotInformed />
-            )}
+            {formatDate(patient.birthDate)}
+            <span className="text-muted-foreground font-normal">
+              {' '}
+              ({formatAge(patient.birthDate)})
+            </span>
           </InfoRow>
           <InfoRow icon={Palette} label="Pelagem">
             {patient.coatColor ?? <NotInformed />}

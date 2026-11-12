@@ -3,20 +3,15 @@ import { Plus } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
-import type { Catalog } from '@/types/models'
 import { useGuardianPatients } from '../hooks'
 import { PatientCard } from './patient-card'
 
 interface GuardianPatientsProps {
   guardianId: string
-  catalog: Catalog
 }
 
 // Os pacientes de um tutor, na tela do tutor
-export const GuardianPatients = ({
-  guardianId,
-  catalog,
-}: GuardianPatientsProps) => {
+export const GuardianPatients = ({ guardianId }: GuardianPatientsProps) => {
   const patients = useGuardianPatients(guardianId)
 
   const newPatientButton = (
@@ -54,11 +49,7 @@ export const GuardianPatients = ({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {patients.map((patient) => (
-            <PatientCard
-              key={patient.id}
-              patient={patient}
-              breedInfo={catalog.byBreedId.get(patient.breedId)}
-            />
+            <PatientCard key={patient.id} patient={patient} />
           ))}
         </div>
       )}
