@@ -7,10 +7,11 @@ import { STATES } from '@/lib/states'
 export const normalizeCrmv = (value: string) =>
   value.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
-// A UF precisa existir. O backend ainda não checa isso (está no backlog dele).
+// UF que existe, de 1 a 6 números e um "S" opcional no fim (inscrição
+// secundária). É a mesma regra do backend (PR #27 dele).
 export const isValidCrmv = (value: string) => {
   const crmv = normalizeCrmv(value)
-  return /^[A-Z]{2}\d+$/.test(crmv) && STATES.includes(crmv.slice(0, 2))
+  return /^[A-Z]{2}\d{1,6}S?$/.test(crmv) && STATES.includes(crmv.slice(0, 2))
 }
 
 export const CRMV_FORMAT_MESSAGE =
