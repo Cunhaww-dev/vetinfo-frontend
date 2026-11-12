@@ -9,7 +9,8 @@ import type {
 
 // O POST e o PATCH recebem os mesmos campos. O autor vem da sessão.
 export interface VisitInput {
-  visitedAt: string
+  // Na edição, sem visitedAt = a data não muda
+  visitedAt?: string
   vitalSigns: VitalSigns
   soap: Soap
 }

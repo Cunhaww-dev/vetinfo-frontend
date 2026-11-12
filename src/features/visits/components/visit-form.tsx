@@ -69,8 +69,11 @@ const visitSchema = z
 type VisitValues = z.infer<typeof visitSchema>
 
 // O atendimento não pode ser antes do nascimento do paciente.
-const visitSchemaFor = (birthDate: string) =>
+// Na edição, a regra só vale se a data mudou, igual ao backend: editar o SOAP
+// de um atendimento antigo sempre funciona.
+const visitSchemaFor = (birthDate: string, originalVisitedAt?: string) =>
   visitSchema.superRefine((values, ctx) => {
+    if (values.visitedAt === originalVisitedAt) return
     if (values.visitedAt.slice(0, 10) < birthDate)
       ctx.addIssue({
         code: 'custom',
@@ -110,11 +113,12 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
 // O campo de hora não tem segundos. Se a pessoa não mexeu na data:
 // - no atendimento novo, vale o momento de salvar, com segundos. Sem isso,
 //   2 atendimentos no mesmo minuto empatam, e o "último" fica errado.
-// - na edição, vale a data original.
+// - na edição, a data não vai na requisição. O backend confere "antes do
+//   nascimento" sempre que recebe o visitedAt, mesmo igual ao de antes.
 const toVisitedAt = (value: string, now: string, visit?: Visit) => {
   if (!visit && value === now) return new Date().toISOString()
   if (visit && value === toDateTimeInput(new Date(visit.visitedAt)))
-    return visit.visitedAt
+    return undefined
   return new Date(value).toISOString()
 }
 
@@ -153,7 +157,12 @@ export const VisitForm = ({
   // A hora de abrir a tela: valor inicial e limite do campo de data
   const [now] = useState(() => toDateTimeInput(new Date()))
   // O nascimento não muda com a tela aberta, então o schema é criado uma vez
-  const [schema] = useState(() => visitSchemaFor(birthDate))
+  const [schema] = useState(() =>
+    visitSchemaFor(
+      birthDate,
+      visit && toDateTimeInput(new Date(visit.visitedAt)),
+    ),
+  )
   const {
     register,
     control,
