@@ -29,6 +29,7 @@ export const maskPhone = (value: string) => {
 export const maskMicrochip = (value: string) => digits(value, 15)
 
 // "sp12345" vira "SP 12345": 2 letras da UF, um espaço e até 6 números.
+// A inscrição secundária tem um "S" no fim: "rj1234s" vira "RJ 1234S".
 // Se a pessoa colar "CRMV-SP 12345", o "CRMV" sai.
 // O espaço é só visual. O normalizeCrmv tira ele antes de enviar.
 export const maskCrmv = (value: string) => {
@@ -39,8 +40,12 @@ export const maskCrmv = (value: string) => {
   const uf = clean.match(/^[A-Z]{0,2}/)?.[0] ?? ''
   // Os números só entram depois das 2 letras
   if (uf.length < 2) return uf
-  const number = digits(clean.slice(2), 6)
-  return number ? `${uf} ${number}` : uf
+  const rest = clean.slice(2)
+  const number = rest.match(/^\d{0,6}/)?.[0] ?? ''
+  if (!number) return uf
+  // O "S" só entra logo depois dos números
+  const secondary = rest.slice(number.length).startsWith('S') ? 'S' : ''
+  return `${uf} ${number}${secondary}`
 }
 
 // Número com até 2 casas depois da vírgula: "12,5". O ponto vira vírgula.

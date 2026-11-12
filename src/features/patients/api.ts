@@ -2,8 +2,12 @@ import { api } from '@/lib/api-client'
 import type { Patient } from '@/types/models'
 
 // O POST e o PATCH recebem os mesmos campos. A espécie vem pela raça.
-// O id e a data do cadastro (createdAt) quem cria é o backend.
-export type PatientInput = Omit<Patient, 'id' | 'createdAt'>
+// O backend cria o id e o createdAt, e manda a raça e a espécie com nome
+// só na resposta (o front envia só o breedId).
+export type PatientInput = Omit<
+  Patient,
+  'id' | 'createdAt' | 'breed' | 'species'
+>
 
 export const listPatients = (guardianId?: string) =>
   api<Patient[]>(

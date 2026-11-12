@@ -3,24 +3,20 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
-import type { Catalog, Guardian } from '@/types/models'
+import type { Guardian } from '@/types/models'
 import { usePatients } from '../hooks'
 import { PatientCard } from './patient-card'
 
 const PREVIEW_SIZE = 6
 
 interface PatientsPreviewProps {
-  // O catálogo e os tutores vêm da rota: uma feature não importa a outra
-  catalog: Catalog
+  // Os tutores vêm da rota: uma feature não importa a outra
   guardians: Guardian[]
 }
 
 // Os últimos pacientes cadastrados, na home. A API devolve a lista por
 // nome, então a ordem por data do cadastro (createdAt) é feita aqui.
-export const PatientsPreview = ({
-  catalog,
-  guardians,
-}: PatientsPreviewProps) => {
+export const PatientsPreview = ({ guardians }: PatientsPreviewProps) => {
   const patients = usePatients()
   // O texto ISO da data compara direto: o maior é o mais novo
   const newestFirst = [...patients].sort((a, b) =>
@@ -72,7 +68,6 @@ export const PatientsPreview = ({
             <PatientCard
               key={patient.id}
               patient={patient}
-              breedInfo={catalog.byBreedId.get(patient.breedId)}
               guardianName={
                 patient.guardianId
                   ? (guardianNames.get(patient.guardianId) ?? null)

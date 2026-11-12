@@ -32,10 +32,8 @@ const patientSchema = z.object({
   neutered: z.enum(['yes', 'no']),
   birthDate: z
     .string()
-    .refine(
-      (value) => !value || value <= todayIso(),
-      'A data não pode estar no futuro.',
-    ),
+    .min(1, 'Informe a data de nascimento.')
+    .refine((value) => value <= todayIso(), 'A data não pode estar no futuro.'),
   coatColor: z.string(),
   microchip: z
     .string()
@@ -77,7 +75,7 @@ const toInput = (values: PatientValues): PatientInput => ({
   breedId: values.breedId,
   sex: values.sex,
   neutered: values.neutered === 'yes',
-  birthDate: emptyToNull(values.birthDate),
+  birthDate: values.birthDate,
   coatColor: emptyToNull(values.coatColor),
   microchip: emptyToNull(values.microchip),
   guardianId: values.guardianId === NO_GUARDIAN ? null : values.guardianId,
@@ -106,13 +104,11 @@ export const PatientForm = ({
   // No cadastro, o sexo começa vazio de propósito: a pessoa precisa escolher
   const defaultValues: DefaultValues<PatientValues> = {
     name: patient?.name ?? '',
-    speciesId: patient
-      ? (catalog.byBreedId.get(patient.breedId)?.species.id ?? '')
-      : '',
+    speciesId: patient?.species.id ?? '',
     breedId: patient?.breedId ?? '',
     sex: patient?.sex,
     neutered: patient?.neutered ? 'yes' : 'no',
-    birthDate: patient?.birthDate?.slice(0, 10) ?? '',
+    birthDate: patient?.birthDate.slice(0, 10) ?? '',
     coatColor: patient?.coatColor ?? '',
     microchip: patient?.microchip ?? '',
     guardianId: initialGuardianId ?? NO_GUARDIAN,
@@ -262,8 +258,9 @@ export const PatientForm = ({
           <FormField
             label="Data de nascimento"
             htmlFor="birthDate"
+            required
             error={errors.birthDate?.message}
-            hint="Opcional. Se não souber o dia, use uma data aproximada."
+            hint="Se não souber o dia, use uma data aproximada."
           >
             <Controller
               control={control}
@@ -275,7 +272,6 @@ export const PatientForm = ({
                   onChange={field.onChange}
                   fromYear={1990}
                   invalid={!!errors.birthDate}
-                  clearable
                 />
               )}
             />
