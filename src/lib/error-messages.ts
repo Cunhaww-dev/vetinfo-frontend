@@ -7,7 +7,7 @@ const MESSAGES: Record<string, string> = {
   CRMV_REQUIRED_FOR_PROFESSIONAL:
     'Informe o CRMV para se cadastrar como veterinário.',
   INVALID_CRMV_FORMAT:
-    'CRMV inválido. Use a UF e o número, por exemplo SP12345.',
+    'CRMV inválido. Use a UF e até 6 números, por exemplo SP 12345.',
   CRMV_ALREADY_ACTIVATED: 'Seu CRMV já está ativo.',
   USER_NOT_FOUND: 'Usuário não encontrado.',
   SPECIES_NOT_FOUND: 'Espécie não encontrada.',
@@ -16,11 +16,15 @@ const MESSAGES: Record<string, string> = {
   INVALID_ADDRESS:
     'Endereço inválido. Confira a UF (2 letras) e o CEP (8 números).',
   PATIENT_NOT_FOUND: 'Paciente não encontrado.',
+  MICROCHIP_ALREADY_IN_USE: 'Já existe outro paciente com este microchip.',
   INVALID_CPF: 'CPF inválido. Confira os números.',
+  INVALID_PHONE: 'Telefone inválido. Confira o DDD e o número.',
   CPF_ALREADY_IN_USE: 'Já existe um tutor com este CPF.',
   INVALID_BIRTH_DATE: 'A data de nascimento não pode estar no futuro.',
   VISIT_NOT_FOUND: 'Atendimento não encontrado.',
   INVALID_VISIT_DATE: 'A data do atendimento não pode estar no futuro.',
+  VISIT_BEFORE_BIRTH:
+    'A data do atendimento não pode ser antes do nascimento do paciente.',
   INVALID_VITAL_SIGNS:
     'Algum sinal vital está fora da faixa. Confira os valores.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
