@@ -129,6 +129,8 @@ const toInput = (
     temperatureC: parseDecimal(values.temperatureC),
     heartRate: parseDecimal(values.heartRate),
     respiratoryRate: parseDecimal(values.respiratoryRate),
+    // O form ainda não tem o campo. Na edição, o valor salvo continua.
+    bodyConditionScore: visit?.vitalSigns.bodyConditionScore ?? null,
   },
   soap: {
     subjective: emptyToNull(values.subjective),
