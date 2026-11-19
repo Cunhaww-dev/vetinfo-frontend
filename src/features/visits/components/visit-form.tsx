@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { History, Loader2 } from 'lucide-react'
+import { Eraser, History, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { ChoiceGroup } from '@/components/choice-group'
 import { DateTimePicker } from '@/components/date-time-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ import {
 import { maskDecimal, maskInteger, withMask } from '@/lib/masks'
 import type { LatestVitalSigns, Visit } from '@/types/models'
 import type { VisitInput } from '../api'
+import { BODY_CONDITION_SCORES, bodyConditionLabel } from '../body-condition'
 import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
 
@@ -48,6 +50,8 @@ const visitSchema = z
     temperatureC: temperature,
     heartRate,
     respiratoryRate,
+    // "" = não avaliado. Os rádios só aceitam texto, por isso não é número.
+    bodyConditionScore: z.string(),
     subjective: z.string(),
     objective: z.string(),
     assessment: z.string(),
@@ -101,6 +105,7 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
   temperatureC: numberText(visit?.vitalSigns.temperatureC),
   heartRate: numberText(visit?.vitalSigns.heartRate),
   respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
+  bodyConditionScore: visit?.vitalSigns.bodyConditionScore?.toString() ?? '',
   subjective: visit?.soap.subjective ?? '',
   objective: visit?.soap.objective ?? '',
   assessment: visit?.soap.assessment ?? '',
@@ -129,8 +134,7 @@ const toInput = (
     temperatureC: parseDecimal(values.temperatureC),
     heartRate: parseDecimal(values.heartRate),
     respiratoryRate: parseDecimal(values.respiratoryRate),
-    // O form ainda não tem o campo. Na edição, o valor salvo continua.
-    bodyConditionScore: visit?.vitalSigns.bodyConditionScore ?? null,
+    bodyConditionScore: parseDecimal(values.bodyConditionScore),
   },
   soap: {
     subjective: emptyToNull(values.subjective),
@@ -161,11 +165,14 @@ export const VisitForm = ({
     control,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<VisitValues>({
     resolver: zodResolver(schema),
     defaultValues: toFormValues(now, visit),
   })
+
+  const score = watch('bodyConditionScore')
 
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
   // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
@@ -255,6 +262,43 @@ export const VisitForm = ({
               </FormField>
             )
           })}
+        </div>
+
+        <div className="mt-5 flex flex-col gap-1.5">
+          <div className="flex min-h-7 items-center justify-between gap-3">
+            <span className="text-[13px] font-semibold">
+              Escore corporal
+              <span className="text-muted-foreground font-normal">
+                {' '}
+                (1 a 9)
+              </span>
+            </span>
+            {score && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setValue('bodyConditionScore', '')}
+              >
+                <Eraser />
+                Limpar
+              </Button>
+            )}
+          </div>
+          <ChoiceGroup
+            id="bodyConditionScore"
+            label="Escore corporal, de 1 a 9"
+            options={BODY_CONDITION_SCORES.map((value) => ({
+              value,
+              label: value,
+            }))}
+            field={register('bodyConditionScore')}
+          />
+          <p className="text-muted-foreground text-xs">
+            {score
+              ? `${score} de 9: ${bodyConditionLabel(Number(score)).toLowerCase()}`
+              : 'Não avaliado. O 5 é o peso ideal.'}
+          </p>
         </div>
       </section>
 
