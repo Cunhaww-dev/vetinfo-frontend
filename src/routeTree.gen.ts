@@ -17,6 +17,9 @@ import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/i
 import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
 import { Route as AppPatientsIndexRouteImport } from './routes/_app/patients/index'
 import { Route as AppPatientsNewRouteImport } from './routes/_app/patients/new'
+import { Route as AppSharesIndexRouteImport } from './routes/_app/shares/index'
+import { Route as AppSharesShareIdRouteImport } from './routes/_app/shares/$shareId'
+import { Route as AppSharesNewRouteImport } from './routes/_app/shares/new'
 import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
 import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
 import { Route as AppPatientsPatientIdIndexRouteImport } from './routes/_app/patients/$patientId/index'
@@ -62,6 +65,21 @@ const AppPatientsIndexRoute = AppPatientsIndexRouteImport.update({
 const AppPatientsNewRoute = AppPatientsNewRouteImport.update({
   id: '/patients/new',
   path: '/patients/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSharesIndexRoute = AppSharesIndexRouteImport.update({
+  id: '/shares/',
+  path: '/shares/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSharesShareIdRoute = AppSharesShareIdRouteImport.update({
+  id: '/shares/$shareId',
+  path: '/shares/$shareId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSharesNewRoute = AppSharesNewRouteImport.update({
+  id: '/shares/new',
+  path: '/shares/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppGuardiansGuardianIdIndexRoute =
@@ -111,8 +129,11 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
+  '/shares/$shareId': typeof AppSharesShareIdRoute
+  '/shares/new': typeof AppSharesNewRoute
   '/guardians/': typeof AppGuardiansIndexRoute
   '/patients/': typeof AppPatientsIndexRoute
+  '/shares/': typeof AppSharesIndexRoute
   '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
   '/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
   '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
@@ -127,8 +148,11 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
+  '/shares/$shareId': typeof AppSharesShareIdRoute
+  '/shares/new': typeof AppSharesNewRoute
   '/guardians': typeof AppGuardiansIndexRoute
   '/patients': typeof AppPatientsIndexRoute
+  '/shares': typeof AppSharesIndexRoute
   '/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
   '/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
   '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
@@ -145,8 +169,11 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/guardians/new': typeof AppGuardiansNewRoute
   '/_app/patients/new': typeof AppPatientsNewRoute
+  '/_app/shares/$shareId': typeof AppSharesShareIdRoute
+  '/_app/shares/new': typeof AppSharesNewRoute
   '/_app/guardians/': typeof AppGuardiansIndexRoute
   '/_app/patients/': typeof AppPatientsIndexRoute
+  '/_app/shares/': typeof AppSharesIndexRoute
   '/_app/guardians/$guardianId/edit': typeof AppGuardiansGuardianIdEditRoute
   '/_app/patients/$patientId/edit': typeof AppPatientsPatientIdEditRoute
   '/_app/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
@@ -163,8 +190,11 @@ export interface FileRouteTypes {
     | '/register'
     | '/guardians/new'
     | '/patients/new'
+    | '/shares/$shareId'
+    | '/shares/new'
     | '/guardians/'
     | '/patients/'
+    | '/shares/'
     | '/guardians/$guardianId/edit'
     | '/patients/$patientId/edit'
     | '/visits/$visitId/edit'
@@ -179,8 +209,11 @@ export interface FileRouteTypes {
     | '/'
     | '/guardians/new'
     | '/patients/new'
+    | '/shares/$shareId'
+    | '/shares/new'
     | '/guardians'
     | '/patients'
+    | '/shares'
     | '/guardians/$guardianId/edit'
     | '/patients/$patientId/edit'
     | '/visits/$visitId/edit'
@@ -196,8 +229,11 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/guardians/new'
     | '/_app/patients/new'
+    | '/_app/shares/$shareId'
+    | '/_app/shares/new'
     | '/_app/guardians/'
     | '/_app/patients/'
+    | '/_app/shares/'
     | '/_app/guardians/$guardianId/edit'
     | '/_app/patients/$patientId/edit'
     | '/_app/visits/$visitId/edit'
@@ -271,6 +307,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPatientsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/shares/': {
+      id: '/_app/shares/'
+      path: '/shares'
+      fullPath: '/shares/'
+      preLoaderRoute: typeof AppSharesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/shares/$shareId': {
+      id: '/_app/shares/$shareId'
+      path: '/shares/$shareId'
+      fullPath: '/shares/$shareId'
+      preLoaderRoute: typeof AppSharesShareIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/shares/new': {
+      id: '/_app/shares/new'
+      path: '/shares/new'
+      fullPath: '/shares/new'
+      preLoaderRoute: typeof AppSharesNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/guardians/$guardianId/': {
       id: '/_app/guardians/$guardianId/'
       path: '/guardians/$guardianId'
@@ -327,8 +384,11 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppGuardiansNewRoute: typeof AppGuardiansNewRoute
   AppPatientsNewRoute: typeof AppPatientsNewRoute
+  AppSharesShareIdRoute: typeof AppSharesShareIdRoute
+  AppSharesNewRoute: typeof AppSharesNewRoute
   AppGuardiansIndexRoute: typeof AppGuardiansIndexRoute
   AppPatientsIndexRoute: typeof AppPatientsIndexRoute
+  AppSharesIndexRoute: typeof AppSharesIndexRoute
   AppGuardiansGuardianIdEditRoute: typeof AppGuardiansGuardianIdEditRoute
   AppPatientsPatientIdEditRoute: typeof AppPatientsPatientIdEditRoute
   AppVisitsVisitIdEditRoute: typeof AppVisitsVisitIdEditRoute
@@ -342,8 +402,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppGuardiansNewRoute: AppGuardiansNewRoute,
   AppPatientsNewRoute: AppPatientsNewRoute,
+  AppSharesShareIdRoute: AppSharesShareIdRoute,
+  AppSharesNewRoute: AppSharesNewRoute,
   AppGuardiansIndexRoute: AppGuardiansIndexRoute,
   AppPatientsIndexRoute: AppPatientsIndexRoute,
+  AppSharesIndexRoute: AppSharesIndexRoute,
   AppGuardiansGuardianIdEditRoute: AppGuardiansGuardianIdEditRoute,
   AppPatientsPatientIdEditRoute: AppPatientsPatientIdEditRoute,
   AppVisitsVisitIdEditRoute: AppVisitsVisitIdEditRoute,

@@ -4,7 +4,7 @@ import {
   useMatchRoute,
   type LinkProps,
 } from '@tanstack/react-router'
-import { House, PawPrint, Users, type LucideIcon } from 'lucide-react'
+import { House, PawPrint, Share2, Users, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import type { ReactNode } from 'react'
@@ -44,6 +44,12 @@ const NAV_ITEMS: NavItem[] = [
     paths: ['/patients', '/visits'],
   },
   { label: 'Tutores', to: '/guardians', icon: Users, paths: ['/guardians'] },
+  {
+    label: 'Compartilhamentos',
+    to: '/shares',
+    icon: Share2,
+    paths: ['/shares'],
+  },
 ]
 
 // Item ativo: texto verde escuro. O fundo verde claro e a barrinha de 3px
