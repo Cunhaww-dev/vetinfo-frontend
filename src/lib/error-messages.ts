@@ -27,6 +27,9 @@ const MESSAGES: Record<string, string> = {
     'A data do atendimento não pode ser antes do nascimento do paciente.',
   INVALID_VITAL_SIGNS:
     'Algum sinal vital está fora da faixa. Confira os valores.',
+  MEDICATION_NOT_FOUND: 'Medicação não encontrada.',
+  INVALID_MEDICATION_DATES:
+    'O término da medicação não pode ser antes do início.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 
