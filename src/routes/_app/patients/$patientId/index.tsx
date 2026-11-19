@@ -1,7 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ClipboardList, Pill, Syringe } from 'lucide-react'
+import { ClipboardList, Paperclip, Pill, Syringe } from 'lucide-react'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PatientAttachments } from '@/features/attachments/components/patient-attachments'
+import {
+  attachmentTypesQuery,
+  patientAttachmentsQuery,
+} from '@/features/attachments/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientMedications } from '@/features/medications/components/patient-medications'
 import { patientMedicationsQuery } from '@/features/medications/hooks'
@@ -14,7 +19,7 @@ import { patientVaccinesQuery } from '@/features/vaccines/hooks'
 import { pageTitle } from '@/lib/page-title'
 
 // A aba fica na URL: o voltar do navegador e o link copiado abrem a mesma aba
-const TABS = ['visits', 'medications', 'vaccines'] as const
+const TABS = ['visits', 'medications', 'vaccines', 'attachments'] as const
 type Tab = (typeof TABS)[number]
 
 const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab)
@@ -29,6 +34,8 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
       queryClient.fetchQuery(patientVisitsQuery(params.patientId)),
       queryClient.fetchQuery(patientMedicationsQuery(params.patientId)),
       queryClient.fetchQuery(patientVaccinesQuery(params.patientId)),
+      queryClient.fetchQuery(patientAttachmentsQuery(params.patientId)),
+      queryClient.fetchQuery(attachmentTypesQuery),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,
@@ -70,6 +77,10 @@ function PatientPage() {
             <Syringe />
             Vacinas
           </TabsTrigger>
+          <TabsTrigger value="attachments">
+            <Paperclip />
+            Anexos
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
           <VisitHistory patientId={patientId} />
@@ -82,6 +93,9 @@ function PatientPage() {
             patientId={patientId}
             birthDate={patient.birthDate}
           />
+        </TabsContent>
+        <TabsContent value="attachments">
+          <PatientAttachments patientId={patientId} />
         </TabsContent>
       </Tabs>
     </div>

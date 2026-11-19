@@ -2,6 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { formatDate } from '@/lib/format'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
+import { VisitAttachments } from '@/features/attachments/components/visit-attachments'
+import {
+  attachmentTypesQuery,
+  visitAttachmentsQuery,
+} from '@/features/attachments/hooks'
 import { VisitMedications } from '@/features/medications/components/visit-medications'
 import { visitMedicationsQuery } from '@/features/medications/hooks'
 import { VisitVaccines } from '@/features/vaccines/components/visit-vaccines'
@@ -17,6 +22,8 @@ export const Route = createFileRoute('/_app/visits/$visitId/')({
       queryClient.fetchQuery(visitQuery(params.visitId)),
       queryClient.fetchQuery(visitMedicationsQuery(params.visitId)),
       queryClient.fetchQuery(visitVaccinesQuery(params.visitId)),
+      queryClient.fetchQuery(visitAttachmentsQuery(params.visitId)),
+      queryClient.fetchQuery(attachmentTypesQuery),
     ])
     // O paciente volta para o título da aba
     return queryClient.fetchQuery(patientQuery(visit.patientId))
@@ -47,6 +54,7 @@ function VisitPage() {
         patientId={patientId}
         birthDate={patient.birthDate}
       />
+      <VisitAttachments visitId={visitId} />
     </div>
   )
 }
