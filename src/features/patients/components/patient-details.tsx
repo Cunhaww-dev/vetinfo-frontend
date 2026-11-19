@@ -12,13 +12,13 @@ import {
   Venus,
 } from 'lucide-react'
 import { InfoRow, NotInformed } from '@/components/info-row'
-import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
 import { formatAge, formatDate } from '@/lib/format'
 import { maskPhone } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
 import { usePatient } from '../hooks'
 import { neuteredLabel, SEX_LABELS } from '../labels'
+import { PatientPhoto } from './patient-photo'
 
 interface PatientDetailsProps {
   patientId: string
@@ -37,9 +37,7 @@ export const PatientDetails = ({
   return (
     <div className="flex flex-col gap-5">
       <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-        <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
-          <SpeciesIcon species={patient.species.name} className="size-7" />
-        </div>
+        <PatientPhoto patient={patient} />
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground text-xs">Paciente</p>
           <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-tight">
