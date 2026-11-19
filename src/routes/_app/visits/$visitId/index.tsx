@@ -2,6 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { formatDate } from '@/lib/format'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
+import { VisitMedications } from '@/features/medications/components/visit-medications'
+import { visitMedicationsQuery } from '@/features/medications/hooks'
 import { VisitDetails } from '@/features/visits/components/visit-details'
 import { useVisit, visitQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
@@ -9,7 +11,10 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/visits/$visitId/')({
   // O paciente só é conhecido depois que o atendimento chega
   loader: async ({ context: { queryClient }, params }) => {
-    const visit = await queryClient.fetchQuery(visitQuery(params.visitId))
+    const [visit] = await Promise.all([
+      queryClient.fetchQuery(visitQuery(params.visitId)),
+      queryClient.fetchQuery(visitMedicationsQuery(params.visitId)),
+    ])
     // O paciente volta para o título da aba
     return queryClient.fetchQuery(patientQuery(visit.patientId))
   },
@@ -30,8 +35,9 @@ function VisitPage() {
   ])
 
   return (
-    <div className="animate-fade-up mx-auto max-w-4xl">
+    <div className="animate-fade-up mx-auto flex max-w-4xl flex-col gap-5">
       <VisitDetails visitId={visitId} patientName={patient.name} />
+      <VisitMedications visitId={visitId} />
     </div>
   )
 }
