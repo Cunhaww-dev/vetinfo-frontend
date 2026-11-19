@@ -8,7 +8,9 @@ import {
   createPatient,
   getPatient,
   listPatients,
+  removePatientPhoto,
   updatePatient,
+  uploadPatientPhoto,
   type PatientInput,
 } from './api'
 
@@ -58,5 +60,19 @@ export const useUpdatePatient = (patientId: string) => {
         // A lista "Atendidos há pouco" da sidebar mostra o nome do paciente
         queryClient.invalidateQueries({ queryKey: ['visits', 'recent'] }),
       ]),
+  })
+}
+
+// A foto aparece na ficha e nos cards. O photoUrl muda (?v=) a cada troca,
+// então o navegador não mostra a foto velha do cache.
+export const useChangePatientPhoto = (patientId: string) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (file: File | null) =>
+      file
+        ? uploadPatientPhoto(patientId, file)
+        : removePatientPhoto(patientId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }),
   })
 }
