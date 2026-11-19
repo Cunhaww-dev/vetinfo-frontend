@@ -4,6 +4,8 @@ import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitMedications } from '@/features/medications/components/visit-medications'
 import { visitMedicationsQuery } from '@/features/medications/hooks'
+import { VisitVaccines } from '@/features/vaccines/components/visit-vaccines'
+import { visitVaccinesQuery } from '@/features/vaccines/hooks'
 import { VisitDetails } from '@/features/visits/components/visit-details'
 import { useVisit, visitQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
@@ -14,6 +16,7 @@ export const Route = createFileRoute('/_app/visits/$visitId/')({
     const [visit] = await Promise.all([
       queryClient.fetchQuery(visitQuery(params.visitId)),
       queryClient.fetchQuery(visitMedicationsQuery(params.visitId)),
+      queryClient.fetchQuery(visitVaccinesQuery(params.visitId)),
     ])
     // O paciente volta para o título da aba
     return queryClient.fetchQuery(patientQuery(visit.patientId))
@@ -38,6 +41,12 @@ function VisitPage() {
     <div className="animate-fade-up mx-auto flex max-w-4xl flex-col gap-5">
       <VisitDetails visitId={visitId} patientName={patient.name} />
       <VisitMedications visitId={visitId} />
+      <VisitVaccines
+        visitId={visitId}
+        visitedAt={visit.visitedAt}
+        patientId={patientId}
+        birthDate={patient.birthDate}
+      />
     </div>
   )
 }
