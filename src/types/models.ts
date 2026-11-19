@@ -22,6 +22,10 @@ export type DueVaccine = Schemas['DueVaccine']
 export type AttachmentType = Schemas['AttachmentType']
 export type Attachment = Schemas['Attachment']
 export type GuardianConsent = Schemas['GuardianConsent']
+export type Share = Schemas['Share']
+export type ShareType = Share['type']
+export type ShareStatus = Share['status']
+export type SharedRecord = Schemas['SharedRecord']
 
 // Montados no front a partir das rotas do catálogo (features/catalog).
 // Ficam aqui porque mais de uma feature usa.
