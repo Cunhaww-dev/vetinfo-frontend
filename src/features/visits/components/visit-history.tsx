@@ -60,6 +60,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
             const vitals = VITAL_SIGNS.filter(
               ({ name }) => visit.vitalSigns[name] != null,
             )
+            const score = visit.vitalSigns.bodyConditionScore
             return (
               <li key={visit.id}>
                 <Link
@@ -77,7 +78,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                         {text}
                       </p>
                     )}
-                    {vitals.length > 0 && (
+                    {(vitals.length > 0 || score != null) && (
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {vitals.map(({ name, unit }) => (
                           <li
@@ -87,6 +88,11 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                             {formatNumber(visit.vitalSigns[name]!)} {unit}
                           </li>
                         ))}
+                        {score != null && (
+                          <li className="bg-muted rounded-md px-2 py-0.5 text-xs font-semibold">
+                            ECC {score}/9
+                          </li>
+                        )}
                       </ul>
                     )}
                   </div>
