@@ -13,6 +13,8 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as SIndexRouteImport } from './routes/s/index'
+import { Route as SCodeRouteImport } from './routes/s/$code'
 import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/index'
 import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
 import { Route as AppPatientsIndexRouteImport } from './routes/_app/patients/index'
@@ -46,6 +48,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const SIndexRoute = SIndexRouteImport.update({
+  id: '/s/',
+  path: '/s/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SCodeRoute = SCodeRouteImport.update({
+  id: '/s/$code',
+  path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppGuardiansIndexRoute = AppGuardiansIndexRouteImport.update({
   id: '/guardians/',
@@ -127,6 +139,8 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/s/$code': typeof SCodeRoute
+  '/s/': typeof SIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
@@ -145,7 +159,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/s/$code': typeof SCodeRoute
   '/': typeof AppIndexRoute
+  '/s': typeof SIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
@@ -166,7 +182,9 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/s/$code': typeof SCodeRoute
   '/_app/': typeof AppIndexRoute
+  '/s/': typeof SIndexRoute
   '/_app/guardians/new': typeof AppGuardiansNewRoute
   '/_app/patients/new': typeof AppPatientsNewRoute
   '/_app/shares/$shareId': typeof AppSharesShareIdRoute
@@ -188,6 +206,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/s/$code'
+    | '/s/'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
@@ -206,7 +226,9 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/register'
+    | '/s/$code'
     | '/'
+    | '/s'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
@@ -226,7 +248,9 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/register'
+    | '/s/$code'
     | '/_app/'
+    | '/s/'
     | '/_app/guardians/new'
     | '/_app/patients/new'
     | '/_app/shares/$shareId'
@@ -247,6 +271,8 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  SCodeRoute: typeof SCodeRoute
+  SIndexRoute: typeof SIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -278,6 +304,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/s/': {
+      id: '/s/'
+      path: '/s'
+      fullPath: '/s/'
+      preLoaderRoute: typeof SIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$code': {
+      id: '/s/$code'
+      path: '/s/$code'
+      fullPath: '/s/$code'
+      preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/guardians/': {
       id: '/_app/guardians/'
@@ -422,6 +462,8 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  SCodeRoute: SCodeRoute,
+  SIndexRoute: SIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
