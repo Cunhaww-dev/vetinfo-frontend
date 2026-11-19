@@ -33,6 +33,12 @@ const MESSAGES: Record<string, string> = {
   VACCINE_NOT_FOUND: 'Vacina não encontrada.',
   INVALID_VACCINE_DATES:
     'Confira as datas: a aplicação não pode ser no futuro nem antes do nascimento, e a próxima dose vem depois da aplicação.',
+  ATTACHMENT_NOT_FOUND: 'Anexo não encontrado.',
+  ATTACHMENT_TYPE_NOT_FOUND: 'Tipo de anexo não encontrado.',
+  FILE_REQUIRED: 'Escolha um arquivo.',
+  FILE_TOO_LARGE: 'O arquivo é grande demais.',
+  INVALID_UPLOAD: 'Não deu para enviar o arquivo. Tente de novo.',
+  UNSUPPORTED_FILE_TYPE: 'Envie um PDF ou uma imagem (JPEG, PNG ou WEBP).',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 
