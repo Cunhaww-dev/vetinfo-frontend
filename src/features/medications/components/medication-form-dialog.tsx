@@ -28,7 +28,7 @@ import { daysFromTodayIso, emptyToNull, todayIso } from '@/lib/format'
 import type { Medication } from '@/types/models'
 import type { MedicationInput } from '../api'
 import { useCreateMedication, useUpdateMedication } from '../hooks'
-import { ROUTE_LABELS, ROUTES } from '../labels'
+import { ROUTE_LABELS, ROUTES } from '@/lib/medication-routes'
 
 const medicationSchema = z
   .object({

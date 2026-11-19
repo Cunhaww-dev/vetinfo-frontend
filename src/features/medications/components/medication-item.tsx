@@ -3,7 +3,7 @@ import { CalendarRange, Pencil, Repeat } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import type { Medication } from '@/types/models'
-import { ROUTE_LABELS } from '../labels'
+import { ROUTE_LABELS } from '@/lib/medication-routes'
 
 const period = ({ startDate, endDate }: Medication) =>
   endDate
