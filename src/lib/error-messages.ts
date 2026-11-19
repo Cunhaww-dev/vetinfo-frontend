@@ -41,6 +41,12 @@ const MESSAGES: Record<string, string> = {
   UNSUPPORTED_FILE_TYPE: 'Envie um PDF ou uma imagem (JPEG, PNG ou WEBP).',
   INVALID_PHOTO_TYPE: 'A foto precisa ser uma imagem JPEG, PNG ou WEBP.',
   PHOTO_NOT_FOUND: 'Este paciente não tem foto.',
+  CONSENT_NOT_FOUND: 'Consentimento não encontrado.',
+  CONSENT_ALREADY_ACTIVE: 'O tutor já autorizou este paciente.',
+  CONSENT_ALREADY_REVOKED: 'Este consentimento já foi revogado.',
+  INVALID_CONSENT_DATE: 'A data do aceite não pode estar no futuro.',
+  PATIENT_WITHOUT_GUARDIAN:
+    'O paciente não tem tutor. Escolha o tutor antes de registrar o consentimento.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 
