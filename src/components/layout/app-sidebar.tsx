@@ -24,7 +24,6 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { catalogQuery } from '@/features/catalog/hooks'
 import { recentPatientsQuery } from '@/features/visits/hooks'
 
 interface NavItem {
@@ -110,8 +109,6 @@ const groupLabelClass = 'text-grey-500 text-[11px] font-bold'
 // Ela só aparece quando os dados chegam.
 const RecentPatients = () => {
   const { data: recent = [] } = useQuery(recentPatientsQuery)
-  // O item só traz o breedId. A espécie (para o ícone) vem do catálogo.
-  const { data: catalog } = useQuery(catalogQuery)
   const matchRoute = useMatchRoute()
 
   if (recent.length === 0) return null
@@ -138,11 +135,7 @@ const RecentPatients = () => {
               params: { patientId: patient.id },
             }}
           >
-            <SpeciesIcon
-              species={
-                catalog?.byBreedId.get(patient.breedId)?.species.name ?? ''
-              }
-            />
+            <SpeciesIcon species={patient.species.name} />
             <span>{patient.name}</span>
           </NavLink>
         ))}

@@ -258,6 +258,28 @@ export interface paths {
         patch: operations["updatePatient"];
         trace?: never;
     };
+    "/patients/{patientId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra a foto do paciente */
+        get: operations["getPatientPhoto"];
+        /**
+         * Envia ou troca a foto do paciente
+         * @description Corpo em `multipart/form-data`, com a imagem no campo `file`. JPEG, PNG ou WEBP, até 5 MB. A foto antiga é apagada.
+         */
+        put: operations["changePatientPhoto"];
+        post?: never;
+        /** Apaga a foto do paciente */
+        delete: operations["removePatientPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{patientId}/visits": {
         parameters: {
             query?: never;
@@ -270,7 +292,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um atendimento
-         * @description Todos os campos são opcionais. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200.
+         * @description Todos os campos são opcionais. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200, escore corporal 1 a 9.
          */
         post: operations["registerVisit"];
         delete?: never;
@@ -338,6 +360,362 @@ export interface paths {
          * @description Campo ausente não muda. `null` apaga o campo. O autor e o `authorType` nunca mudam.
          */
         patch: operations["updateVisit"];
+        trace?: never;
+    };
+    "/visits/{visitId}/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Medicações do atendimento */
+        get: operations["listVisitMedications"];
+        put?: never;
+        /**
+         * Prescreve uma medicação no atendimento
+         * @description Sem `startDate`, a medicação começa no dia do atendimento. Sem `endDate`, ela fica ativa até alguém pôr a data de término.
+         */
+        post: operations["registerMedication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patientId}/medications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Histórico de medicações do paciente
+         * @description Junta as medicações de todos os atendimentos do paciente.
+         */
+        get: operations["listPatientMedications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/medications/{medicationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Muda uma medicação
+         * @description Campo ausente não muda. `endDate` e `notes` aceitam `null`. Para encerrar a medicação, mande o `endDate`.
+         */
+        patch: operations["updateMedication"];
+        trace?: never;
+    };
+    "/patients/{patientId}/vaccines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Histórico vacinal do paciente */
+        get: operations["listPatientVaccines"];
+        put?: never;
+        /**
+         * Registra uma vacina no paciente
+         * @description O `visitId` é opcional: vacina de histórico antigo entra sem atendimento. Sem `appliedAt`, vale o dia do atendimento, ou hoje.
+         */
+        post: operations["registerVaccine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/visits/{visitId}/vaccines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vacinas aplicadas no atendimento */
+        get: operations["listVisitVaccines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vaccines/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Próximas doses (lembrete de revacinação)
+         * @description As próximas doses até daqui a `days` dias, incluindo as atrasadas, da mais próxima para a mais distante. Uma dose sai da lista quando o paciente toma a mesma vacina (mesmo nome) depois.
+         */
+        get: operations["listDueVaccines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vaccines/{vaccineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Muda uma vacina
+         * @description Campo ausente não muda. Os campos opcionais aceitam `null`. O paciente e o atendimento nunca mudam.
+         */
+        patch: operations["updateVaccine"];
+        trace?: never;
+    };
+    "/attachment-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os tipos de anexo */
+        get: operations["listAttachmentTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/visits/{visitId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Anexos do atendimento */
+        get: operations["listVisitAttachments"];
+        put?: never;
+        /**
+         * Envia um anexo para o atendimento
+         * @description Corpo em `multipart/form-data`: o arquivo no campo `file`, mais `typeId` e `description`. O tipo do arquivo é lido dos bytes, e não do nome. O anexo não muda depois de criado.
+         */
+        post: operations["uploadAttachment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patientId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Anexos do paciente
+         * @description Junta os anexos de todos os atendimentos do paciente.
+         */
+        get: operations["listPatientAttachments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attachments/{attachmentId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixa o arquivo do anexo */
+        get: operations["downloadAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patientId}/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Histórico de consentimentos do paciente
+         * @description Inclui os revogados, para a rastreabilidade. **Só vale o consentimento do tutor atual do paciente:** se o paciente mudar de tutor, o consentimento do tutor antigo continua no histórico, mas não libera compartilhamento.
+         */
+        get: operations["listConsents"];
+        put?: never;
+        /**
+         * Registra o consentimento do tutor
+         * @description O veterinário registra que o tutor atual do paciente aceitou o termo de compartilhamento para estudo. Sem `acceptedAt`, vale agora. Só um consentimento ativo por tutor e paciente.
+         */
+        post: operations["registerConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/consents/{consentId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoga o consentimento
+         * @description Sem volta. Os compartilhamentos para estudo deste paciente param de mostrar o paciente na hora.
+         */
+        post: operations["revokeConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista os códigos do usuário */
+        get: operations["listShares"];
+        put?: never;
+        /**
+         * Cria um código de acesso somente leitura
+         * @description `guardian`: o tutor vê os próprios animais. Precisa do `guardianId`, e todos os pacientes são dele. `third_party` (estudo): todo paciente precisa do consentimento ativo do tutor atual. Sem `expiresAt`, vale 7 dias (máximo 90). Sem `maxUses`, não tem limite.
+         */
+        post: operations["createShare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares/{shareId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra um código, com os acessos */
+        get: operations["getShare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shares/{shareId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoga o código
+         * @description Sem volta. O código para de funcionar na hora.
+         */
+        post: operations["revokeShare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/shares/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Abre o prontuário pelo código (pública)
+         * @description Sem login. Cada chamada conta um uso e fica registrada. Mostra o paciente, os atendimentos com SOAP, as medicações, os anexos e as vacinas. Nunca mostra os dados do tutor. No estudo, o microchip vem `null`, e um paciente com o consentimento revogado some da resposta.
+         */
+        get: operations["accessShare"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/shares/{code}/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Baixa um anexo pelo código (pública)
+         * @description Não conta um uso. Funciona enquanto o código não for revogado nem vencer.
+         */
+        get: operations["downloadSharedAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -493,6 +871,11 @@ export interface components {
             birthDate: string;
             microchip: string | null;
             /**
+             * @description Rota da foto (pede a sessão). null = sem foto
+             * @example /patients/8641c516-3785-4f9f-bb2d-5a74479ce583/photo?v=1f2e3d
+             */
+            photoUrl: string | null;
+            /**
              * Format: date-time
              * @description Data do cadastro
              */
@@ -531,6 +914,11 @@ export interface components {
             heartRate: number | null;
             /** @example 24 */
             respiratoryRate: number | null;
+            /**
+             * @description Escore corporal, de 1 a 9
+             * @example 5
+             */
+            bodyConditionScore: number | null;
         };
         Soap: {
             /** @example Vômito há 2 dias */
@@ -558,6 +946,11 @@ export interface components {
             heartRate: number | null;
             /** @example 24 */
             respiratoryRate: number | null;
+            /**
+             * @description Escore corporal, de 1 a 9
+             * @example 5
+             */
+            bodyConditionScore: number | null;
         } | null;
         RecentPatient: {
             /**
@@ -580,7 +973,297 @@ export interface components {
                  * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
                  */
                 breedId: string;
+                species: {
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    id: string;
+                    /** @example Cão */
+                    name: string;
+                };
             };
+        };
+        Medication: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            visitId: string;
+            /** @example Amoxicilina */
+            name: string;
+            /** @example 10 mg/kg */
+            dosage: string;
+            /** @example A cada 12 horas */
+            frequency: string;
+            /**
+             * @description Via de administração
+             * @enum {string}
+             */
+            route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            startDate: string;
+            /**
+             * @description null = sem término
+             * @example 2026-11-26
+             */
+            endDate: string | null;
+            /** @description Uso contínuo */
+            continuousUse: boolean;
+            /** @description Calculado: sem término, ou o término é hoje ou depois */
+            active: boolean;
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Vaccine: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            patientId: string;
+            /** @description null = registrada sem atendimento */
+            visitId: string | null;
+            /** @example V10 */
+            name: string;
+            /**
+             * Format: date
+             * @example 2026-11-19
+             */
+            appliedAt: string;
+            /** @example 2027-11-19 */
+            nextDoseAt: string | null;
+            /** @example Zoetis */
+            manufacturer: string | null;
+            /**
+             * @description Lote
+             * @example L12345
+             */
+            batch: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DueVaccine: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            vaccineId: string;
+            /** @example V10 */
+            name: string;
+            /** Format: date */
+            nextDoseAt: string;
+            /** @description A data da próxima dose já passou */
+            overdue: boolean;
+            patient: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+            };
+        };
+        AttachmentType: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /** @example Radiografia */
+            name: string;
+        };
+        Attachment: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            visitId: string;
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            typeId: string;
+            /** @example hemograma.pdf */
+            fileName: string;
+            /**
+             * @description Lido dos bytes do arquivo
+             * @enum {string}
+             */
+            contentType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+            /** @example 182044 */
+            sizeBytes: number;
+            description: string | null;
+            /**
+             * @description Rota do arquivo (pede a sessão)
+             * @example /attachments/8641c516-3785-4f9f-bb2d-5a74479ce583/file
+             */
+            fileUrl: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        GuardianConsent: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description O tutor que autorizou
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            guardianId: string;
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            patientId: string;
+            /**
+             * @description Versão do termo aceito
+             * @example 1
+             */
+            termVersion: string;
+            /** Format: date-time */
+            acceptedAt: string;
+            revokedAt: string | null;
+            /** @description Ainda não foi revogado */
+            active: boolean;
+            notes: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Share: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * @description `guardian` = o tutor. `third_party` = estudo, exige consentimento
+             * @enum {string}
+             */
+            type: "guardian" | "third_party";
+            guardianId: string | null;
+            patientIds: string[];
+            /** @example K7QM2XRP9A */
+            code: string;
+            /** @example Prof. Ana */
+            recipientName: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @description null = sem limite */
+            maxUses: number | null;
+            usesCount: number;
+            /** @enum {string} */
+            status: "active" | "revoked" | "expired" | "exhausted";
+            revokedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SharedRecord: {
+            /** @enum {string} */
+            type: "guardian" | "third_party";
+            /** Format: date-time */
+            expiresAt: string;
+            patients: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+                /** @enum {string} */
+                sex: "male" | "female";
+                neutered: boolean;
+                coatColor: string | null;
+                /** Format: date */
+                birthDate: string;
+                /** @description Sempre null no tipo third_party */
+                microchip: string | null;
+                /** @example Labrador */
+                breed: string;
+                /** @example Cão */
+                species: string;
+                visits: {
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    id: string;
+                    /** Format: date-time */
+                    visitedAt: string;
+                    /** @enum {string} */
+                    authorType: "professional" | "student";
+                    vitalSigns: {
+                        weightKg: number | null;
+                        temperatureC: number | null;
+                        heartRate: number | null;
+                        respiratoryRate: number | null;
+                        bodyConditionScore: number | null;
+                    };
+                    soap: {
+                        subjective: string | null;
+                        objective: string | null;
+                        assessment: string | null;
+                        plan: string | null;
+                    };
+                    medications: {
+                        name: string;
+                        dosage: string;
+                        frequency: string;
+                        route: string;
+                        /** Format: date */
+                        startDate: string;
+                        endDate: string | null;
+                        continuousUse: boolean;
+                    }[];
+                    attachments: {
+                        /**
+                         * Format: uuid
+                         * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                         */
+                        id: string;
+                        /** @example Radiografia */
+                        type: string;
+                        fileName: string;
+                        contentType: string;
+                        sizeBytes: number;
+                        description: string | null;
+                        /** @description Rota pública do arquivo */
+                        fileUrl: string;
+                    }[];
+                }[];
+                vaccines: {
+                    name: string;
+                    /** Format: date */
+                    appliedAt: string;
+                    nextDoseAt: string | null;
+                    manufacturer: string | null;
+                    batch: string | null;
+                }[];
+            }[];
         };
     };
     responses: never;
@@ -1436,6 +2119,160 @@ export interface operations {
             };
         };
     };
+    getPatientPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A imagem */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe (PATIENT_NOT_FOUND) ou não tem foto (PHOTO_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changePatientPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O paciente com o photoUrl novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patient"];
+                };
+            };
+            /** @description Sem arquivo no campo file (FILE_REQUIRED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Imagem maior que 5 MB (FILE_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Não é JPEG, PNG nem WEBP (INVALID_PHOTO_TYPE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    removePatientPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O paciente sem foto */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patient"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listVisits: {
         parameters: {
             query?: never;
@@ -1495,6 +2332,7 @@ export interface operations {
                         temperatureC?: number | null;
                         heartRate?: number | null;
                         respiratoryRate?: number | null;
+                        bodyConditionScore?: number | null;
                     };
                     soap?: {
                         subjective?: string | null;
@@ -1684,6 +2522,7 @@ export interface operations {
                         temperatureC?: number | null;
                         heartRate?: number | null;
                         respiratoryRate?: number | null;
+                        bodyConditionScore?: number | null;
                     };
                     soap?: {
                         subjective?: string | null;
@@ -1733,6 +2572,1186 @@ export interface operations {
             };
             /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listVisitMedications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As medicações, da mais nova à mais antiga */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    registerMedication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    dosage: string;
+                    frequency: string;
+                    /** @enum {string} */
+                    route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+                    /** Format: date */
+                    startDate?: string;
+                    endDate?: string | null;
+                    continuousUse?: boolean;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Medicação criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Término antes do início (INVALID_MEDICATION_DATES) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPatientMedications: {
+        parameters: {
+            query?: {
+                /** @description `true` = só as ativas */
+                active?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As medicações, da mais nova à mais antiga */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateMedication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                medicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    dosage?: string;
+                    frequency?: string;
+                    /** @enum {string} */
+                    route?: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+                    /** Format: date */
+                    startDate?: string;
+                    endDate?: string | null;
+                    continuousUse?: boolean;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description A medicação atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Medicação não existe ou é de outro usuário (MEDICATION_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Término antes do início (INVALID_MEDICATION_DATES) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPatientVaccines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As vacinas, da mais nova à mais antiga */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vaccine"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    registerVaccine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /** Format: date */
+                    appliedAt?: string;
+                    nextDoseAt?: string | null;
+                    manufacturer?: string | null;
+                    batch?: string | null;
+                    notes?: string | null;
+                    visitId?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Vacina criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vaccine"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente (PATIENT_NOT_FOUND) ou atendimento (VISIT_NOT_FOUND) não existe. Atendimento de outro paciente também dá VISIT_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Aplicação no futuro ou antes do nascimento, ou próxima dose antes da aplicação (INVALID_VACCINE_DATES) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listVisitVaccines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As vacinas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vaccine"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listDueVaccines: {
+        parameters: {
+            query?: {
+                /** @description Quantos dias para a frente, de 1 a 365. O padrão é 30 */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As doses pendentes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueVaccine"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateVaccine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vaccineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** Format: date */
+                    appliedAt?: string;
+                    nextDoseAt?: string | null;
+                    manufacturer?: string | null;
+                    batch?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description A vacina atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vaccine"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Vacina não existe ou é de outro usuário (VACCINE_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Aplicação no futuro ou antes do nascimento, ou próxima dose antes da aplicação (INVALID_VACCINE_DATES) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listAttachmentTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os tipos, por nome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentType"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listVisitAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os anexos, do mais novo ao mais antigo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attachment"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    uploadAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description PDF, JPEG, PNG ou WEBP, até 10 MB
+                     */
+                    file: string;
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    typeId: string;
+                    description?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Anexo criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attachment"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento (VISIT_NOT_FOUND) ou tipo de anexo (ATTACHMENT_TYPE_NOT_FOUND) não existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Arquivo maior que 10 MB (FILE_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Arquivo que não é PDF, JPEG, PNG nem WEBP (UNSUPPORTED_FILE_TYPE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPatientAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os anexos, do mais novo ao mais antigo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attachment"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O arquivo, com o Content-Type dele */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Anexo não existe ou é de outro usuário (ATTACHMENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listConsents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os consentimentos, do mais novo ao mais antigo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianConsent"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    registerConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    termVersion: string;
+                    /** Format: date-time */
+                    acceptedAt?: string;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Consentimento registrado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianConsent"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O tutor já tem um consentimento ativo para o paciente (CONSENT_ALREADY_ACTIVE) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente sem tutor (PATIENT_WITHOUT_GUARDIAN) ou data no futuro (INVALID_CONSENT_DATE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    revokeConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O consentimento revogado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuardianConsent"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Consentimento não existe ou é de outro usuário (CONSENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Já estava revogado (CONSENT_ALREADY_REVOKED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listShares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os códigos, do mais novo ao mais antigo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    type: "guardian" | "third_party";
+                    guardianId?: string | null;
+                    patientIds: string[];
+                    recipientName?: string | null;
+                    /** Format: date-time */
+                    expiresAt?: string;
+                    maxUses?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Código criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente (PATIENT_NOT_FOUND) ou tutor (GUARDIAN_NOT_FOUND) não existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente sem consentimento (CONSENT_REQUIRED), paciente de outro tutor (PATIENT_NOT_FROM_GUARDIAN), guardianId errado para o tipo (INVALID_SHARE_GUARDIAN) ou prazo inválido (INVALID_SHARE_EXPIRATION) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shareId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O código e a lista de acessos (auditoria) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * Format: uuid
+                         * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                         */
+                        id: string;
+                        /**
+                         * @description `guardian` = o tutor. `third_party` = estudo, exige consentimento
+                         * @enum {string}
+                         */
+                        type: "guardian" | "third_party";
+                        guardianId: string | null;
+                        patientIds: string[];
+                        /** @example K7QM2XRP9A */
+                        code: string;
+                        /** @example Prof. Ana */
+                        recipientName: string | null;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        /** @description null = sem limite */
+                        maxUses: number | null;
+                        usesCount: number;
+                        /** @enum {string} */
+                        status: "active" | "revoked" | "expired" | "exhausted";
+                        revokedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        uses: {
+                            /** Format: date-time */
+                            usedAt: string;
+                            ipAddress: string | null;
+                            userAgent: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Compartilhamento não existe ou é de outro usuário (SHARE_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    revokeShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shareId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O código revogado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Compartilhamento não existe ou é de outro usuário (SHARE_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Já estava revogado (SHARE_ALREADY_REVOKED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    accessShare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O prontuário */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedRecord"];
+                };
+            };
+            /** @description Código não existe (SHARE_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Código revogado, vencido, sem usos ou sem consentimento (SHARE_NOT_AVAILABLE) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadSharedAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O arquivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Código (SHARE_NOT_FOUND) ou anexo (ATTACHMENT_NOT_FOUND) não existe */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Código revogado, vencido, sem usos ou sem consentimento (SHARE_NOT_AVAILABLE) */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

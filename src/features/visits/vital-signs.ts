@@ -1,7 +1,10 @@
 import type { VitalSigns } from '@/types/models'
 
+// O escore corporal é uma escala (1 a 9), e não uma medida com unidade
+export type MeasuredSign = Exclude<keyof VitalSigns, 'bodyConditionScore'>
+
 interface VitalSignField {
-  name: keyof VitalSigns
+  name: MeasuredSign
   label: string
   unit: string
   min: number

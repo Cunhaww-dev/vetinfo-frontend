@@ -23,14 +23,6 @@ export interface SpeciesWithBreeds extends Species {
   breeds: Breed[]
 }
 
-export interface BreedInfo {
-  breed: Breed
-  species: Species
-}
-
 export interface Catalog {
   species: SpeciesWithBreeds[]
-  // O paciente já vem com a raça e a espécie. Este mapa serve para o
-  // GET /visits/recent (sidebar), que ainda manda só o breedId.
-  byBreedId: Map<string, BreedInfo>
 }
