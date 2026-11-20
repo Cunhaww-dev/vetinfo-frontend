@@ -8,6 +8,7 @@ import {
   PawPrint,
   Pencil,
   Phone,
+  Share2,
   UserRound,
   Venus,
 } from 'lucide-react'
@@ -44,12 +45,20 @@ export const PatientDetails = ({
             {patient.name}
           </h1>
         </div>
-        <Button variant="outline" asChild>
-          <Link to="/patients/$patientId/edit" params={{ patientId }}>
-            <Pencil />
-            Editar
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/shares/new" search={{ patientId }}>
+              <Share2 />
+              Compartilhar
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/patients/$patientId/edit" params={{ patientId }}>
+              <Pencil />
+              Editar
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">

@@ -47,6 +47,15 @@ const MESSAGES: Record<string, string> = {
   INVALID_CONSENT_DATE: 'A data do aceite não pode estar no futuro.',
   PATIENT_WITHOUT_GUARDIAN:
     'O paciente não tem tutor. Escolha o tutor antes de registrar o consentimento.',
+  SHARE_NOT_FOUND: 'Código não encontrado. Confira as letras e os números.',
+  SHARE_NOT_AVAILABLE:
+    'Este código não vale mais. Peça um novo ao veterinário.',
+  SHARE_ALREADY_REVOKED: 'Este código já foi revogado.',
+  CONSENT_REQUIRED:
+    'Algum paciente não tem o consentimento do tutor para estudo. Registre na aba "Consentimento" da ficha.',
+  PATIENT_NOT_FROM_GUARDIAN: 'Algum paciente não é deste tutor.',
+  INVALID_SHARE_GUARDIAN: 'O código do tutor precisa do tutor escolhido.',
+  INVALID_SHARE_EXPIRATION: 'O prazo do código vai de agora até 90 dias.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 

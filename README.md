@@ -16,7 +16,15 @@ locally too.
 - Add patients, with species, breed, sex, birth date and microchip. A patient
   can have a guardian or not
 - Add visits (atendimentos) to a patient, with vital signs and SOAP notes
-- See the patient history and the last vital signs
+- See the patient history and the last vital signs, with the body condition
+  score (1 to 9)
+- Prescribe medications in a visit, and see the ones in use in the patient page
+- Add vaccines, in a visit or old ones. The home shows the next doses and the
+  late ones
+- Send attachments (PDF or image) to a visit, and add a photo to the patient
+- Register the guardian consent for study, and revoke it
+- Create a read only code for the guardian or for study. The person opens the
+  record at `/s/:code`, without login, and you see each access
 - Find the last patients you saw in the sidebar
 
 Each user sees only their own data.
@@ -59,18 +67,22 @@ backend only accepts login from this port.
 
 ## Screens
 
-| Path                       | Screen                                |
-| -------------------------- | ------------------------------------- |
-| `/login` and `/register`   | Login and sign up                     |
-| `/`                        | Home, with quick actions and patients |
-| `/guardians`               | Guardian list                         |
-| `/guardians/new`           | New guardian                          |
-| `/guardians/:id`           | Guardian details and their patients   |
-| `/patients`                | Patient list                          |
-| `/patients/new`            | New patient                           |
-| `/patients/:id`            | Patient details and visit history     |
-| `/patients/:id/visits/new` | New visit                             |
-| `/visits/:id`              | Visit details                         |
+| Path                       | Screen                                               |
+| -------------------------- | ---------------------------------------------------- |
+| `/login` and `/register`   | Login and sign up                                    |
+| `/`                        | Home, with quick actions and patients                |
+| `/guardians`               | Guardian list                                        |
+| `/guardians/new`           | New guardian                                         |
+| `/guardians/:id`           | Guardian details and their patients                  |
+| `/patients`                | Patient list                                         |
+| `/patients/new`            | New patient                                          |
+| `/patients/:id`            | Patient details and visit history                    |
+| `/patients/:id/visits/new` | New visit                                            |
+| `/visits/:id`              | Visit details, medications, vaccines and attachments |
+| `/shares`                  | Share codes                                          |
+| `/shares/new`              | New share code                                       |
+| `/shares/:id`              | Code, link and access log                            |
+| `/s` and `/s/:code`        | Public page to open a shared record (no login)       |
 
 Guardians, patients and visits also have an `/edit` screen.
 
