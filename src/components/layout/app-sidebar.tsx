@@ -160,7 +160,7 @@ export const AppSidebar = () => {
   return (
     // reducedMotion="user": quem pediu menos movimento no sistema não vê o deslize
     <MotionConfig reducedMotion="user">
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="icon" className="print:hidden">
         {/* 56px, a mesma altura do header da página: as 2 bordas formam uma linha só.
             Fechada, a pata de 32px fica no meio da sidebar de 64px (16px de cada lado). */}
         <SidebarHeader className="h-14 shrink-0 justify-center border-b px-5 py-0 transition-[padding] group-data-[collapsible=icon]:px-4">

@@ -34,7 +34,7 @@ function AppLayout() {
         {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
           {/* Botão de abrir e fechar a sidebar (ou Ctrl+B) e o caminho da tela */}
-          <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
+          <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6 print:hidden">
             <SidebarTrigger className="text-muted-foreground -ml-1" />
             <Separator orientation="vertical" className="h-4!" />
             <div className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ function AppLayout() {
             <GlobalSearch />
           </header>
           {/* pb-24 no celular: o conteúdo não fica embaixo do menu de baixo */}
-          <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-24 md:px-8 md:py-7">
+          <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-24 md:px-8 md:py-7 print:p-0">
             <Outlet />
           </div>
           <MobileNav />

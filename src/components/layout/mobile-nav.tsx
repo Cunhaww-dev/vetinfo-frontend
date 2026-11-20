@@ -60,7 +60,7 @@ export const MobileNav = () => {
   return (
     <nav
       aria-label="Menu principal"
-      className="bg-card/95 fixed inset-x-0 bottom-0 z-20 flex border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="bg-card/95 fixed inset-x-0 bottom-0 z-20 flex border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
     >
       {link(home)}
       {link(patients)}
