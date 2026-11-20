@@ -21,6 +21,7 @@ export type Vaccine = Schemas['Vaccine']
 export type DueVaccine = Schemas['DueVaccine']
 export type AttachmentType = Schemas['AttachmentType']
 export type Attachment = Schemas['Attachment']
+export type GuardianConsent = Schemas['GuardianConsent']
 
 // Montados no front a partir das rotas do catálogo (features/catalog).
 // Ficam aqui porque mais de uma feature usa.
