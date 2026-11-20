@@ -31,7 +31,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
   )
 
   return (
-    <section className="mt-5">
+    <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">
           Atendimentos

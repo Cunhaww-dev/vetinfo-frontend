@@ -1,0 +1,67 @@
+import { Pill, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import type { Medication } from '@/types/models'
+import { useVisitMedications } from '../hooks'
+import { MedicationFormDialog } from './medication-form-dialog'
+import { MedicationItem } from './medication-item'
+
+interface VisitMedicationsProps {
+  visitId: string
+}
+
+// As prescrições do atendimento, na tela do atendimento
+export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
+  const medications = useVisitMedications(visitId)
+  const [open, setOpen] = useState(false)
+  // undefined = prescrição nova
+  const [editing, setEditing] = useState<Medication>()
+
+  const openForm = (medication?: Medication) => {
+    setEditing(medication)
+    setOpen(true)
+  }
+
+  return (
+    <section className="bg-card shadow-card rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 md:px-6 md:pt-6">
+        <h2 className="text-base font-bold">
+          Medicações
+          {medications.length > 0 && (
+            <span className="text-muted-foreground ml-2 font-semibold">
+              {medications.length}
+            </span>
+          )}
+        </h2>
+        <Button variant="outline" size="sm" onClick={() => openForm()}>
+          <Plus />
+          Prescrever
+        </Button>
+      </div>
+
+      {medications.length === 0 ? (
+        <div className="text-muted-foreground flex items-center gap-3 px-5 py-5 text-sm md:px-6">
+          <Pill className="size-4 shrink-0" />
+          Nenhuma medicação prescrita neste atendimento.
+        </div>
+      ) : (
+        <ul className="mt-2 divide-y">
+          {medications.map((medication) => (
+            <MedicationItem
+              key={medication.id}
+              medication={medication}
+              onEdit={() => openForm(medication)}
+            />
+          ))}
+        </ul>
+      )}
+
+      <MedicationFormDialog
+        visitId={visitId}
+        medication={editing}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </section>
+  )
+}

@@ -1,18 +1,31 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { ClipboardList, Pill } from 'lucide-react'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
+import { PatientMedications } from '@/features/medications/components/patient-medications'
+import { patientMedicationsQuery } from '@/features/medications/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { patientVisitsQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
 
+// A aba fica na URL: o voltar do navegador e o link copiado abrem a mesma aba
+const TABS = ['visits', 'medications'] as const
+type Tab = (typeof TABS)[number]
+
+const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab)
+
 export const Route = createFileRoute('/_app/patients/$patientId/')({
+  validateSearch: (search): { tab?: Tab } =>
+    isTab(search.tab) ? { tab: search.tab } : {},
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
       queryClient.fetchQuery(patientQuery(params.patientId)),
       queryClient.fetchQuery(guardiansQuery),
       queryClient.fetchQuery(patientVisitsQuery(params.patientId)),
+      queryClient.fetchQuery(patientMedicationsQuery(params.patientId)),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,
@@ -20,6 +33,8 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
 
 function PatientPage() {
   const { patientId } = Route.useParams()
+  const { tab = 'visits' } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const guardians = useGuardians()
   const patient = usePatient(patientId)
   useBreadcrumb([
@@ -27,10 +42,35 @@ function PatientPage() {
     { label: patient.name },
   ])
 
+  const changeTab = (next: string) =>
+    navigate({
+      search: next === 'visits' ? {} : { tab: next as Tab },
+      replace: true,
+      resetScroll: false,
+    })
+
   return (
     <div className="animate-fade-up">
       <PatientDetails patientId={patientId} guardians={guardians} />
-      <VisitHistory patientId={patientId} />
+
+      <Tabs value={tab} onValueChange={changeTab} className="mt-6">
+        <TabsList>
+          <TabsTrigger value="visits">
+            <ClipboardList />
+            Atendimentos
+          </TabsTrigger>
+          <TabsTrigger value="medications">
+            <Pill />
+            Medicações
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="visits">
+          <VisitHistory patientId={patientId} />
+        </TabsContent>
+        <TabsContent value="medications">
+          <PatientMedications patientId={patientId} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

@@ -66,3 +66,10 @@ export const parseDecimal = (value: string) => {
 // Data e hora local no formato do <input type="datetime-local"> (2026-11-10T14:30)
 export const toDateTimeInput = (date: Date) =>
   date.toLocaleString('sv-SE').replace(' ', 'T').slice(0, 16)
+
+// Hoje + N dias, no formato da API. Serve de limite nos campos de data futura
+export const daysFromTodayIso = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toLocaleDateString('sv-SE')
+}
