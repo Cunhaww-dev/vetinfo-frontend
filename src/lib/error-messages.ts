@@ -39,6 +39,8 @@ const MESSAGES: Record<string, string> = {
   FILE_TOO_LARGE: 'O arquivo é grande demais.',
   INVALID_UPLOAD: 'Não deu para enviar o arquivo. Tente de novo.',
   UNSUPPORTED_FILE_TYPE: 'Envie um PDF ou uma imagem (JPEG, PNG ou WEBP).',
+  INVALID_PHOTO_TYPE: 'A foto precisa ser uma imagem JPEG, PNG ou WEBP.',
+  PHOTO_NOT_FOUND: 'Este paciente não tem foto.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 

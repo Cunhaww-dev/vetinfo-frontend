@@ -22,3 +22,16 @@ export const createPatient = (input: PatientInput) =>
 
 export const updatePatient = (patientId: string, input: PatientInput) =>
   api<Patient>(`/patients/${patientId}`, { method: 'PATCH', body: input })
+
+// A foto vai em multipart/form-data, no campo "file". O back aceita só imagem.
+export const uploadPatientPhoto = (patientId: string, file: File) => {
+  const form = new FormData()
+  form.append('file', file)
+  return api<Patient>(`/patients/${patientId}/photo`, {
+    method: 'PUT',
+    body: form,
+  })
+}
+
+export const removePatientPhoto = (patientId: string) =>
+  api<Patient>(`/patients/${patientId}/photo`, { method: 'DELETE' })
