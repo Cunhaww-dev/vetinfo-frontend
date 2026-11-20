@@ -1,9 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Pencil, Plus, Syringe } from 'lucide-react'
+import { Pencil, Plus, Syringe, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import type { Vaccine } from '@/types/models'
+import { useDeleteVaccine } from '../hooks'
 import { nextDoseText, nextDoseTone } from '../next-dose'
 import { VaccineFormDialog } from './vaccine-form-dialog'
 
@@ -30,6 +33,8 @@ export const VaccineList = ({
 }: VaccineListProps) => {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Vaccine>()
+  const [deleting, setDeleting] = useState<Vaccine>()
+  const deleteVaccine = useDeleteVaccine()
 
   const openForm = (vaccine?: Vaccine) => {
     setEditing(vaccine)
@@ -121,18 +126,51 @@ export const VaccineList = ({
                   </p>
                 )}
               </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Editar ${vaccine.name}`}
-                onClick={() => openForm(vaccine)}
-              >
-                <Pencil />
-              </Button>
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Apagar ${vaccine.name}`}
+                  className="text-muted-foreground hover:text-destructive"
+                  onClick={() => setDeleting(vaccine)}
+                >
+                  <Trash2 />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Editar ${vaccine.name}`}
+                  onClick={() => openForm(vaccine)}
+                >
+                  <Pencil />
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDeleteDialog
+        open={!!deleting}
+        onOpenChange={(open) => {
+          if (open) return
+          setDeleting(undefined)
+          deleteVaccine.reset()
+        }}
+        title={`Apagar a vacina ${deleting?.name ?? ''}?`}
+        description="A vacina some da carteira, do lembrete de doses e do compartilhamento. Ela fica guardada no banco."
+        isPending={deleteVaccine.isPending}
+        error={deleteVaccine.error}
+        onConfirm={() =>
+          deleting &&
+          deleteVaccine.mutate(deleting.id, {
+            onSuccess: () => {
+              toast.success('Vacina apagada')
+              setDeleting(undefined)
+            },
+          })
+        }
+      />
 
       <VaccineFormDialog
         patientId={patientId}
