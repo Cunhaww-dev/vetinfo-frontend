@@ -3,6 +3,7 @@ import { Pencil, Stethoscope } from 'lucide-react'
 import { StudentBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
 import { formatDateTime, formatNumber } from '@/lib/format'
+import { bodyConditionLabel, bodyConditionTone } from '../body-condition'
 import { useVisit } from '../hooks'
 import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
@@ -14,6 +15,7 @@ interface VisitDetailsProps {
 
 export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const visit = useVisit(visitId)
+  const score = visit.vitalSigns.bodyConditionScore
 
   return (
     <div className="flex flex-col gap-5">
@@ -64,6 +66,27 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
             )
           })}
         </dl>
+        <div className="bg-muted mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-3">
+          <span className="text-muted-foreground text-xs">Escore corporal</span>
+          {score == null ? (
+            <span className="text-muted-foreground">Não avaliado</span>
+          ) : (
+            <>
+              <span className="text-xl font-extrabold">
+                {score}
+                <span className="text-muted-foreground text-sm font-normal">
+                  {' '}
+                  de 9
+                </span>
+              </span>
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${bodyConditionTone(score)}`}
+              >
+                {bodyConditionLabel(score)}
+              </span>
+            </>
+          )}
+        </div>
       </section>
 
       <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
