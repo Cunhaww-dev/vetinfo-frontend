@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { HeaderBreadcrumb } from '@/components/layout/breadcrumbs'
 import { GlobalSearch } from '@/components/layout/global-search'
+import { MobileNav } from '@/components/layout/mobile-nav'
 import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
@@ -41,9 +42,11 @@ function AppLayout() {
             </div>
             <GlobalSearch />
           </header>
-          <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-7">
+          {/* pb-24 no celular: o conteúdo não fica embaixo do menu de baixo */}
+          <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-24 md:px-8 md:py-7">
             <Outlet />
           </div>
+          <MobileNav />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

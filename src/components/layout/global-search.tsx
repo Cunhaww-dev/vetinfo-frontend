@@ -57,6 +57,11 @@ const ACTIONS: Result[] = [
 
 const MAX_PER_GROUP = 6
 
+// Outras partes da tela (o menu do celular) abrem a busca por este evento
+const OPEN_EVENT = 'vetinfo:open-search'
+export const openGlobalSearch = () =>
+  window.dispatchEvent(new Event(OPEN_EVENT))
+
 // Abre com Ctrl+K (ou Cmd+K no Mac) em qualquer tela logada.
 // Busca paciente pelo nome, tutor, espécie, raça ou microchip, e tutor pelo
 // nome, telefone ou e-mail. Os dados já estão no cache: a busca não chama a API.
@@ -70,8 +75,13 @@ export const GlobalSearch = () => {
         setOpen((current) => !current)
       }
     }
+    const onOpen = () => setOpen(true)
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener(OPEN_EVENT, onOpen)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener(OPEN_EVENT, onOpen)
+    }
   }, [])
 
   return (
@@ -91,7 +101,7 @@ export const GlobalSearch = () => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[15%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
+          className="gap-0 overflow-hidden p-0 sm:max-w-xl"
         >
           <DialogTitle className="sr-only">Buscar</DialogTitle>
           {open && <SearchPanel onDone={() => setOpen(false)} />}
@@ -187,7 +197,8 @@ const SearchPanel = ({ onDone }: { onDone: () => void }) => {
   }, [active])
 
   return (
-    <div>
+    // min-w-0: o diálogo é um grid, e sem isso o campo empurra a largura
+    <div className="min-w-0">
       <div className="flex items-center gap-3 border-b px-4">
         <Search className="text-muted-foreground size-5 shrink-0" />
         <input
@@ -211,10 +222,10 @@ const SearchPanel = ({ onDone }: { onDone: () => void }) => {
               go(results[active])
             }
           }}
-          placeholder="Nome do paciente, tutor, raça, microchip ou telefone"
+          placeholder="Paciente, tutor, raça, microchip ou telefone"
           aria-label="Buscar"
           aria-controls="global-search-results"
-          className="placeholder:text-muted-foreground h-14 flex-1 bg-transparent text-[15px] outline-none"
+          className="placeholder:text-muted-foreground h-14 w-0 min-w-0 flex-1 bg-transparent text-[15px] outline-none"
         />
       </div>
 
