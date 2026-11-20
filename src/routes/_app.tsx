@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { HeaderBreadcrumb } from '@/components/layout/breadcrumbs'
+import { GlobalSearch } from '@/components/layout/global-search'
 import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
@@ -35,7 +36,10 @@ function AppLayout() {
           <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
             <SidebarTrigger className="text-muted-foreground -ml-1" />
             <Separator orientation="vertical" className="h-4!" />
-            <HeaderBreadcrumb />
+            <div className="min-w-0 flex-1">
+              <HeaderBreadcrumb />
+            </div>
+            <GlobalSearch />
           </header>
           <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-7">
             <Outlet />
