@@ -1,4 +1,5 @@
-import { Pill, Plus } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { FileText, Pill, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
@@ -37,10 +38,20 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
             </span>
           )}
         </h2>
-        <Button variant="outline" size="sm" onClick={() => openForm()}>
-          <Plus />
-          Prescrever
-        </Button>
+        <div className="flex gap-2">
+          {medications.length > 0 && (
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/visits/$visitId/prescription" params={{ visitId }}>
+                <FileText />
+                Receita
+              </Link>
+            </Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => openForm()}>
+            <Plus />
+            Prescrever
+          </Button>
+        </div>
       </div>
 
       {medications.length === 0 ? (
