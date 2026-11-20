@@ -30,6 +30,9 @@ const MESSAGES: Record<string, string> = {
   MEDICATION_NOT_FOUND: 'Medicação não encontrada.',
   INVALID_MEDICATION_DATES:
     'O término da medicação não pode ser antes do início.',
+  VACCINE_NOT_FOUND: 'Vacina não encontrada.',
+  INVALID_VACCINE_DATES:
+    'Confira as datas: a aplicação não pode ser no futuro nem antes do nascimento, e a próxima dose vem depois da aplicação.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
 }
 

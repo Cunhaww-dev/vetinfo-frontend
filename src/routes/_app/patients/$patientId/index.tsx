@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ClipboardList, Pill } from 'lucide-react'
+import { ClipboardList, Pill, Syringe } from 'lucide-react'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
@@ -9,10 +9,12 @@ import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { patientVisitsQuery } from '@/features/visits/hooks'
+import { PatientVaccines } from '@/features/vaccines/components/patient-vaccines'
+import { patientVaccinesQuery } from '@/features/vaccines/hooks'
 import { pageTitle } from '@/lib/page-title'
 
 // A aba fica na URL: o voltar do navegador e o link copiado abrem a mesma aba
-const TABS = ['visits', 'medications'] as const
+const TABS = ['visits', 'medications', 'vaccines'] as const
 type Tab = (typeof TABS)[number]
 
 const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab)
@@ -26,6 +28,7 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
       queryClient.fetchQuery(guardiansQuery),
       queryClient.fetchQuery(patientVisitsQuery(params.patientId)),
       queryClient.fetchQuery(patientMedicationsQuery(params.patientId)),
+      queryClient.fetchQuery(patientVaccinesQuery(params.patientId)),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,
@@ -63,12 +66,22 @@ function PatientPage() {
             <Pill />
             Medicações
           </TabsTrigger>
+          <TabsTrigger value="vaccines">
+            <Syringe />
+            Vacinas
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="visits">
           <VisitHistory patientId={patientId} />
         </TabsContent>
         <TabsContent value="medications">
           <PatientMedications patientId={patientId} />
+        </TabsContent>
+        <TabsContent value="vaccines">
+          <PatientVaccines
+            patientId={patientId}
+            birthDate={patient.birthDate}
+          />
         </TabsContent>
       </Tabs>
     </div>
