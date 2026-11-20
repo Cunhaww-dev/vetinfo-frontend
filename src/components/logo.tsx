@@ -1,4 +1,4 @@
-import { PawPrint } from '@/components/illustrations/paw-print'
+import { LogoMark } from '@/components/logo-mark'
 import { cn } from '@/lib/utils'
 
 interface LogoProps {
@@ -7,30 +7,27 @@ interface LogoProps {
   compact?: boolean
 }
 
+// A marca e o nome, como no logo oficial: "VET" verde-água e "INFO" âmbar
 export const Logo = ({
   subtitle = 'Prontuário digital',
   compact,
 }: LogoProps) => (
   <div className="flex items-center gap-2.5">
-    <div
-      className={cn(
-        'bg-brand-500 shadow-brand flex shrink-0 items-center justify-center',
-        compact ? 'size-8 rounded-lg' : 'size-9.5 rounded-xl',
-      )}
-    >
-      <PawPrint className={cn('fill-white', compact ? 'size-4.5' : 'size-5')} />
-    </div>
-    {/* Na sidebar fechada (só ícones), fica só a pata */}
-    <div className="leading-tight group-data-[collapsible=icon]:hidden">
+    <LogoMark className={cn('shrink-0', compact ? 'h-8 w-9' : 'h-10 w-11')} />
+    {/* Na sidebar fechada (só ícones), fica só a marca */}
+    <div className="leading-none group-data-[collapsible=icon]:hidden">
       <p
         className={cn(
-          'text-foreground font-extrabold tracking-tight',
-          compact ? 'text-base' : 'text-lg',
+          'font-heading font-extrabold tracking-wide',
+          compact ? 'text-lg' : 'text-[22px]',
         )}
       >
-        VetInfo
+        <span className="text-brand-500">VET</span>
+        <span className="text-amber-500">INFO</span>
       </p>
-      <p className="text-grey-500 text-[11px] font-medium">{subtitle}</p>
+      <p className="text-grey-500 mt-1 text-[10px] font-semibold tracking-[0.18em] uppercase">
+        {subtitle}
+      </p>
     </div>
   </div>
 )
