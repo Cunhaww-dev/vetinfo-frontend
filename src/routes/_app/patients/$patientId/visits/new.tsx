@@ -49,6 +49,7 @@ function NewVisitPage() {
       />
       <VisitForm
         birthDate={patient.birthDate}
+        scale={patient.species.bodyConditionScale}
         latest={latest}
         submitLabel="Registrar atendimento"
         isPending={createVisit.isPending}

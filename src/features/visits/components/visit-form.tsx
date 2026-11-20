@@ -10,6 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  bodyConditionLabel,
+  formatScore,
+  SCALE_SCORES,
+  scaleHint,
+  scaleMax,
+  type BodyConditionScale,
+} from '@/lib/body-condition'
+import {
   emptyToNull,
   formatDate,
   formatNumber,
@@ -19,7 +27,6 @@ import {
 import { maskDecimal, maskInteger, withMask } from '@/lib/masks'
 import type { LatestVitalSigns, Visit } from '@/types/models'
 import type { VisitInput } from '../api'
-import { BODY_CONDITION_SCORES, bodyConditionLabel } from '../body-condition'
 import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
 
@@ -89,6 +96,8 @@ interface VisitFormProps {
   latest?: LatestVitalSigns
   // "AAAA-MM-DD", do paciente. Serve de limite para a data do atendimento
   birthDate: string
+  // A escala do escore corporal da espécie do paciente
+  scale: BodyConditionScale
   submitLabel: string
   isPending: boolean
   error: Error | null
@@ -123,6 +132,14 @@ const toVisitedAt = (value: string, now: string, visit?: Visit) => {
   return new Date(value).toISOString()
 }
 
+// Na edição, o escore sem mudança não vai. Assim o back mantém a escala
+// dele, mesmo que a espécie do paciente tenha mudado depois.
+const toScore = (value: string, visit?: Visit) => {
+  const score = parseDecimal(value)
+  if (visit && score === visit.vitalSigns.bodyConditionScore) return undefined
+  return score
+}
+
 const toInput = (
   values: VisitValues,
   now: string,
@@ -134,7 +151,7 @@ const toInput = (
     temperatureC: parseDecimal(values.temperatureC),
     heartRate: parseDecimal(values.heartRate),
     respiratoryRate: parseDecimal(values.respiratoryRate),
-    bodyConditionScore: parseDecimal(values.bodyConditionScore),
+    bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
   soap: {
     subjective: emptyToNull(values.subjective),
@@ -150,6 +167,7 @@ export const VisitForm = ({
   visit,
   latest,
   birthDate,
+  scale: speciesScale,
   submitLabel,
   isPending,
   error,
@@ -173,6 +191,9 @@ export const VisitForm = ({
   })
 
   const score = watch('bodyConditionScore')
+  // Escore já salvo fica na escala dele. Escore novo usa a escala da espécie.
+  const scale = visit?.vitalSigns.bodyConditionScale ?? speciesScale
+  const max = scaleMax(scale)
 
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
   // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
@@ -270,7 +291,7 @@ export const VisitForm = ({
               Escore corporal
               <span className="text-muted-foreground font-normal">
                 {' '}
-                (1 a 9)
+                (1 a {max})
               </span>
             </span>
             {score && (
@@ -287,17 +308,17 @@ export const VisitForm = ({
           </div>
           <ChoiceGroup
             id="bodyConditionScore"
-            label="Escore corporal, de 1 a 9"
-            options={BODY_CONDITION_SCORES.map((value) => ({
-              value,
-              label: value,
+            label={`Escore corporal, de 1 a ${max}`}
+            options={SCALE_SCORES[scale].map((value) => ({
+              value: String(value),
+              label: formatScore(value),
             }))}
             field={register('bodyConditionScore')}
           />
           <p className="text-muted-foreground text-xs">
             {score
-              ? `${score} de 9: ${bodyConditionLabel(Number(score)).toLowerCase()}`
-              : 'Não avaliado. O 5 é o peso ideal.'}
+              ? `${formatScore(Number(score))} de ${max}: ${bodyConditionLabel(Number(score), scale).toLowerCase()}`
+              : `Não avaliado. ${scaleHint(scale)}`}
           </p>
         </div>
       </section>
