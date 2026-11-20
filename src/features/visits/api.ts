@@ -35,3 +35,7 @@ export const createVisit = (patientId: string, input: VisitInput) =>
 
 export const updateVisit = (visitId: string, input: VisitInput) =>
   api<Visit>(`/visits/${visitId}`, { method: 'PATCH', body: input })
+
+// Soft delete: o atendimento some com as medicações, vacinas e anexos dele
+export const deleteVisit = (visitId: string) =>
+  api<null>(`/visits/${visitId}`, { method: 'DELETE' })

@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import {
   createVisit,
+  deleteVisit,
   getLatestVitalSigns,
   getVisit,
   listRecentPatients,
@@ -73,5 +74,35 @@ export const useUpdateVisit = (visitId: string) => {
   return useMutation({
     mutationFn: (input: VisitInput) => updateVisit(visitId, input),
     onSuccess: invalidate,
+  })
+}
+
+// Apagar o atendimento esconde tudo o que estava nele. Por isso
+// a ficha do paciente recarrega as medicações, vacinas e anexos também.
+// As consultas do próprio atendimento apagado ficam de fora: elas dariam 404
+// enquanto a tela ainda está aberta, antes de ir para a ficha.
+const isFromVisit = (key: readonly unknown[], visitId: string) =>
+  key[1] === visitId ||
+  (typeof key[1] === 'object' &&
+    key[1] !== null &&
+    'visitId' in key[1] &&
+    key[1].visitId === visitId)
+
+export const useDeleteVisit = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (visitId: string) => deleteVisit(visitId),
+    onSuccess: (_, visitId) =>
+      queryClient.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          [
+            'visits',
+            'vital-signs',
+            'medications',
+            'vaccines',
+            'attachments',
+          ].includes(queryKey[0] as string) && !isFromVisit(queryKey, visitId),
+      }),
   })
 }

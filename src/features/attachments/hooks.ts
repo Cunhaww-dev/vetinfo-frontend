@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import {
+  deleteAttachment,
   listAttachmentTypes,
   listPatientAttachments,
   listVisitAttachments,
@@ -46,6 +47,16 @@ export const useUploadAttachment = (visitId: string) => {
 
   return useMutation({
     mutationFn: (input: AttachmentInput) => uploadAttachment(visitId, input),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['attachments'] }),
+  })
+}
+
+export const useDeleteAttachment = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (attachmentId: string) => deleteAttachment(attachmentId),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ['attachments'] }),
   })

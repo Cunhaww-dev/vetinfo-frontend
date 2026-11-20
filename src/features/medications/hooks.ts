@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import {
   createMedication,
+  deleteMedication,
   listPatientMedications,
   listVisitMedications,
   updateMedication,
@@ -51,6 +52,15 @@ export const useUpdateMedication = (medicationId: string) => {
   return useMutation({
     mutationFn: (input: MedicationInput) =>
       updateMedication(medicationId, input),
+    onSuccess: invalidate,
+  })
+}
+
+export const useDeleteMedication = () => {
+  const invalidate = useInvalidateMedications()
+
+  return useMutation({
+    mutationFn: (id: string) => deleteMedication(id),
     onSuccess: invalidate,
   })
 }
