@@ -111,7 +111,7 @@ export const Prescription = ({
             <p className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-base font-bold">{medication.name}</span>
               <span className="text-muted-foreground text-xs font-semibold uppercase">
-                Uso {ROUTE_LABELS[medication.route].toLowerCase()}
+                Via {ROUTE_LABELS[medication.route].toLowerCase()}
               </span>
             </p>
             <p className="mt-1 text-[15px]">
