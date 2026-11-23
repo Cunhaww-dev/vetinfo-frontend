@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ptBR } from 'react-day-picker/locale'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -105,11 +105,12 @@ export const DatePicker = ({
 
   // O valor mudou por fora (calendário ou reset do form): o texto segue.
   // Valor vazio não apaga o texto: pode ser uma data digitada pela metade.
-  useEffect(() => {
-    setText((current) =>
-      value && parseTyped(current) !== value ? formatDate(value) : current,
-    )
-  }, [value])
+  // Ajuste durante o render, como o React recomenda, em vez de um efeito.
+  const [lastValue, setLastValue] = useState(value)
+  if (value !== lastValue) {
+    setLastValue(value)
+    if (value && parseTyped(text) !== value) setText(formatDate(value))
+  }
 
   const choose = (date: string) => {
     onChange(date)
