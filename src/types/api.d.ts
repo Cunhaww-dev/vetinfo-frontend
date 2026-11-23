@@ -664,7 +664,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um código de acesso somente leitura
-         * @description `guardian`: o tutor vê os próprios animais. Precisa do `guardianId`, e todos os pacientes são dele. `third_party` (estudo): todo paciente precisa do consentimento ativo do tutor atual. Sem `expiresAt`, vale 7 dias (máximo 90). Sem `maxUses`, não tem limite.
+         * @description `guardian`: o tutor vê os próprios animais. Precisa do `guardianId`, e todos os pacientes são dele. `third_party` (estudo): todo paciente precisa do consentimento ativo do tutor atual. Sem `expiresAt`, vale 7 dias (máximo 90). O código não tem limite de usos: cada abertura fica só registrada (auditoria).
          */
         post: operations["createShare"];
         delete?: never;
@@ -1218,11 +1218,10 @@ export interface components {
             recipientName: string | null;
             /** Format: date-time */
             expiresAt: string;
-            /** @description null = sem limite */
-            maxUses: number | null;
+            /** @description Quantas vezes o código foi aberto (auditoria) */
             usesCount: number;
             /** @enum {string} */
-            status: "active" | "revoked" | "expired" | "exhausted";
+            status: "active" | "revoked" | "expired";
             revokedAt: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -3705,7 +3704,6 @@ export interface operations {
                     recipientName?: string | null;
                     /** Format: date-time */
                     expiresAt?: string;
-                    maxUses?: number | null;
                 };
             };
         };
@@ -3793,11 +3791,10 @@ export interface operations {
                         recipientName: string | null;
                         /** Format: date-time */
                         expiresAt: string;
-                        /** @description null = sem limite */
-                        maxUses: number | null;
+                        /** @description Quantas vezes o código foi aberto (auditoria) */
                         usesCount: number;
                         /** @enum {string} */
-                        status: "active" | "revoked" | "expired" | "exhausted";
+                        status: "active" | "revoked" | "expired";
                         revokedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
