@@ -4,16 +4,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { DatePicker } from '@/components/date-picker'
+import { Combobox } from '@/components/combobox'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { emptyToNull, onlyDigits, todayIso } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode, withMask } from '@/lib/masks'
 import { hasValidDdd } from '@/lib/phone'
@@ -386,25 +380,18 @@ export const GuardianForm = ({
                     control={control}
                     name="state"
                     render={({ field }) => (
-                      <Select
+                      <Combobox
+                        id="state"
                         value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger
-                          id="state"
-                          className="w-full"
-                          aria-invalid={!!errors.state}
-                        >
-                          <SelectValue placeholder="UF" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {STATES.map((state) => (
-                            <SelectItem key={state} value={state}>
-                              {state}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onChange={field.onChange}
+                        options={STATES.map((state) => ({
+                          value: state,
+                          label: state,
+                        }))}
+                        placeholder="UF"
+                        searchPlaceholder="Buscar UF"
+                        invalid={!!errors.state}
+                      />
                     )}
                   />
                 </FormField>
