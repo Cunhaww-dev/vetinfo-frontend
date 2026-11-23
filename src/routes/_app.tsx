@@ -1,9 +1,12 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { BackButton } from '@/components/layout/back-button'
 import { HeaderBreadcrumb } from '@/components/layout/breadcrumbs'
 import { GlobalSearch } from '@/components/layout/global-search'
 import { MobileNav } from '@/components/layout/mobile-nav'
+import { Notifications } from '@/components/layout/notifications'
+import { UserMenu } from '@/components/layout/user-menu'
 import { Separator } from '@/components/ui/separator'
 import {
   SidebarInset,
@@ -33,14 +36,23 @@ function AppLayout() {
         <AppSidebar />
         {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
-          {/* Botão de abrir e fechar a sidebar (ou Ctrl+B) e o caminho da tela */}
-          <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6 print:hidden">
-            <SidebarTrigger className="text-muted-foreground -ml-1" />
-            <Separator orientation="vertical" className="h-4!" />
+          {/* Esquerda: abrir e fechar a sidebar (ou Ctrl+B), voltar e o caminho.
+              Direita, como no Minimals: busca, avisos e a conta. */}
+          <header className="bg-background/80 sticky top-0 z-10 flex h-16 items-center gap-2 px-4 backdrop-blur-md md:px-6 print:hidden">
+            <SidebarTrigger className="text-muted-foreground -ml-1 hidden md:inline-flex" />
+            <Separator
+              orientation="vertical"
+              className="mr-1 hidden h-4! md:block"
+            />
+            <BackButton />
             <div className="min-w-0 flex-1">
               <HeaderBreadcrumb />
             </div>
-            <GlobalSearch />
+            <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+              <GlobalSearch />
+              <Notifications />
+              <UserMenu />
+            </div>
           </header>
           {/* pb-24 no celular: o conteúdo não fica embaixo do menu de baixo */}
           <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-24 md:px-8 md:py-7 print:p-0">
