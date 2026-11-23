@@ -23,6 +23,7 @@ import {
 import { formatDate, formatDateTime } from '@/lib/format'
 import type { Patient } from '@/types/models'
 import { useRevokeShare, useShare } from '../hooks'
+import { ShareQrCode } from './share-qr-code'
 import {
   formatCode,
   shareLink,
@@ -80,66 +81,75 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="from-brand-500 to-brand-600 relative overflow-hidden rounded-3xl bg-linear-135 p-6 text-white md:p-8">
+      <section className="from-brand-500 to-brand-700 relative flex flex-wrap items-center gap-6 overflow-hidden rounded-3xl bg-linear-135 p-6 text-white md:p-8">
         <div className="absolute -top-20 -right-20 size-64 rounded-full bg-white/8" />
-        <div className="relative flex flex-wrap items-center gap-2 text-sm text-white/85">
-          {share.type === 'guardian' ? (
-            <UserRound className="size-4" />
-          ) : (
-            <GraduationCap className="size-4" />
-          )}
-          {share.type === 'guardian' ? 'Código do tutor' : 'Código para estudo'}
-          {share.recipientName && ` · ${share.recipientName}`}
-          <span
-            className={`ml-1 rounded-md px-2 py-0.5 text-xs font-semibold ${STATUS_TONES[share.status]}`}
+        <div className="relative min-w-0 flex-1">
+          <div className="relative flex flex-wrap items-center gap-2 text-sm text-white/85">
+            {share.type === 'guardian' ? (
+              <UserRound className="size-4" />
+            ) : (
+              <GraduationCap className="size-4" />
+            )}
+            {share.type === 'guardian'
+              ? 'Código do tutor'
+              : 'Código para estudo'}
+            {share.recipientName && ` · ${share.recipientName}`}
+            <span
+              className={`ml-1 rounded-md px-2 py-0.5 text-xs font-semibold ${STATUS_TONES[share.status]}`}
+            >
+              {STATUS_LABELS[share.status]}
+            </span>
+          </div>
+          <p
+            className={`relative mt-3 font-mono text-4xl font-extrabold tracking-[0.12em] md:text-5xl ${usable ? '' : 'line-through opacity-60'}`}
+            aria-label={`Código ${share.code.split('').join(' ')}`}
           >
-            {STATUS_LABELS[share.status]}
-          </span>
-        </div>
-        <p
-          className={`relative mt-3 font-mono text-4xl font-extrabold tracking-[0.12em] md:text-5xl ${usable ? '' : 'line-through opacity-60'}`}
-          aria-label={`Código ${share.code.split('').join(' ')}`}
-        >
-          {formatCode(share.code)}
-        </p>
-        <p className="relative mt-2 text-sm text-white/85">
-          {usable
-            ? `Vale até ${formatDateTime(share.expiresAt)} · ${usesText(share)}`
-            : `${STATUS_LABELS[share.status]} · ${usesText(share)}`}
-        </p>
+            {formatCode(share.code)}
+          </p>
+          <p className="relative mt-2 text-sm text-white/85">
+            {usable
+              ? `Vale até ${formatDateTime(share.expiresAt)} · ${usesText(share)}`
+              : `${STATUS_LABELS[share.status]} · ${usesText(share)}`}
+          </p>
 
-        {usable && (
-          <div className="relative mt-6 flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              className="text-brand-700 bg-white hover:bg-white/90"
-              onClick={() => copy('link')}
-            >
-              {copied === 'link' ? <Check /> : <Copy />}
-              {copied === 'link' ? 'Link copiado' : 'Copiar link'}
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-white hover:bg-white/15 hover:text-white"
-              onClick={() => copy('code')}
-            >
-              {copied === 'code' ? <Check /> : <Copy />}
-              {copied === 'code' ? 'Código copiado' : 'Copiar código'}
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-white hover:bg-white/15 hover:text-white"
-              asChild
-            >
-              <a
-                href={`https://wa.me/?text=${whatsappText}`}
-                target="_blank"
-                rel="noreferrer"
+          {usable && (
+            <div className="relative mt-6 flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                className="text-brand-700 bg-white hover:bg-white/90"
+                onClick={() => copy('link')}
               >
-                <MessageCircle />
-                Enviar no WhatsApp
-              </a>
-            </Button>
+                {copied === 'link' ? <Check /> : <Copy />}
+                {copied === 'link' ? 'Link copiado' : 'Copiar link'}
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-white hover:bg-white/15 hover:text-white"
+                onClick={() => copy('code')}
+              >
+                {copied === 'code' ? <Check /> : <Copy />}
+                {copied === 'code' ? 'Código copiado' : 'Copiar código'}
+              </Button>
+              <Button
+                variant="ghost"
+                className="text-white hover:bg-white/15 hover:text-white"
+                asChild
+              >
+                <a
+                  href={`https://wa.me/?text=${whatsappText}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle />
+                  Enviar no WhatsApp
+                </a>
+              </Button>
+            </div>
+          )}
+        </div>
+        {usable && (
+          <div className="relative mx-auto sm:mx-0">
+            <ShareQrCode link={link} code={share.code} />
           </div>
         )}
       </section>
