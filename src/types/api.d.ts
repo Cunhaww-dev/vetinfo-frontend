@@ -292,7 +292,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um atendimento
-         * @description Todos os campos são opcionais. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200, escore corporal 1 a 9.
+         * @description Todos os campos são opcionais. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
          */
         post: operations["registerVisit"];
         delete?: never;
@@ -352,7 +352,11 @@ export interface paths {
         get: operations["getVisit"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apaga um atendimento (soft delete)
+         * @description O atendimento some do app, e com ele as medicações, vacinas e anexos dele. Os dados ficam no banco (soft delete). Não tem volta pela API.
+         */
+        delete: operations["deleteVisit"];
         options?: never;
         head?: never;
         /**
@@ -413,7 +417,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apaga uma medicação (soft delete)
+         * @description A medicação some do app e do compartilhamento. Fica no banco (soft delete).
+         */
+        delete: operations["deleteMedication"];
         options?: never;
         head?: never;
         /**
@@ -491,7 +499,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apaga uma vacina (soft delete)
+         * @description A vacina some do app, do lembrete e do compartilhamento. Fica no banco (soft delete).
+         */
+        delete: operations["deleteVaccine"];
         options?: never;
         head?: never;
         /**
@@ -571,6 +583,26 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apaga um anexo (soft delete)
+         * @description O anexo some do app e do compartilhamento. O registro e o arquivo ficam guardados (soft delete).
+         */
+        delete: operations["deleteAttachment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -764,6 +796,11 @@ export interface components {
             id: string;
             /** @example Cão */
             name: string;
+            /**
+             * @description Escala do escore corporal. 1-9: inteiros (cão, gato, equino). 1-5: passo de 0,5 (produção, aves, exóticos)
+             * @enum {string}
+             */
+            bodyConditionScale: "1-9" | "1-5";
         };
         Breed: {
             /**
@@ -847,7 +884,7 @@ export interface components {
                 /** @example Labrador */
                 name: string;
             };
-            /** @description Vem pela raça */
+            /** @description Vem pela raça, com a escala do escore corporal */
             species: {
                 /**
                  * Format: uuid
@@ -856,6 +893,11 @@ export interface components {
                 id: string;
                 /** @example Cão */
                 name: string;
+                /**
+                 * @description Escala do escore corporal. 1-9: inteiros (cão, gato, equino). 1-5: passo de 0,5 (produção, aves, exóticos)
+                 * @enum {string}
+                 */
+                bodyConditionScale: "1-9" | "1-5";
             };
             /** @example Rex */
             name: string;
@@ -915,10 +957,12 @@ export interface components {
             /** @example 24 */
             respiratoryRate: number | null;
             /**
-             * @description Escore corporal, de 1 a 9
+             * @description Escore corporal. Na escala 1-9, só inteiros. Na escala 1-5, passo de 0,5 (ex.: 3.5)
              * @example 5
              */
             bodyConditionScore: number | null;
+            /** @description Vem da espécie no momento do registro. Só na resposta. null = sem escore */
+            bodyConditionScale: ("1-9" | "1-5") | null;
         };
         Soap: {
             /** @example Vômito há 2 dias */
@@ -947,10 +991,12 @@ export interface components {
             /** @example 24 */
             respiratoryRate: number | null;
             /**
-             * @description Escore corporal, de 1 a 9
+             * @description Escore corporal. Na escala 1-9, só inteiros. Na escala 1-5, passo de 0,5 (ex.: 3.5)
              * @example 5
              */
             bodyConditionScore: number | null;
+            /** @description Vem da espécie no momento do registro. Só na resposta. null = sem escore */
+            bodyConditionScale: ("1-9" | "1-5") | null;
         } | null;
         RecentPatient: {
             /**
@@ -1222,6 +1268,7 @@ export interface components {
                         heartRate: number | null;
                         respiratoryRate: number | null;
                         bodyConditionScore: number | null;
+                        bodyConditionScale: ("1-9" | "1-5") | null;
                     };
                     soap: {
                         subjective: string | null;
@@ -2503,6 +2550,44 @@ export interface operations {
             };
         };
     };
+    deleteVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Atendimento apagado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe, é de outro usuário ou já foi apagado (VISIT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     updateVisit: {
         parameters: {
             query?: never;
@@ -2727,6 +2812,44 @@ export interface operations {
                 };
             };
             /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteMedication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                medicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Medicação apagada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Medicação não existe, é de outro usuário ou já foi apagada (MEDICATION_NOT_FOUND) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2984,6 +3107,44 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteVaccine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vaccineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Vacina apagada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Vacina não existe, é de outro usuário ou já foi apagada (VACCINE_NOT_FOUND) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3285,6 +3446,44 @@ export interface operations {
                 };
             };
             /** @description Anexo não existe ou é de outro usuário (ATTACHMENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Anexo apagado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Anexo não existe, é de outro usuário ou já foi apagado (ATTACHMENT_NOT_FOUND) */
             404: {
                 headers: {
                     [name: string]: unknown;

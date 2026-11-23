@@ -2,8 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { Pencil, Stethoscope } from 'lucide-react'
 import { StudentBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
+import {
+  bodyConditionLabel,
+  bodyConditionTone,
+  formatScore,
+  scaleMax,
+} from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import { bodyConditionLabel, bodyConditionTone } from '../body-condition'
 import { useVisit } from '../hooks'
 import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
@@ -16,6 +21,8 @@ interface VisitDetailsProps {
 export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const visit = useVisit(visitId)
   const score = visit.vitalSigns.bodyConditionScore
+  // O escore sempre vem com a escala dele. O '1-9' só cobre um dado antigo.
+  const scale = visit.vitalSigns.bodyConditionScale ?? '1-9'
 
   return (
     <div className="flex flex-col gap-5">
@@ -73,16 +80,16 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
           ) : (
             <>
               <span className="text-xl font-extrabold">
-                {score}
+                {formatScore(score)}
                 <span className="text-muted-foreground text-sm font-normal">
                   {' '}
-                  de 9
+                  de {scaleMax(scale)}
                 </span>
               </span>
               <span
-                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${bodyConditionTone(score)}`}
+                className={`rounded-md px-2 py-0.5 text-xs font-semibold ${bodyConditionTone(score, scale)}`}
               >
-                {bodyConditionLabel(score)}
+                {bodyConditionLabel(score, scale)}
               </span>
             </>
           )}

@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { StudentBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
+import { formatScore, scaleMax } from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import type { Visit } from '@/types/models'
 import { usePatientVisits } from '../hooks'
@@ -90,7 +91,10 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                         ))}
                         {score != null && (
                           <li className="bg-muted rounded-md px-2 py-0.5 text-xs font-semibold">
-                            ECC {score}/9
+                            ECC {formatScore(score)}/
+                            {scaleMax(
+                              visit.vitalSigns.bodyConditionScale ?? '1-9',
+                            )}
                           </li>
                         )}
                       </ul>

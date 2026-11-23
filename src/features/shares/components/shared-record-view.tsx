@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { SpeciesIcon } from '@/components/species-icon'
 import { StudentBadge } from '@/components/student-badge'
 import { fileUrl } from '@/lib/api-client'
+import { formatScore, scaleMax } from '@/lib/body-condition'
 import { formatSize } from '@/lib/files'
 import {
   formatAge,
@@ -32,7 +33,10 @@ type SharedVisit = SharedPatient['visits'][number]
 // A página pública não importa as features do app (ela nem tem sessão).
 // Por isso os rótulos dos sinais e do SOAP ficam aqui, curtos.
 const VITALS: {
-  name: Exclude<keyof SharedVisit['vitalSigns'], 'bodyConditionScore'>
+  name: Exclude<
+    keyof SharedVisit['vitalSigns'],
+    'bodyConditionScore' | 'bodyConditionScale'
+  >
   label: string
   unit: string
 }[] = [
@@ -279,7 +283,10 @@ const VisitEntry = ({ visit }: { visit: SharedVisit }) => {
                 <span className="text-muted-foreground text-xs">
                   Escore corporal{' '}
                 </span>
-                <span className="text-sm font-bold">{score} de 9</span>
+                <span className="text-sm font-bold">
+                  {formatScore(score)} de{' '}
+                  {scaleMax(visit.vitalSigns.bodyConditionScale ?? '1-9')}
+                </span>
               </li>
             )}
           </ul>

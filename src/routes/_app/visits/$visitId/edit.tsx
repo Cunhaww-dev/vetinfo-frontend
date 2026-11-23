@@ -50,6 +50,7 @@ function EditVisitPage() {
       <PageHeader title="Editar atendimento" description={patient.name} />
       <VisitForm
         birthDate={patient.birthDate}
+        scale={patient.species.bodyConditionScale}
         visit={visit}
         submitLabel="Salvar alterações"
         isPending={updateVisit.isPending}

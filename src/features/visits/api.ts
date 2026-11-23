@@ -8,9 +8,13 @@ import type {
 } from '@/types/models'
 
 // O POST e o PATCH recebem os mesmos campos. O autor vem da sessão.
+// A escala do escore vem da espécie, no back. O front manda só a nota.
+// Sem o bodyConditionScore (undefined), o back mantém o escore salvo e a escala dele.
 export interface VisitInput {
   visitedAt: string
-  vitalSigns: VitalSigns
+  vitalSigns: Omit<VitalSigns, 'bodyConditionScale' | 'bodyConditionScore'> & {
+    bodyConditionScore?: number | null
+  }
   soap: Soap
 }
 
