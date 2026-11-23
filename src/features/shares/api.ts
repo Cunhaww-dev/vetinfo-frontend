@@ -8,7 +8,6 @@ export interface ShareInput {
   patientIds: string[]
   recipientName: string | null
   expiresAt: string
-  maxUses: number | null
 }
 
 export interface ShareUse {

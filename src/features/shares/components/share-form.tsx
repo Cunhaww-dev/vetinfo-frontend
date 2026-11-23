@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { emptyToNull } from '@/lib/format'
-import { maskInteger, withMask } from '@/lib/masks'
 import { cn } from '@/lib/utils'
 import type { Guardian, Patient, ShareType } from '@/types/models'
 import type { ShareInput } from '../api'
@@ -37,12 +36,6 @@ const shareSchema = z
     patientIds: z.array(z.string()).min(1, 'Escolha pelo menos um paciente.'),
     recipientName: z.string(),
     days: z.string(),
-    maxUses: z
-      .string()
-      .refine(
-        (value) => !value || (Number(value) >= 1 && Number(value) <= 999),
-        'Use um número de 1 a 999.',
-      ),
   })
   .refine(({ type, guardianId }) => type !== 'guardian' || guardianId, {
     path: ['guardianId'],
@@ -60,7 +53,6 @@ const toInput = (values: ShareValues): ShareInput => {
     recipientName: emptyToNull(values.recipientName),
     // 1 minuto a menos: o relógio do computador pode estar à frente do servidor
     expiresAt: new Date(Date.now() + days * DAY_MS - 60_000).toISOString(),
-    maxUses: values.maxUses ? Number(values.maxUses) : null,
   }
 }
 
@@ -122,7 +114,6 @@ export const ShareForm = ({
       patientIds: start ? [start.id] : [],
       recipientName: '',
       days: '7',
-      maxUses: '',
     },
   })
 
@@ -308,7 +299,7 @@ export const ShareForm = ({
 
       <section className={sectionClass}>
         <h2 className="mb-4 text-base font-bold">Acesso</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           <FormField
             label={type === 'guardian' ? 'Nome no código' : 'Quem vai ver'}
             htmlFor="share-recipient"
@@ -341,21 +332,6 @@ export const ShareForm = ({
                   </SelectContent>
                 </Select>
               )}
-            />
-          </FormField>
-          <FormField
-            label="Limite de acessos"
-            htmlFor="share-max-uses"
-            error={errors.maxUses?.message}
-            hint="Vazio: sem limite. Cada abertura do link conta 1."
-          >
-            <Input
-              id="share-max-uses"
-              inputMode="numeric"
-              placeholder="Sem limite"
-              autoComplete="off"
-              aria-invalid={!!errors.maxUses}
-              {...withMask(register('maxUses'), maskInteger)}
             />
           </FormField>
         </div>

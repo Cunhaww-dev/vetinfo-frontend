@@ -48,7 +48,7 @@ function SharedRecordPage() {
           </h1>
           <p className="text-muted-foreground mt-1 mb-6 text-sm">
             {gone
-              ? 'Ele venceu, foi revogado ou chegou ao limite de acessos. Peça um novo ao veterinário.'
+              ? 'Ele venceu ou foi revogado. Peça um novo ao veterinário.'
               : 'Confira as letras e os números e tente de novo.'}
           </p>
           <div className="text-left">
