@@ -89,7 +89,7 @@ export const GlobalSearch = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="bg-card text-muted-foreground hover:border-brand-500 focus-visible:ring-ring/50 flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 md:w-72"
+        className="bg-card text-muted-foreground hover:border-brand-500 focus-visible:ring-ring/50 flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 md:w-64"
         aria-label="Buscar paciente ou tutor"
       >
         <Search className="size-4" />

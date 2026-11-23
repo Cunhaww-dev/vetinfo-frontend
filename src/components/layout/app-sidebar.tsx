@@ -8,13 +8,11 @@ import { House, PawPrint, Share2, Users, type LucideIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import type { ReactNode } from 'react'
-import { NavUser } from '@/components/layout/nav-user'
 import { Logo } from '@/components/logo'
 import { SpeciesIcon } from '@/components/species-icon'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -161,9 +159,9 @@ export const AppSidebar = () => {
     // reducedMotion="user": quem pediu menos movimento no sistema não vê o deslize
     <MotionConfig reducedMotion="user">
       <Sidebar collapsible="icon" className="print:hidden">
-        {/* 56px, a mesma altura do header da página: as 2 bordas formam uma linha só.
+        {/* 64px, a mesma altura do header da página: as 2 bordas formam uma linha só.
             Fechada, a pata de 32px fica no meio da sidebar de 64px (16px de cada lado). */}
-        <SidebarHeader className="h-14 shrink-0 justify-center border-b px-5 py-0 transition-[padding] group-data-[collapsible=icon]:px-4">
+        <SidebarHeader className="h-16 shrink-0 justify-center border-b px-5 py-0 transition-[padding] group-data-[collapsible=icon]:px-4">
           <Link to="/" aria-label="VetInfo, início">
             <Logo compact />
           </Link>
@@ -192,10 +190,6 @@ export const AppSidebar = () => {
 
           <RecentPatients />
         </SidebarContent>
-
-        <SidebarFooter className="border-t p-3">
-          <NavUser />
-        </SidebarFooter>
 
         {/* A borda da sidebar também abre e fecha (clique) */}
         <SidebarRail />
