@@ -13,6 +13,10 @@ export const ROUTE_LABELS: Record<MedicationRoute, string> = {
   otic: 'Otológica',
   rectal: 'Retal',
   inhalation: 'Inalatória',
+  intranasal: 'Intranasal',
+  transdermal: 'Transdérmica',
+  intraocular: 'Intraocular',
+  intraarticular: 'Intra-articular',
   other: 'Outra',
 }
 

@@ -1051,7 +1051,7 @@ export interface components {
              * @description Via de administração
              * @enum {string}
              */
-            route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+            route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "intranasal" | "transdermal" | "intraocular" | "intraarticular" | "other";
             /**
              * Format: date
              * @example 2026-11-19
@@ -2721,7 +2721,7 @@ export interface operations {
                     dosage: string;
                     frequency: string;
                     /** @enum {string} */
-                    route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+                    route: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "intranasal" | "transdermal" | "intraocular" | "intraarticular" | "other";
                     /** Format: date */
                     startDate?: string;
                     endDate?: string | null;
@@ -2875,7 +2875,7 @@ export interface operations {
                     dosage?: string;
                     frequency?: string;
                     /** @enum {string} */
-                    route?: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "other";
+                    route?: "oral" | "topical" | "subcutaneous" | "intramuscular" | "intravenous" | "ophthalmic" | "otic" | "rectal" | "inhalation" | "intranasal" | "transdermal" | "intraocular" | "intraarticular" | "other";
                     /** Format: date */
                     startDate?: string;
                     endDate?: string | null;
