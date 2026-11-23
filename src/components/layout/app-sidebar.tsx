@@ -20,6 +20,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
 import { recentPatientsQuery } from '@/features/visits/hooks'
@@ -160,11 +161,21 @@ export const AppSidebar = () => {
     <MotionConfig reducedMotion="user">
       <Sidebar collapsible="icon" className="print:hidden">
         {/* 64px, a mesma altura do header da página: as 2 bordas formam uma linha só.
-            Fechada, a pata de 32px fica no meio da sidebar de 64px (16px de cada lado). */}
-        <SidebarHeader className="h-16 shrink-0 justify-center border-b px-5 py-0 transition-[padding] group-data-[collapsible=icon]:px-4">
-          <Link to="/" aria-label="VetInfo, início">
+            O botão de abrir e fechar (ou Ctrl+B) fica no canto direito, ao lado
+            do logo. Fechada, o logo some e só o botão fica, no meio dos 64px. */}
+        <SidebarHeader className="h-16 shrink-0 flex-row items-center justify-between gap-2 border-b py-0 pr-3 pl-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <Link
+            to="/"
+            aria-label="VetInfo, início"
+            className="min-w-0 group-data-[collapsible=icon]:hidden"
+          >
             <Logo compact />
           </Link>
+          <SidebarTrigger
+            aria-label="Abrir ou fechar o menu"
+            title="Abrir ou fechar o menu (Ctrl+B)"
+            className="text-muted-foreground shrink-0"
+          />
         </SidebarHeader>
 
         <SidebarContent>
