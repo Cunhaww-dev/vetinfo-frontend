@@ -26,7 +26,7 @@ export const WelcomeBanner = () => {
       <div className="absolute -top-16 -right-16 size-64 rounded-full bg-white/6" />
       <LogoMark
         mono
-        className="absolute right-8 -bottom-8 hidden h-44 w-52 rotate-[-10deg] text-white/12 md:block"
+        className="absolute right-8 -bottom-8 hidden h-44 w-52 rotate-[-10deg] opacity-[0.12] md:block"
       />
       <div className="relative">
         <p className="text-[13px] font-medium text-white/75 first-letter:uppercase">

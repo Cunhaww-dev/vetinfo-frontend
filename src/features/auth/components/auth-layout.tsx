@@ -35,7 +35,7 @@ export const AuthLayout = ({
       <div className="absolute -bottom-32 -left-16 size-96 rounded-full bg-white/4" />
       <LogoMark
         mono
-        className="absolute -bottom-10 -left-10 h-56 w-64 rotate-[12deg] text-white/8"
+        className="absolute -bottom-10 -left-10 h-56 w-64 rotate-[12deg] opacity-[0.08]"
       />
       <ClinicalChart className="relative w-full max-w-md" />
       <div className="relative mt-8 max-w-sm text-center">
