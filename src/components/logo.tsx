@@ -11,7 +11,7 @@ interface LogoProps {
 // A marca e o nome: "Vet" verde-água e "Info" âmbar
 export const Logo = ({ subtitle, compact }: LogoProps) => (
   <div className="flex items-center gap-2.5">
-    <LogoMark className={cn('shrink-0', compact ? 'h-8 w-9' : 'h-10 w-11')} />
+    <LogoMark className={cn('shrink-0', compact ? 'size-9' : 'size-11')} />
     {/* Na sidebar fechada (só ícones), fica só a marca */}
     <div className="leading-none group-data-[collapsible=icon]:hidden">
       <p

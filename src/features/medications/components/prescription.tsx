@@ -60,7 +60,7 @@ export const Prescription = ({
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <LogoMark className="h-9 w-10" />
+        <LogoMark className="size-10" />
         <p className="font-heading text-lg font-black tracking-tight">
           <span className="text-brand-600">Vet</span>
           <span className="text-amber-600">Info</span>
