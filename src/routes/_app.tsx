@@ -7,12 +7,7 @@ import { GlobalSearch } from '@/components/layout/global-search'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { Notifications } from '@/components/layout/notifications'
 import { UserMenu } from '@/components/layout/user-menu'
-import { Separator } from '@/components/ui/separator'
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar'
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { sessionQuery } from '@/features/auth/hooks'
 
@@ -36,14 +31,9 @@ function AppLayout() {
         <AppSidebar />
         {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
-          {/* Esquerda: abrir e fechar a sidebar (ou Ctrl+B), voltar e o caminho.
-              Direita, como no Minimals: busca, avisos e a conta. */}
+          {/* Esquerda: voltar e o caminho. Direita, como no Minimals: busca,
+              avisos e a conta. O botão da sidebar fica dentro dela. */}
           <header className="bg-background/80 sticky top-0 z-10 flex h-16 items-center gap-2 px-4 backdrop-blur-md md:px-6 print:hidden">
-            <SidebarTrigger className="text-muted-foreground -ml-1 hidden md:inline-flex" />
-            <Separator
-              orientation="vertical"
-              className="mr-1 hidden h-4! md:block"
-            />
             <BackButton />
             <div className="min-w-0 flex-1">
               <HeaderBreadcrumb />
