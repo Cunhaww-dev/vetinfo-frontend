@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ClinicalChart } from '@/components/illustrations/clinical-chart'
 import { Logo } from '@/components/logo'
+import { LogoMark } from '@/components/logo-mark'
 
 interface AuthLayoutProps {
   title: string
@@ -29,12 +30,16 @@ export const AuthLayout = ({
       </div>
     </section>
 
-    <aside className="from-brand-500 to-brand-600 relative hidden overflow-hidden bg-linear-135 lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12">
+    <aside className="from-brand-500 to-brand-700 relative hidden overflow-hidden bg-linear-135 lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12">
       <div className="absolute -top-24 -right-24 size-80 rounded-full bg-white/6" />
       <div className="absolute -bottom-32 -left-16 size-96 rounded-full bg-white/4" />
+      <LogoMark
+        mono
+        className="absolute -bottom-10 -left-10 h-56 w-64 rotate-[12deg] text-white/8"
+      />
       <ClinicalChart className="relative w-full max-w-md" />
       <div className="relative mt-8 max-w-sm text-center">
-        <p className="text-2xl font-extrabold tracking-tight text-white">
+        <p className="font-heading text-[26px] leading-tight font-extrabold text-white">
           O histórico de cada paciente num lugar só
         </p>
         <p className="mt-2 text-sm text-white/80">

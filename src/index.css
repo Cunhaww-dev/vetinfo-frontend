@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/nunito';
 
 /*
   Tokens do Design System do VetInfo (nota "Design System" no vault).
@@ -10,7 +11,8 @@
 
 @theme inline {
   --font-sans: 'Public Sans Variable', system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  /* Títulos em Nunito: arredondada, como as letras do logo */
+  --font-heading: 'Nunito Variable', var(--font-sans);
 
   /* Cores do shadcn, ligadas às variáveis do :root */
   --color-background: var(--background);
@@ -50,22 +52,28 @@
 }
 
 @theme {
-  /* Verde veterinário */
-  --color-brand-50: #c8fad6;
-  --color-brand-100: #d8fbde;
-  --color-brand-200: #b0f2c2;
-  --color-brand-500: #00a76f;
-  --color-brand-600: #007867;
-  --color-brand-700: #004b50;
+  /* Verde-água da pata do logo */
+  --color-brand-50: #eaf9f6;
+  --color-brand-100: #d4f4ed;
+  --color-brand-200: #a8e7da;
+  --color-brand-500: #1a9583;
+  --color-brand-600: #137366;
+  --color-brand-700: #0d4f47;
 
-  /* Neutros */
-  --color-grey-100: #f9fafb;
-  --color-grey-200: #f4f6f8;
-  --color-grey-300: #dfe3e8;
-  --color-grey-400: #c4cdd5;
-  --color-grey-500: #919eab;
-  --color-grey-600: #637381;
-  --color-grey-800: #1c252e;
+  /* Âmbar do coração do logo (troca o amber do Tailwind). Destaque quente, com pouca frequência */
+  --color-amber-100: #fff1d6;
+  --color-amber-200: #ffe0a8;
+  --color-amber-500: #f5a524;
+  --color-amber-600: #c97a10;
+
+  /* Neutros quentes, como o fundo creme do logo */
+  --color-grey-100: #faf8f5;
+  --color-grey-200: #f4f1ec;
+  --color-grey-300: #e3ded6;
+  --color-grey-400: #c9c2b8;
+  --color-grey-500: #9a938a;
+  --color-grey-600: #6b6560;
+  --color-grey-800: #1f2a2d;
 
   /* Semânticas: cor forte e fundo claro */
   --color-info: #1565c0;
@@ -83,11 +91,10 @@
 
   /* Sombras */
   --shadow-card:
-    0 0 2px rgba(145, 158, 171, 0.08),
-    0 12px 24px -4px rgba(145, 158, 171, 0.12);
-  --shadow-soft: 0 1px 2px rgba(145, 158, 171, 0.16);
-  --shadow-hover: 0 4px 8px rgba(145, 158, 171, 0.16);
-  --shadow-brand: 0 8px 16px rgba(0, 167, 111, 0.24);
+    0 0 2px rgba(120, 105, 85, 0.08), 0 12px 24px -4px rgba(120, 105, 85, 0.1);
+  --shadow-soft: 0 1px 2px rgba(120, 105, 85, 0.14);
+  --shadow-hover: 0 6px 14px rgba(120, 105, 85, 0.14);
+  --shadow-brand: 0 8px 16px rgba(26, 149, 131, 0.24);
 
   /* A única animação de entrada do design */
   --animate-fade-up: fade-up 0.4s ease both;
@@ -118,34 +125,34 @@
 }
 
 :root {
-  --background: #f4f6f8;
-  --foreground: #1c252e;
+  --background: #f7f5f1;
+  --foreground: #1f2a2d;
   --card: #ffffff;
-  --card-foreground: #1c252e;
+  --card-foreground: #1f2a2d;
   --popover: #ffffff;
-  --popover-foreground: #1c252e;
-  --primary: #00a76f;
+  --popover-foreground: #1f2a2d;
+  --primary: #1a9583;
   --primary-foreground: #ffffff;
-  --secondary: #d8fbde;
-  --secondary-foreground: #007867;
-  --muted: #f4f6f8;
-  --muted-foreground: #637381;
-  --accent: #f4f6f8;
-  --accent-foreground: #1c252e;
-  --destructive: #ff5630;
-  --border: #f0f2f4;
-  --input: #dfe3e8;
-  --ring: #00a76f;
+  --secondary: #d4f4ed;
+  --secondary-foreground: #137366;
+  --muted: #f4f1ec;
+  --muted-foreground: #6b6560;
+  --accent: #f4f1ec;
+  --accent-foreground: #1f2a2d;
+  --destructive: #e5533d;
+  --border: #eeeae4;
+  --input: #e0dbd3;
+  --ring: #1a9583;
   --radius: 8px;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #637381;
-  --sidebar-primary: #00a76f;
+  --sidebar-foreground: #6b6560;
+  --sidebar-primary: #1a9583;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4f6f8;
-  --sidebar-accent-foreground: #1c252e;
-  --sidebar-border: #f0f2f4;
-  --sidebar-ring: #00a76f;
+  --sidebar-accent: #f4f1ec;
+  --sidebar-accent-foreground: #1f2a2d;
+  --sidebar-border: #eeeae4;
+  --sidebar-ring: #1a9583;
 }
 
 @layer base {
@@ -157,6 +164,11 @@
   }
   body {
     @apply bg-background text-foreground text-sm;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
   button:not(:disabled),
   [role='button']:not(:disabled) {

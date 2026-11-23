@@ -1,7 +1,26 @@
-import { Bird, Cat, Dog, PawPrint, type LucideProps } from 'lucide-react'
+import {
+  Bird,
+  Cat,
+  Dog,
+  Fish,
+  PawPrint,
+  Rabbit,
+  Rat,
+  Turtle,
+  type LucideProps,
+} from 'lucide-react'
 
-// O catálogo vem do seed com estes nomes. Espécie nova cai na pata.
-const ICONS = { Cão: Dog, Gato: Cat, Ave: Bird }
+// O catálogo vem do seed com estes nomes. Espécie sem ícone próprio
+// (equino, bovino, ovino, caprino, suíno, furão) cai na pata.
+const ICONS = {
+  Cão: Dog,
+  Gato: Cat,
+  Ave: Bird,
+  Coelho: Rabbit,
+  Roedor: Rat,
+  Réptil: Turtle,
+  Peixe: Fish,
+}
 
 interface SpeciesIconProps extends LucideProps {
   species: string
