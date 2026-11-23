@@ -172,9 +172,7 @@ export const WeightChart = ({ patientId }: WeightChartProps) => {
               r={hover === index ? 6 : 4}
               className={cn(
                 'stroke-card transition-[r]',
-                index === points.length - 1
-                  ? 'fill-amber-500'
-                  : 'fill-brand-500',
+                index === points.length - 1 ? 'fill-warning' : 'fill-brand-500',
               )}
               strokeWidth="2"
               pointerEvents="none"

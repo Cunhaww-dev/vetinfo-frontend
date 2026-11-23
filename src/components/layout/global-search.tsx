@@ -171,7 +171,7 @@ const SearchPanel = ({ onDone }: { onDone: () => void }) => {
         group: 'Tutores',
         title: guardian.name,
         subtitle: maskPhone(guardian.phone),
-        icon: <UserRound className="size-4 text-amber-600" />,
+        icon: <UserRound className="text-info size-4" />,
         link: {
           to: '/guardians/$guardianId',
           params: { guardianId: guardian.id },

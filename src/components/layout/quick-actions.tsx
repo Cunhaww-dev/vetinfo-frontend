@@ -24,14 +24,14 @@ const ACTIONS: QuickAction[] = [
     description: 'Contato e endereço do responsável',
     to: '/guardians/new',
     icon: UserPlus,
-    tone: 'bg-amber-100 text-amber-600',
+    tone: 'bg-info-light text-info',
   },
   {
     title: 'Buscar paciente',
     description: 'Abra a ficha e registre o atendimento',
     to: '/patients',
     icon: Search,
-    tone: 'bg-brand-700 text-white',
+    tone: 'bg-purple-light text-purple',
   },
 ]
 

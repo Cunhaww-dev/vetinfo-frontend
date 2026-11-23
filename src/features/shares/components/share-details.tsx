@@ -81,7 +81,7 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="from-brand-500 to-brand-700 relative flex flex-wrap items-center gap-6 overflow-hidden rounded-3xl bg-linear-135 p-6 text-white md:p-8">
+      <section className="from-brand-500 to-brand-600 relative flex flex-wrap items-center gap-6 overflow-hidden rounded-3xl bg-linear-135 p-6 text-white md:p-8">
         <div className="absolute -top-20 -right-20 size-64 rounded-full bg-white/8" />
         <div className="relative min-w-0 flex-1">
           <div className="relative flex flex-wrap items-center gap-2 text-sm text-white/85">
@@ -116,7 +116,7 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
             <div className="relative mt-6 flex flex-wrap gap-2">
               <Button
                 variant="secondary"
-                className="text-brand-700 bg-white hover:bg-white/90"
+                className="text-brand-600 bg-white hover:bg-white/90"
                 onClick={() => copy('link')}
               >
                 {copied === 'link' ? <Check /> : <Copy />}

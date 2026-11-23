@@ -54,7 +54,7 @@ export const Prescription = ({
 
     <header className="border-brand-500 flex items-start justify-between gap-6 border-b-2 pb-5">
       <div className="min-w-0 flex-1">
-        <p className="font-heading text-2xl font-extrabold">{vet.name}</p>
+        <p className="text-2xl font-extrabold tracking-tight">{vet.name}</p>
         <p className="text-muted-foreground text-sm">
           {vet.crmv ? `Medicina veterinária · ${vet.crmv}` : 'Estudante'}
         </p>
@@ -104,7 +104,7 @@ export const Prescription = ({
     <ol className="mt-8 flex flex-col gap-6">
       {medications.map((medication, index) => (
         <li key={medication.id} className="flex gap-4">
-          <span className="font-heading text-brand-600 text-lg font-extrabold">
+          <span className="text-brand-600 text-lg font-extrabold">
             {index + 1}.
           </span>
           <div className="min-w-0 flex-1 border-b border-dashed pb-5">
