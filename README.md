@@ -26,6 +26,15 @@ locally too.
 - Create a read only code for the guardian or for study. The person opens the
   record at `/s/:code`, without login, and you see each access
 - Find the last patients you saw in the sidebar
+- Search patients and guardians from anywhere with `Ctrl+K`
+- See the weight chart of the patient, and the body condition score in the
+  scale of the species (1 to 9 for dogs, cats and horses, 1 to 5 for the
+  others)
+- Print the prescription of a visit, with the CRMV
+- Remind the guardian about a late vaccine on WhatsApp, and share a record
+  with a QR code
+- Delete a visit, medication, vaccine or attachment (soft delete: the data
+  stays in the database)
 
 Each user sees only their own data.
 
@@ -35,7 +44,8 @@ Each user sees only their own data.
 - TanStack Router (file routes) and TanStack Query
 - Tailwind CSS v4 + shadcn/ui
 - React Hook Form + Zod
-- Motion, Lucide icons and the Public Sans font
+- Motion, Lucide icons, Nunito (headings) and Public Sans (text)
+- `qrcode` for the QR code of the share page
 
 ## How to run
 
@@ -79,6 +89,7 @@ backend only accepts login from this port.
 | `/patients/:id`            | Patient details and visit history                    |
 | `/patients/:id/visits/new` | New visit                                            |
 | `/visits/:id`              | Visit details, medications, vaccines and attachments |
+| `/visits/:id/prescription` | Prescription, ready to print or save as PDF          |
 | `/shares`                  | Share codes                                          |
 | `/shares/new`              | New share code                                       |
 | `/shares/:id`              | Code, link and access log                            |
@@ -101,6 +112,18 @@ A feature does not import another feature. When a screen needs data from two
 features (a patient form needs the guardians, for example), the route loads
 both and passes the data as props. Shared code goes to `components/` or
 `lib/`.
+
+## Brand
+
+The logo is in `src/components/logo-mark.tsx` (SVG, drawn from the official
+logo) and `public/favicon.svg`. The colors come from it: teal (`brand-*`) for
+the app, and amber (`amber-*`) for small warm details. The background is a
+warm off-white, like the logo.
+
+## Demo data
+
+Run `pnpm db:seed:demo` in the backend and log in with `demo@vetinfo.dev` /
+`vetinfo123`. It has 10 patients of different species.
 
 ## Notes
 

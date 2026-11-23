@@ -170,6 +170,25 @@
   h3 {
     font-family: var(--font-heading);
   }
+  /* Impressão (receita): folha A4 branca, sem o fundo creme do app */
+  @media print {
+    @page {
+      size: A4;
+      margin: 18mm;
+    }
+    body {
+      background: white;
+    }
+    /* A sidebar reserva a largura dela mesmo escondida. Na folha, some tudo. */
+    [data-slot='sidebar-gap'],
+    [data-slot='sidebar-container'] {
+      display: none !important;
+    }
+    [data-slot='sidebar-inset'] {
+      margin: 0 !important;
+      background: white !important;
+    }
+  }
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
