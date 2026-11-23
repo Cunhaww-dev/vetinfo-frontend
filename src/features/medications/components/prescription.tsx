@@ -61,9 +61,9 @@ export const Prescription = ({
       </div>
       <div className="flex items-center gap-2">
         <LogoMark className="h-9 w-10" />
-        <p className="font-heading text-lg font-extrabold">
-          <span className="text-brand-500">VET</span>
-          <span className="text-amber-500">INFO</span>
+        <p className="font-heading text-lg font-black tracking-tight">
+          <span className="text-brand-600">Vet</span>
+          <span className="text-amber-600">Info</span>
         </p>
       </div>
     </header>
@@ -137,7 +137,7 @@ export const Prescription = ({
         {vet.crmv && <p className="text-muted-foreground">{vet.crmv}</p>}
       </div>
       <p className="text-muted-foreground mt-8 text-center text-xs">
-        Emitida em {formatDate(visitedAt)} pelo VetInfo, prontuário digital
+        Emitida em {formatDate(visitedAt)} pelo VetInfo
       </p>
     </footer>
   </article>
