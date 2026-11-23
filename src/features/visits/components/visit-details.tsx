@@ -1,5 +1,8 @@
-import { Link } from '@tanstack/react-router'
-import { Pencil, Stethoscope } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Pencil, Stethoscope, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { StudentBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +12,7 @@ import {
   scaleMax,
 } from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import { useVisit } from '../hooks'
+import { useDeleteVisit, useVisit } from '../hooks'
 import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
 
@@ -20,6 +23,9 @@ interface VisitDetailsProps {
 
 export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const visit = useVisit(visitId)
+  const navigate = useNavigate()
+  const deleteVisit = useDeleteVisit()
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const score = visit.vitalSigns.bodyConditionScore
   // O escore sempre vem com a escala dele. O '1-9' só cobre um dado antigo.
   const scale = visit.vitalSigns.bodyConditionScale ?? '1-9'
@@ -39,13 +45,45 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
             {formatDateTime(visit.visitedAt)}
           </h1>
         </div>
-        <Button variant="outline" asChild>
-          <Link to="/visits/$visitId/edit" params={{ visitId }}>
-            <Pencil />
-            Editar
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Apagar o atendimento"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Trash2 />
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/visits/$visitId/edit" params={{ visitId }}>
+              <Pencil />
+              Editar
+            </Link>
+          </Button>
+        </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Apagar o atendimento?"
+        description="Ele some da ficha, com as medicações, vacinas e anexos dele. Os dados ficam guardados no banco, mas você não consegue desfazer pela tela."
+        isPending={deleteVisit.isPending}
+        error={deleteVisit.error}
+        onConfirm={() =>
+          deleteVisit.mutate(visitId, {
+            onSuccess: () => {
+              toast.success('Atendimento apagado')
+              navigate({
+                to: '/patients/$patientId',
+                params: { patientId: visit.patientId },
+                replace: true,
+              })
+            },
+          })
+        }
+      />
 
       <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
         <h2 className="mb-4 text-base font-bold">Sinais vitais</h2>

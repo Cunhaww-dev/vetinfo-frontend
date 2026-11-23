@@ -1,8 +1,10 @@
 import { Pill, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import type { Medication } from '@/types/models'
-import { useVisitMedications } from '../hooks'
+import { useDeleteMedication, useVisitMedications } from '../hooks'
 import { MedicationFormDialog } from './medication-form-dialog'
 import { MedicationItem } from './medication-item'
 
@@ -16,6 +18,8 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
   const [open, setOpen] = useState(false)
   // undefined = prescrição nova
   const [editing, setEditing] = useState<Medication>()
+  const [deleting, setDeleting] = useState<Medication>()
+  const deleteMedication = useDeleteMedication()
 
   const openForm = (medication?: Medication) => {
     setEditing(medication)
@@ -51,10 +55,33 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
               key={medication.id}
               medication={medication}
               onEdit={() => openForm(medication)}
+              onDelete={() => setDeleting(medication)}
             />
           ))}
         </ul>
       )}
+
+      <ConfirmDeleteDialog
+        open={!!deleting}
+        onOpenChange={(open) => {
+          if (open) return
+          setDeleting(undefined)
+          deleteMedication.reset()
+        }}
+        title={`Apagar ${deleting?.name ?? 'a medicação'}?`}
+        description="A medicação some do atendimento, da ficha e do compartilhamento. Ela fica guardada no banco."
+        isPending={deleteMedication.isPending}
+        error={deleteMedication.error}
+        onConfirm={() =>
+          deleting &&
+          deleteMedication.mutate(deleting.id, {
+            onSuccess: () => {
+              toast.success('Medicação apagada')
+              setDeleting(undefined)
+            },
+          })
+        }
+      />
 
       <MedicationFormDialog
         visitId={visitId}

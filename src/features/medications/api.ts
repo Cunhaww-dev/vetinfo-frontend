@@ -28,3 +28,6 @@ export const updateMedication = (
     method: 'PATCH',
     body: input,
   })
+
+export const deleteMedication = (medicationId: string) =>
+  api<null>(`/medications/${medicationId}`, { method: 'DELETE' })

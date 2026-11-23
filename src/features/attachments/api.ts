@@ -30,3 +30,6 @@ export const uploadAttachment = (
     body: form,
   })
 }
+
+export const deleteAttachment = (attachmentId: string) =>
+  api<null>(`/attachments/${attachmentId}`, { method: 'DELETE' })

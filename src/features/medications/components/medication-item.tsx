@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarRange, Pencil, Repeat } from 'lucide-react'
+import { CalendarRange, Pencil, Repeat, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import type { Medication } from '@/types/models'
@@ -13,6 +13,7 @@ const period = ({ startDate, endDate }: Medication) =>
 interface MedicationItemProps {
   medication: Medication
   onEdit?: () => void
+  onDelete?: () => void
   // Na ficha do paciente, o item leva para o atendimento da prescrição
   withVisitLink?: boolean
 }
@@ -20,6 +21,7 @@ interface MedicationItemProps {
 export const MedicationItem = ({
   medication,
   onEdit,
+  onDelete,
   withVisitLink,
 }: MedicationItemProps) => (
   <li className="flex items-start gap-4 px-5 py-4 md:px-6">
@@ -68,15 +70,28 @@ export const MedicationItem = ({
         </p>
       )}
     </div>
-    {onEdit && (
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={`Editar ${medication.name}`}
-        onClick={onEdit}
-      >
-        <Pencil />
-      </Button>
-    )}
+    <div className="flex shrink-0 gap-1">
+      {onDelete && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Apagar ${medication.name}`}
+          className="text-muted-foreground hover:text-destructive"
+          onClick={onDelete}
+        >
+          <Trash2 />
+        </Button>
+      )}
+      {onEdit && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Editar ${medication.name}`}
+          onClick={onEdit}
+        >
+          <Pencil />
+        </Button>
+      )}
+    </div>
   </li>
 )
