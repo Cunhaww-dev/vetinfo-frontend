@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { GraduationCap, Loader2, UserRound } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { Combobox } from '@/components/combobox'
 import { FormField } from '@/components/form-field'
 import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
@@ -237,22 +238,19 @@ export const ShareForm = ({
                 control={control}
                 name="guardianId"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={changeGuardian}>
-                    <SelectTrigger
-                      id="share-guardian"
-                      className="h-11 w-full"
-                      aria-invalid={!!errors.guardianId}
-                    >
-                      <SelectValue placeholder="Escolha o tutor" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {guardians.map((guardian) => (
-                        <SelectItem key={guardian.id} value={guardian.id}>
-                          {guardian.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Combobox
+                    id="share-guardian"
+                    value={field.value}
+                    onChange={changeGuardian}
+                    options={guardians.map((guardian) => ({
+                      value: guardian.id,
+                      label: guardian.name,
+                    }))}
+                    placeholder="Escolha o tutor"
+                    searchPlaceholder="Buscar tutor pelo nome"
+                    emptyText="Tutor não encontrado."
+                    invalid={!!errors.guardianId}
+                  />
                 )}
               />
             </FormField>

@@ -4,23 +4,18 @@ import { Loader2 } from 'lucide-react'
 import { Controller, useForm, type DefaultValues } from 'react-hook-form'
 import { z } from 'zod'
 import { ChoiceGroup } from '@/components/choice-group'
+import { Combobox } from '@/components/combobox'
 import { DatePicker } from '@/components/date-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SpeciesIcon } from '@/components/species-icon'
 import { emptyToNull, todayIso } from '@/lib/format'
 import { maskMicrochip, withMask } from '@/lib/masks'
 import type { Catalog, Guardian, Patient } from '@/types/models'
 import type { PatientInput } from '../api'
 
-// O Select do Radix não aceita valor vazio. "none" quer dizer "sem tutor".
+// "none" quer dizer "sem tutor" (o campo não fica vazio).
 const NO_GUARDIAN = 'none'
 
 const patientSchema = z.object({
@@ -165,29 +160,28 @@ export const PatientForm = ({
               control={control}
               name="speciesId"
               render={({ field }) => (
-                <Select
+                <Combobox
+                  id="speciesId"
                   value={field.value}
-                  onValueChange={(value) => {
+                  onChange={(value) => {
                     field.onChange(value)
                     // A raça da espécie anterior não serve mais
-                    setValue('breedId', '')
+                    if (value !== field.value) setValue('breedId', '')
                   }}
-                >
-                  <SelectTrigger
-                    id="speciesId"
-                    className="w-full"
-                    aria-invalid={!!errors.speciesId}
-                  >
-                    <SelectValue placeholder="Escolha a espécie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {catalog.species.map((species) => (
-                      <SelectItem key={species.id} value={species.id}>
-                        {species.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={catalog.species.map((species) => ({
+                    value: species.id,
+                    label: species.name,
+                    icon: (
+                      <SpeciesIcon
+                        species={species.name}
+                        className="text-muted-foreground size-4 shrink-0"
+                      />
+                    ),
+                  }))}
+                  placeholder="Escolha a espécie"
+                  searchPlaceholder="Buscar espécie"
+                  invalid={!!errors.speciesId}
+                />
               )}
             />
           </FormField>
@@ -203,30 +197,22 @@ export const PatientForm = ({
               control={control}
               name="breedId"
               render={({ field }) => (
-                <Select
+                <Combobox
+                  id="breedId"
                   value={field.value}
-                  onValueChange={field.onChange}
+                  onChange={field.onChange}
                   disabled={!speciesId}
-                >
-                  <SelectTrigger
-                    id="breedId"
-                    className="w-full"
-                    aria-invalid={!!errors.breedId}
-                  >
-                    <SelectValue
-                      placeholder={
-                        speciesId ? 'Escolha a raça' : 'Escolha a espécie antes'
-                      }
-                    />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {breeds.map((breed) => (
-                      <SelectItem key={breed.id} value={breed.id}>
-                        {breed.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={breeds.map((breed) => ({
+                    value: breed.id,
+                    label: breed.name,
+                  }))}
+                  placeholder={
+                    speciesId ? 'Escolha a raça' : 'Escolha a espécie antes'
+                  }
+                  searchPlaceholder="Buscar raça"
+                  emptyText="Raça não encontrada. Use SRD."
+                  invalid={!!errors.breedId}
+                />
               )}
             />
           </FormField>
@@ -312,19 +298,22 @@ export const PatientForm = ({
             control={control}
             name="guardianId"
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="guardianId" className="w-full md:w-1/2">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_GUARDIAN}>Sem tutor</SelectItem>
-                  {guardians.map((guardian) => (
-                    <SelectItem key={guardian.id} value={guardian.id}>
-                      {guardian.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Combobox
+                id="guardianId"
+                value={field.value}
+                onChange={field.onChange}
+                options={[
+                  { value: NO_GUARDIAN, label: 'Sem tutor' },
+                  ...guardians.map((guardian) => ({
+                    value: guardian.id,
+                    label: guardian.name,
+                  })),
+                ]}
+                placeholder="Escolha o tutor"
+                searchPlaceholder="Buscar tutor pelo nome"
+                emptyText="Tutor não encontrado."
+                className="md:w-1/2"
+              />
             )}
           />
         </FormField>
