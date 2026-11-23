@@ -1,16 +1,19 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ptBR } from 'react-day-picker/locale'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { formatDate, todayIso } from '@/lib/format'
+import { maskDate } from '@/lib/masks'
 import { cn } from '@/lib/utils'
 
+// A data se digita (com máscara) ou se escolhe no calendário.
 // O form guarda a data como texto "2020-05-31", o formato da API.
 // O calendário trabalha com Date. Estas 2 funções fazem a ponte,
 // sempre no fuso do navegador (sem o "Z" do UTC, que muda o dia).
@@ -19,6 +22,16 @@ const toDate = (iso: string) => {
   return new Date(year, month - 1, day)
 }
 const toIso = (date: Date) => date.toLocaleDateString('sv-SE')
+
+// "31/05/2020" vira "2020-05-31". Data que não existe (31/02) vira null.
+const parseTyped = (text: string) => {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text)
+  if (!match) return null
+  const [, day, month, year] = match.map(Number)
+  const date = new Date(year, month - 1, day)
+  if (date.getMonth() !== month - 1 || date.getDate() !== day) return null
+  return toIso(date)
+}
 
 const monthName = (month: number, format: 'long' | 'short') =>
   new Date(2000, month, 1)
@@ -74,6 +87,8 @@ export const DatePicker = ({
   const [today] = useState(() => new Date())
 
   const [open, setOpen] = useState(false)
+  // O texto do campo. A pessoa pode digitar a data ou escolher no calendário.
+  const [text, setText] = useState(value ? formatDate(value) : '')
   const [view, setView] = useState<View>('days')
   // O mês que aparece na tela (não é o valor escolhido)
   const [month, setMonth] = useState(selected ?? maxDate)
@@ -88,10 +103,33 @@ export const DatePicker = ({
     setMonth(selected ?? maxDate)
   }
 
+  // O valor mudou por fora (calendário ou reset do form): o texto segue.
+  // Valor vazio não apaga o texto: pode ser uma data digitada pela metade.
+  useEffect(() => {
+    setText((current) =>
+      value && parseTyped(current) !== value ? formatDate(value) : current,
+    )
+  }, [value])
+
   const choose = (date: string) => {
     onChange(date)
+    setText(date ? formatDate(date) : '')
     setOpen(false)
   }
+
+  // Digitada: só vale com a data completa, real e dentro do limite.
+  // Pela metade, o valor fica vazio e o form mostra o erro de campo obrigatório.
+  const type = (raw: string) => {
+    const masked = maskDate(raw)
+    setText(masked)
+    const iso = parseTyped(masked)
+    const inRange =
+      iso !== null && iso <= max && Number(iso.slice(0, 4)) >= fromYear
+    onChange(inRange ? iso : '')
+    if (inRange) setMonth(toDate(iso))
+  }
+
+  const typedInvalid = text.length === 10 && !value
 
   // A página de anos que contém o ano da tela, terminando no ano máximo
   const openYears = () => {
@@ -148,22 +186,32 @@ export const DatePicker = ({
 
   return (
     <Popover open={open} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          aria-invalid={invalid}
-          className={cn(
-            'bg-card h-11 w-full justify-between px-3.5 text-sm font-normal',
-            !value && 'text-muted-foreground',
-            className,
-          )}
-        >
-          {value ? formatDate(value) : 'dd/mm/aaaa'}
-          <CalendarDays className="text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverAnchor asChild>
+        <div className={cn('relative', className)}>
+          <input
+            id={id}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="dd/mm/aaaa"
+            value={text}
+            onChange={(event) => type(event.target.value)}
+            aria-invalid={invalid || typedInvalid}
+            title={typedInvalid ? 'Data inválida ou fora do limite' : undefined}
+            className="border-input bg-card placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 h-11 w-full rounded-lg border pr-11 pl-3.5 text-sm transition-colors outline-none focus-visible:ring-3 aria-invalid:ring-3"
+          />
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Abrir o calendário"
+              className="text-muted-foreground absolute top-1/2 right-1.5 -translate-y-1/2"
+            >
+              <CalendarDays />
+            </Button>
+          </PopoverTrigger>
+        </div>
+      </PopoverAnchor>
       <PopoverContent className="w-[18.5rem] p-3" align="start">
         <div className="flex items-center justify-between gap-1">
           <Button
