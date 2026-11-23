@@ -21,6 +21,7 @@ import { patientMedicationsQuery } from '@/features/medications/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
+import { WeightChart } from '@/features/visits/components/weight-chart'
 import { patientVisitsQuery } from '@/features/visits/hooks'
 import { PatientVaccines } from '@/features/vaccines/components/patient-vaccines'
 import { patientVaccinesQuery } from '@/features/vaccines/hooks'
@@ -77,6 +78,9 @@ function PatientPage() {
   return (
     <div className="animate-fade-up">
       <PatientDetails patientId={patientId} guardians={guardians} />
+      <div className="mt-5">
+        <WeightChart patientId={patientId} />
+      </div>
 
       <Tabs value={tab} onValueChange={changeTab} className="mt-6">
         <TabsList>
