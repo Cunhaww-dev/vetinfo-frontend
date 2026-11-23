@@ -49,6 +49,14 @@ export const maskCrmv = (value: string) => {
 }
 
 // Número com até 2 casas depois da vírgula: "12,5". O ponto vira vírgula.
+// "31052020" vira "31/05/2020", e pela metade "3105" vira "31/05"
+export const maskDate = (value: string) => {
+  const d = digits(value, 8)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
+}
+
 export const maskDecimal = (value: string) => {
   const [whole, ...rest] = value
     .replace('.', ',')
