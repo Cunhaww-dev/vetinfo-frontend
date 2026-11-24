@@ -52,14 +52,15 @@ function VisitPage() {
       birthDate={patient.birthDate}
     />
   )
-  // Na vacinação, as vacinas vêm logo depois dos sinais vitais
+  // Na vacinação, as vacinas vêm logo depois dos sinais vitais, e não tem medicação
   const isVaccination = visit.type === 'vaccination'
 
   return (
     <div className="animate-fade-up mx-auto flex max-w-4xl flex-col gap-5">
       <VisitDetails visitId={visitId} patientName={patient.name} />
-      {isVaccination && vaccines}
-      <VisitMedications visitId={visitId} />
+      {/* Vacinação: só as vacinas. Consulta: medicações e, se precisar,
+          a vacina de reforço aplicada na mesma visita. */}
+      {isVaccination ? vaccines : <VisitMedications visitId={visitId} />}
       {!isVaccination && vaccines}
       <VisitAttachments visitId={visitId} />
     </div>
