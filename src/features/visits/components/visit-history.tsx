@@ -3,6 +3,7 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { StudentBadge } from '@/components/student-badge'
+import { VaccinationBadge } from '@/components/vaccination-badge'
 import { Button } from '@/components/ui/button'
 import { formatScore, scaleMax } from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
@@ -50,7 +51,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
           <EmptyState
             illustration={<EmptyVisits />}
             title="Nenhum atendimento registrado"
-            description="Registre o primeiro atendimento com os sinais vitais e o SOAP."
+            description="Registre a primeira consulta ou vacinação."
             action={newVisitButton}
           />
         </div>
@@ -72,6 +73,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-bold">
                       {formatDateTime(visit.visitedAt)}
+                      {visit.type === 'vaccination' && <VaccinationBadge />}
                       {visit.authorType === 'student' && <StudentBadge />}
                     </p>
                     {text && (

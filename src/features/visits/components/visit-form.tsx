@@ -1,7 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eraser, History, Loader2 } from 'lucide-react'
-import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Eraser, History, Loader2, Stethoscope, Syringe } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  Controller,
+  useForm,
+  type UseFormRegisterReturn,
+} from 'react-hook-form'
 import { z } from 'zod'
 import { ChoiceGroup } from '@/components/choice-group'
 import { DateTimePicker } from '@/components/date-time-picker'
@@ -46,6 +50,7 @@ const [weight, temperature, heartRate, respiratoryRate] = VITAL_SIGNS.map(
 
 const visitSchema = z
   .object({
+    type: z.enum(['consultation', 'vaccination']),
     visitedAt: z
       .string()
       .min(1, 'Informe a data e a hora.')
@@ -64,12 +69,14 @@ const visitSchema = z
     assessment: z.string(),
     plan: z.string(),
   })
-  // A API aceita um atendimento vazio, mas ele não serve para nada
+  // A API aceita uma consulta vazia, mas ela não serve para nada.
+  // A vacinação pode ir vazia: as vacinas entram logo depois, na ficha dela.
   .superRefine((values, ctx) => {
     const filled = Object.entries(values).some(
-      ([name, value]) => name !== 'visitedAt' && value.trim(),
+      ([name, value]) =>
+        name !== 'type' && name !== 'visitedAt' && value.trim(),
     )
-    if (!filled)
+    if (values.type === 'consultation' && !filled)
       ctx.addIssue({
         code: 'custom',
         path: ['root'],
@@ -109,6 +116,7 @@ const numberText = (value: number | null | undefined) =>
   value == null ? '' : formatNumber(value)
 
 const toFormValues = (now: string, visit?: Visit): VisitValues => ({
+  type: visit?.type ?? 'consultation',
   visitedAt: visit ? toDateTimeInput(new Date(visit.visitedAt)) : now,
   weightKg: numberText(visit?.vitalSigns.weightKg),
   temperatureC: numberText(visit?.vitalSigns.temperatureC),
@@ -140,11 +148,14 @@ const toScore = (value: string, visit?: Visit) => {
   return score
 }
 
+// O tipo só vai na criação. A vacinação não manda SOAP: um texto digitado
+// antes de trocar para vacinação fica para trás.
 const toInput = (
   values: VisitValues,
   now: string,
   visit?: Visit,
 ): VisitInput => ({
+  type: visit ? undefined : values.type,
   visitedAt: toVisitedAt(values.visitedAt, now, visit),
   vitalSigns: {
     weightKg: parseDecimal(values.weightKg),
@@ -153,13 +164,56 @@ const toInput = (
     respiratoryRate: parseDecimal(values.respiratoryRate),
     bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
-  soap: {
-    subjective: emptyToNull(values.subjective),
-    objective: emptyToNull(values.objective),
-    assessment: emptyToNull(values.assessment),
-    plan: emptyToNull(values.plan),
-  },
+  soap:
+    values.type === 'vaccination'
+      ? undefined
+      : {
+          subjective: emptyToNull(values.subjective),
+          objective: emptyToNull(values.objective),
+          assessment: emptyToNull(values.assessment),
+          plan: emptyToNull(values.plan),
+        },
 })
+
+const TYPE_OPTIONS = [
+  { value: 'consultation', label: 'Consulta', icon: Stethoscope },
+  { value: 'vaccination', label: 'Vacinação', icon: Syringe },
+] as const
+
+// Os 2 botões colados, num trilho só. São rádios: o teclado usa as setas.
+const TypeSwitch = ({ field }: { field: UseFormRegisterReturn }) => (
+  <div
+    role="radiogroup"
+    aria-label="Tipo do atendimento"
+    className="bg-card shadow-card grid grid-cols-2 gap-1 rounded-xl p-1 sm:w-96"
+  >
+    {TYPE_OPTIONS.map(({ value, label, icon: Icon }) => (
+      <label
+        key={value}
+        className="text-muted-foreground hover:text-foreground has-checked:bg-brand-100 has-checked:text-brand-600 has-focus-visible:ring-ring/50 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors has-focus-visible:ring-3"
+      >
+        <input type="radio" value={value} className="sr-only" {...field} />
+        <Icon className="size-4" />
+        {label}
+      </label>
+    ))}
+  </div>
+)
+
+// O formulário entra deslizando do lado do botão escolhido
+const slideIn = (element: HTMLElement | null, from: 'left' | 'right') => {
+  if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  element.animate(
+    [
+      {
+        opacity: 0,
+        transform: `translateX(${from === 'right' ? 40 : -40}px)`,
+      },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+  )
+}
 
 const sectionClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
 
@@ -191,6 +245,16 @@ export const VisitForm = ({
   })
 
   const score = watch('bodyConditionScore')
+  const type = watch('type')
+
+  // Só anima quando o tipo muda, não ao abrir a tela
+  const slideRef = useRef<HTMLDivElement>(null)
+  const lastType = useRef(type)
+  useEffect(() => {
+    if (lastType.current === type) return
+    lastType.current = type
+    slideIn(slideRef.current, type === 'vaccination' ? 'right' : 'left')
+  }, [type])
   // Escore já salvo fica na escala dele. Escore novo usa a escala da espécie.
   const scale = visit?.vitalSigns.bodyConditionScale ?? speciesScale
   const max = scaleMax(scale)
@@ -209,147 +273,164 @@ export const VisitForm = ({
       className="flex flex-col gap-5"
       noValidate
     >
-      <section className={sectionClass}>
-        <div className="md:w-1/2">
-          <FormField
-            label="Data e hora do atendimento"
-            htmlFor="visitedAt"
-            required
-            error={errors.visitedAt?.message}
-          >
-            <Controller
-              control={control}
-              name="visitedAt"
-              render={({ field }) => (
-                <DateTimePicker
-                  id="visitedAt"
-                  value={field.value}
-                  onChange={field.onChange}
-                  max={now}
-                  invalid={!!errors.visitedAt}
-                />
-              )}
-            />
-          </FormField>
+      {/* O tipo fica fora dos cards: ele escolhe qual formulário aparece */}
+      {!visit && (
+        <div className="flex flex-col gap-2">
+          <TypeSwitch field={register('type')} />
+          <p className="text-muted-foreground text-[13px]">
+            {type === 'vaccination'
+              ? 'Sem SOAP. Depois de salvar, registre as vacinas.'
+              : 'Sinais vitais e SOAP.'}{' '}
+            O tipo não muda depois de salvo.
+          </p>
         </div>
-      </section>
+      )}
 
-      <section className={sectionClass}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold">Sinais vitais</h2>
-          {latest && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={repeatLatest}
+      <div ref={slideRef} className="flex flex-col gap-5">
+        <section className={sectionClass}>
+          <div className="md:w-1/2">
+            <FormField
+              label="Data e hora do atendimento"
+              htmlFor="visitedAt"
+              required
+              error={errors.visitedAt?.message}
             >
-              <History />
-              Repetir os de {formatDate(latest.visitedAt)}
-            </Button>
-          )}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {VITAL_SIGNS.map(({ name, label, unit, integer, decimals }) => {
-            const last = latest?.[name]
-            return (
-              <FormField
-                key={name}
-                label={label}
-                htmlFor={name}
-                error={errors[name]?.message}
-                hint={
-                  last != null
-                    ? `Último: ${formatNumber(last)} ${unit}`
-                    : undefined
-                }
-              >
-                <div className="relative">
-                  <Input
-                    id={name}
-                    inputMode={integer ? 'numeric' : 'decimal'}
-                    autoComplete="off"
-                    className="pr-12"
-                    aria-invalid={!!errors[name]}
-                    {...withMask(
-                      register(name),
-                      integer
-                        ? maskInteger
-                        : (value) => maskDecimal(value, decimals),
-                    )}
+              <Controller
+                control={control}
+                name="visitedAt"
+                render={({ field }) => (
+                  <DateTimePicker
+                    id="visitedAt"
+                    value={field.value}
+                    onChange={field.onChange}
+                    max={now}
+                    invalid={!!errors.visitedAt}
                   />
-                  <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
-                    {unit}
-                  </span>
-                </div>
-              </FormField>
-            )
-          })}
-        </div>
+                )}
+              />
+            </FormField>
+          </div>
+        </section>
 
-        <div className="mt-5 flex flex-col gap-1.5">
-          <div className="flex min-h-7 items-center justify-between gap-3">
-            <span className="text-[13px] font-semibold">
-              Escore corporal
-              <span className="text-muted-foreground font-normal">
-                {' '}
-                (1 a {max})
-              </span>
-            </span>
-            {score && (
+        <section className={sectionClass}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-bold">Sinais vitais</h2>
+            {latest && (
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                onClick={() => setValue('bodyConditionScore', '')}
+                onClick={repeatLatest}
               >
-                <Eraser />
-                Limpar
+                <History />
+                Repetir os de {formatDate(latest.visitedAt)}
               </Button>
             )}
           </div>
-          <ChoiceGroup
-            id="bodyConditionScore"
-            label={`Escore corporal, de 1 a ${max}`}
-            options={SCALE_SCORES[scale].map((value) => ({
-              value: String(value),
-              label: formatScore(value),
-            }))}
-            field={register('bodyConditionScore')}
-          />
-          <p className="text-muted-foreground text-xs">
-            {score
-              ? `${formatScore(Number(score))} de ${max}: ${bodyConditionLabel(Number(score), scale).toLowerCase()}`
-              : `Não avaliado. ${scaleHint(scale)}`}
-          </p>
-        </div>
-      </section>
-
-      <section className={sectionClass}>
-        <h2 className="mb-4 text-base font-bold">SOAP</h2>
-        <div className="flex flex-col gap-4">
-          {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
-            <div key={name} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
-              >
-                {letter}
-              </span>
-              <div className="min-w-0 flex-1">
-                <FormField label={label} htmlFor={name}>
-                  <Textarea
-                    id={name}
-                    placeholder={placeholder}
-                    className="min-h-20"
-                    {...register(name)}
-                  />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VITAL_SIGNS.map(({ name, label, unit, integer, decimals }) => {
+              const last = latest?.[name]
+              return (
+                <FormField
+                  key={name}
+                  label={label}
+                  htmlFor={name}
+                  error={errors[name]?.message}
+                  hint={
+                    last != null
+                      ? `Último: ${formatNumber(last)} ${unit}`
+                      : undefined
+                  }
+                >
+                  <div className="relative">
+                    <Input
+                      id={name}
+                      inputMode={integer ? 'numeric' : 'decimal'}
+                      autoComplete="off"
+                      className="pr-12"
+                      aria-invalid={!!errors[name]}
+                      {...withMask(
+                        register(name),
+                        integer
+                          ? maskInteger
+                          : (value) => maskDecimal(value, decimals),
+                      )}
+                    />
+                    <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
+                      {unit}
+                    </span>
+                  </div>
                 </FormField>
-              </div>
+              )
+            })}
+          </div>
+
+          <div className="mt-5 flex flex-col gap-1.5">
+            <div className="flex min-h-7 items-center justify-between gap-3">
+              <span className="text-[13px] font-semibold">
+                Escore corporal
+                <span className="text-muted-foreground font-normal">
+                  {' '}
+                  (1 a {max})
+                </span>
+              </span>
+              {score && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setValue('bodyConditionScore', '')}
+                >
+                  <Eraser />
+                  Limpar
+                </Button>
+              )}
             </div>
-          ))}
-        </div>
-      </section>
+            <ChoiceGroup
+              id="bodyConditionScore"
+              label={`Escore corporal, de 1 a ${max}`}
+              options={SCALE_SCORES[scale].map((value) => ({
+                value: String(value),
+                label: formatScore(value),
+              }))}
+              field={register('bodyConditionScore')}
+            />
+            <p className="text-muted-foreground text-xs">
+              {score
+                ? `${formatScore(Number(score))} de ${max}: ${bodyConditionLabel(Number(score), scale).toLowerCase()}`
+                : `Não avaliado. ${scaleHint(scale)}`}
+            </p>
+          </div>
+        </section>
+
+        {type === 'consultation' && (
+          <section className={sectionClass}>
+            <h2 className="mb-4 text-base font-bold">SOAP</h2>
+            <div className="flex flex-col gap-4">
+              {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
+                <div key={name} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
+                  >
+                    {letter}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <FormField label={label} htmlFor={name}>
+                      <Textarea
+                        id={name}
+                        placeholder={placeholder}
+                        className="min-h-20"
+                        {...register(name)}
+                      />
+                    </FormField>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
 
       {(errors.root || error) && (
         <p

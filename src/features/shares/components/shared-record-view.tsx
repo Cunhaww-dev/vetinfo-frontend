@@ -14,6 +14,7 @@ import {
 import { useState } from 'react'
 import { SpeciesIcon } from '@/components/species-icon'
 import { StudentBadge } from '@/components/student-badge'
+import { VaccinationBadge } from '@/components/vaccination-badge'
 import { fileUrl } from '@/lib/api-client'
 import { formatScore, scaleMax } from '@/lib/body-condition'
 import { formatSize } from '@/lib/files'
@@ -265,6 +266,7 @@ const VisitEntry = ({ visit }: { visit: SharedVisit }) => {
       <article className="bg-card shadow-card rounded-2xl p-5 md:p-6">
         <header className="flex flex-wrap items-center gap-2">
           <h3 className="font-bold">{formatDateTime(visit.visitedAt)}</h3>
+          {visit.type === 'vaccination' && <VaccinationBadge />}
           {visit.authorType === 'student' && <StudentBadge />}
         </header>
 

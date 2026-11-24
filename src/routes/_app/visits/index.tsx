@@ -18,6 +18,10 @@ export const Route = createFileRoute('/_app/visits/')({
   validateSearch: (search): VisitListFilters => ({
     speciesId:
       typeof search.speciesId === 'string' ? search.speciesId : undefined,
+    type:
+      search.type === 'consultation' || search.type === 'vaccination'
+        ? search.type
+        : undefined,
     from: isDate(search.from) ? search.from : undefined,
     to: isDate(search.to) ? search.to : undefined,
     page: Math.max(1, Number(search.page) || 1),
