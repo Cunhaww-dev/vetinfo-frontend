@@ -44,16 +44,23 @@ function VisitPage() {
     { label: `Atendimento de ${formatDate(visit.visitedAt)}` },
   ])
 
+  const vaccines = (
+    <VisitVaccines
+      visitId={visitId}
+      visitedAt={visit.visitedAt}
+      patientId={patientId}
+      birthDate={patient.birthDate}
+    />
+  )
+  // Na vacinação, as vacinas vêm logo depois dos sinais vitais
+  const isVaccination = visit.type === 'vaccination'
+
   return (
     <div className="animate-fade-up mx-auto flex max-w-4xl flex-col gap-5">
       <VisitDetails visitId={visitId} patientName={patient.name} />
+      {isVaccination && vaccines}
       <VisitMedications visitId={visitId} />
-      <VisitVaccines
-        visitId={visitId}
-        visitedAt={visit.visitedAt}
-        patientId={patientId}
-        birthDate={patient.birthDate}
-      />
+      {!isVaccination && vaccines}
       <VisitAttachments visitId={visitId} />
     </div>
   )

@@ -58,7 +58,11 @@ function NewVisitPage() {
         onSubmit={(input) =>
           createVisit.mutate(input, {
             onSuccess: (visit) => {
-              toast.success('Atendimento registrado')
+              toast.success(
+                visit.type === 'vaccination'
+                  ? 'Vacinação registrada. Agora registre as vacinas.'
+                  : 'Consulta registrada',
+              )
               navigate({
                 to: '/visits/$visitId',
                 params: { visitId: visit.id },

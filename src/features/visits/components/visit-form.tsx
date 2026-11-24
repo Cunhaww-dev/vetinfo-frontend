@@ -46,6 +46,7 @@ const [weight, temperature, heartRate, respiratoryRate] = VITAL_SIGNS.map(
 
 const visitSchema = z
   .object({
+    type: z.enum(['consultation', 'vaccination']),
     visitedAt: z
       .string()
       .min(1, 'Informe a data e a hora.')
@@ -64,12 +65,14 @@ const visitSchema = z
     assessment: z.string(),
     plan: z.string(),
   })
-  // A API aceita um atendimento vazio, mas ele não serve para nada
+  // A API aceita uma consulta vazia, mas ela não serve para nada.
+  // A vacinação pode ir vazia: as vacinas entram logo depois, na ficha dela.
   .superRefine((values, ctx) => {
     const filled = Object.entries(values).some(
-      ([name, value]) => name !== 'visitedAt' && value.trim(),
+      ([name, value]) =>
+        name !== 'type' && name !== 'visitedAt' && value.trim(),
     )
-    if (!filled)
+    if (values.type === 'consultation' && !filled)
       ctx.addIssue({
         code: 'custom',
         path: ['root'],
@@ -109,6 +112,7 @@ const numberText = (value: number | null | undefined) =>
   value == null ? '' : formatNumber(value)
 
 const toFormValues = (now: string, visit?: Visit): VisitValues => ({
+  type: visit?.type ?? 'consultation',
   visitedAt: visit ? toDateTimeInput(new Date(visit.visitedAt)) : now,
   weightKg: numberText(visit?.vitalSigns.weightKg),
   temperatureC: numberText(visit?.vitalSigns.temperatureC),
@@ -140,11 +144,14 @@ const toScore = (value: string, visit?: Visit) => {
   return score
 }
 
+// O tipo só vai na criação. A vacinação não manda SOAP: um texto digitado
+// antes de trocar para vacinação fica para trás.
 const toInput = (
   values: VisitValues,
   now: string,
   visit?: Visit,
 ): VisitInput => ({
+  type: visit ? undefined : values.type,
   visitedAt: toVisitedAt(values.visitedAt, now, visit),
   vitalSigns: {
     weightKg: parseDecimal(values.weightKg),
@@ -153,13 +160,21 @@ const toInput = (
     respiratoryRate: parseDecimal(values.respiratoryRate),
     bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
-  soap: {
-    subjective: emptyToNull(values.subjective),
-    objective: emptyToNull(values.objective),
-    assessment: emptyToNull(values.assessment),
-    plan: emptyToNull(values.plan),
-  },
+  soap:
+    values.type === 'vaccination'
+      ? undefined
+      : {
+          subjective: emptyToNull(values.subjective),
+          objective: emptyToNull(values.objective),
+          assessment: emptyToNull(values.assessment),
+          plan: emptyToNull(values.plan),
+        },
 })
+
+const TYPE_OPTIONS = [
+  { value: 'consultation', label: 'Consulta' },
+  { value: 'vaccination', label: 'Vacinação' },
+]
 
 const sectionClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
 
@@ -191,6 +206,7 @@ export const VisitForm = ({
   })
 
   const score = watch('bodyConditionScore')
+  const type = watch('type')
   // Escore já salvo fica na escala dele. Escore novo usa a escala da espécie.
   const scale = visit?.vitalSigns.bodyConditionScale ?? speciesScale
   const max = scaleMax(scale)
@@ -209,8 +225,38 @@ export const VisitForm = ({
       className="flex flex-col gap-5"
       noValidate
     >
-      <section className={sectionClass}>
-        <div className="md:w-1/2">
+      <section className={`${sectionClass} grid gap-4 md:grid-cols-2`}>
+        {visit ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[13px] font-semibold">
+              Tipo do atendimento
+            </span>
+            <p className="flex h-10 items-center font-semibold">
+              {visit.type === 'vaccination' ? 'Vacinação' : 'Consulta'}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              O tipo não muda depois de salvo.
+            </p>
+          </div>
+        ) : (
+          <FormField
+            label="Tipo do atendimento"
+            htmlFor="type"
+            hint={
+              type === 'vaccination'
+                ? 'Sem SOAP. Depois de salvar, registre as vacinas. O tipo não muda depois.'
+                : 'Com SOAP. O tipo não muda depois de salvo.'
+            }
+          >
+            <ChoiceGroup
+              id="type"
+              label="Tipo do atendimento"
+              options={TYPE_OPTIONS}
+              field={register('type')}
+            />
+          </FormField>
+        )}
+        <div>
           <FormField
             label="Data e hora do atendimento"
             htmlFor="visitedAt"
@@ -323,31 +369,33 @@ export const VisitForm = ({
         </div>
       </section>
 
-      <section className={sectionClass}>
-        <h2 className="mb-4 text-base font-bold">SOAP</h2>
-        <div className="flex flex-col gap-4">
-          {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
-            <div key={name} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
-              >
-                {letter}
-              </span>
-              <div className="min-w-0 flex-1">
-                <FormField label={label} htmlFor={name}>
-                  <Textarea
-                    id={name}
-                    placeholder={placeholder}
-                    className="min-h-20"
-                    {...register(name)}
-                  />
-                </FormField>
+      {type === 'consultation' && (
+        <section className={sectionClass}>
+          <h2 className="mb-4 text-base font-bold">SOAP</h2>
+          <div className="flex flex-col gap-4">
+            {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
+              <div key={name} className="flex gap-3">
+                <span
+                  aria-hidden="true"
+                  className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
+                >
+                  {letter}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <FormField label={label} htmlFor={name}>
+                    <Textarea
+                      id={name}
+                      placeholder={placeholder}
+                      className="min-h-20"
+                      {...register(name)}
+                    />
+                  </FormField>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {(errors.root || error) && (
         <p

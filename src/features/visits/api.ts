@@ -9,14 +9,17 @@ import type {
 } from '@/types/models'
 
 // O POST e o PATCH recebem os mesmos campos. O autor vem da sessão.
+// O tipo só vai no POST: depois de criado, ele nunca muda.
 // A escala do escore vem da espécie, no back. O front manda só a nota.
 // Sem o bodyConditionScore (undefined), o back mantém o escore salvo e a escala dele.
 export interface VisitInput {
+  type?: Visit['type']
   visitedAt: string
   vitalSigns: Omit<VitalSigns, 'bodyConditionScale' | 'bodyConditionScore'> & {
     bodyConditionScore?: number | null
   }
-  soap: Soap
+  // A vacinação não tem SOAP
+  soap?: Soap
 }
 
 export const listVisits = (patientId: string) =>
@@ -33,6 +36,7 @@ export const listRecentPatients = (limit: number) =>
 // o começo e o fim do dia no relógio de quem usa.
 export interface VisitFilters {
   speciesId?: string
+  type?: Visit['type']
   from?: string
   to?: string
   page: number
@@ -41,6 +45,7 @@ export interface VisitFilters {
 export const searchVisits = (filters: VisitFilters) => {
   const params = new URLSearchParams({ page: String(filters.page) })
   if (filters.speciesId) params.set('speciesId', filters.speciesId)
+  if (filters.type) params.set('type', filters.type)
   if (filters.from) params.set('from', filters.from)
   if (filters.to) params.set('to', filters.to)
   return api<VisitPage>(`/visits?${params}`)
