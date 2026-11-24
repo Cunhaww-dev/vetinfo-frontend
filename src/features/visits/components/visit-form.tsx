@@ -69,6 +69,9 @@ const visitSchema = z.object({
   bodyConditionScore: z.string(),
   // Só na consulta nova: a primeira parte do SOAP já entra aqui
   subjective: z.string(),
+  // Os sinais que o vet não conseguiu medir (ex.: temperatura de peixe).
+  // Saem como null, igual a um sinal vazio, mas liberam o obrigatório.
+  notMeasured: z.array(z.string()),
 })
 
 type VisitValues = z.infer<typeof visitSchema>
@@ -76,7 +79,7 @@ type VisitValues = z.infer<typeof visitSchema>
 // Os sinais que o atendimento novo precisa ter antes de seguir.
 // Consulta: os 4 medidos (o escore é opcional). Vacinação: o peso.
 // Na edição não vale: os atendimentos antigos podem não ter todos.
-export const REQUIRED_SIGNS: Record<Visit['type'], MeasuredSign[]> = {
+const REQUIRED_SIGNS: Record<Visit['type'], MeasuredSign[]> = {
   consultation: ['weightKg', 'temperatureC', 'heartRate', 'respiratoryRate'],
   vaccination: ['weightKg'],
 }
@@ -92,11 +95,11 @@ const visitSchemaFor = (birthDate: string, isNew: boolean) =>
       })
     if (!isNew) return
     for (const name of REQUIRED_SIGNS[values.type])
-      if (!values[name].trim())
+      if (!values[name].trim() && !values.notMeasured.includes(name))
         ctx.addIssue({
           code: 'custom',
           path: [name],
-          message: 'Obrigatório para seguir.',
+          message: 'Obrigatório. Se não deu para medir, marque "Não aferido".',
         })
   })
 
@@ -128,6 +131,7 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
   respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
   bodyConditionScore: visit?.vitalSigns.bodyConditionScore?.toString() ?? '',
   subjective: '',
+  notMeasured: [],
 })
 
 // O campo de hora não tem segundos. Se a pessoa não mexeu na data:
@@ -256,6 +260,7 @@ export const VisitForm = ({
   const max = scaleMax(scale)
 
   const required = visit ? [] : REQUIRED_SIGNS[type]
+  const notMeasured = watch('notMeasured')
 
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
   // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
@@ -263,7 +268,7 @@ export const VisitForm = ({
   const repeatLatest = () => {
     if (!latest) return
     for (const { name } of VITAL_SIGNS)
-      if (latest[name] != null)
+      if (latest[name] != null && !notMeasured.includes(name))
         setValue(name, numberText(latest[name]), { shouldValidate: true })
     if (
       latest.bodyConditionScore != null &&
@@ -335,13 +340,16 @@ export const VisitForm = ({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {VITAL_SIGNS.map(({ name, label, unit, integer, decimals }) => {
               const last = latest?.[name]
+              const skipped = notMeasured.includes(name)
               return (
                 <FormField
                   key={name}
                   label={label}
                   htmlFor={name}
                   required={required.includes(name)}
-                  error={errors[name]?.message}
+                  // Marcado como não aferido, o aviso de obrigatório some na hora.
+                  // O envio confere tudo de novo.
+                  error={skipped ? undefined : errors[name]?.message}
                   hint={
                     last != null
                       ? `Último: ${formatNumber(last)} ${unit}`
@@ -353,8 +361,12 @@ export const VisitForm = ({
                       id={name}
                       inputMode={integer ? 'numeric' : 'decimal'}
                       autoComplete="off"
-                      className="pr-12"
-                      aria-invalid={!!errors[name]}
+                      className={skipped ? 'bg-muted pr-3' : 'pr-12'}
+                      aria-invalid={!skipped && !!errors[name]}
+                      // Não aferido: o campo fica vazio e travado
+                      readOnly={skipped}
+                      placeholder={skipped ? 'Não aferido' : undefined}
+                      tabIndex={skipped ? -1 : undefined}
                       {...withMask(
                         register(name),
                         integer
@@ -362,10 +374,27 @@ export const VisitForm = ({
                           : (value) => maskDecimal(value, decimals),
                       )}
                     />
-                    <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
-                      {unit}
-                    </span>
+                    {!skipped && (
+                      <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
+                        {unit}
+                      </span>
+                    )}
                   </div>
+                  {!visit && (
+                    <label className="text-muted-foreground flex w-fit cursor-pointer items-center gap-1.5 text-xs">
+                      <input
+                        type="checkbox"
+                        value={name}
+                        className="accent-brand-500 size-3.5"
+                        {...register('notMeasured', {
+                          onChange: (event) => {
+                            if (event.target.checked) setValue(name, '')
+                          },
+                        })}
+                      />
+                      Não aferido
+                    </label>
+                  )}
                 </FormField>
               )
             })}
