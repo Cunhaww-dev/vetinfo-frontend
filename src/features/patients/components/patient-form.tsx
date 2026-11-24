@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SpeciesIcon } from '@/components/species-icon'
 import { emptyToNull, todayIso } from '@/lib/format'
-import { maskMicrochip, withMask } from '@/lib/masks'
+import { MICROCHIP_LENGTHS, maskMicrochip, withMask } from '@/lib/masks'
 import type { Catalog, Guardian, Patient } from '@/types/models'
 import type { PatientInput } from '../api'
 
@@ -33,8 +33,8 @@ const patientSchema = z.object({
   microchip: z
     .string()
     .refine(
-      (value) => !value || value.length === 15,
-      'O microchip tem 15 números.',
+      (value) => !value || MICROCHIP_LENGTHS.includes(value.length),
+      'O microchip tem 15 números. Os chips antigos têm 9 ou 10.',
     ),
   guardianId: z.string(),
 })
@@ -275,7 +275,7 @@ export const PatientForm = ({
             label="Microchip"
             htmlFor="microchip"
             error={errors.microchip?.message}
-            hint="Opcional. 15 números."
+            hint="Opcional. 15 números, ou 9 ou 10 nos chips antigos."
           >
             <Input
               id="microchip"
