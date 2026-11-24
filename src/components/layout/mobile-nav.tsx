@@ -2,13 +2,12 @@ import { Link, useLocation, type LinkProps } from '@tanstack/react-router'
 import {
   House,
   PawPrint,
-  Search,
   Share2,
+  Stethoscope,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { openGlobalSearch } from './global-search'
 
 interface Item {
   label: string
@@ -23,7 +22,13 @@ const ITEMS: Item[] = [
     label: 'Pacientes',
     to: '/patients',
     icon: PawPrint,
-    paths: ['/patients', '/visits'],
+    paths: ['/patients'],
+  },
+  {
+    label: 'Atendimentos',
+    to: '/visits',
+    icon: Stethoscope,
+    paths: ['/visits'],
   },
   { label: 'Tutores', to: '/guardians', icon: Users, paths: ['/guardians'] },
   { label: 'Códigos', to: '/shares', icon: Share2, paths: ['/shares'] },
@@ -34,14 +39,13 @@ const itemClass =
 
 // Menu de baixo no celular. O vet usa o celular durante o atendimento, e o
 // polegar alcança o rodapé melhor que a gaveta da sidebar. Some a partir do md.
+// A busca fica só no header (a lupa no topo), para não repetir o botão aqui.
 export const MobileNav = () => {
   const { pathname } = useLocation()
   const isActive = (item: Item) =>
     item.to === '/'
       ? pathname === '/'
       : item.paths.some((path) => pathname.startsWith(path))
-
-  const [home, patients, ...rest] = ITEMS
 
   const link = (item: Item) => (
     <Link
@@ -62,20 +66,7 @@ export const MobileNav = () => {
       aria-label="Menu principal"
       className="bg-card/95 fixed inset-x-0 bottom-0 z-20 flex border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
     >
-      {link(home)}
-      {link(patients)}
-      {/* A busca no meio, em destaque: é o caminho mais rápido até a ficha */}
-      <button
-        type="button"
-        onClick={openGlobalSearch}
-        className={cn(itemClass, 'text-muted-foreground')}
-      >
-        <span className="bg-brand-500 shadow-brand -mt-5 flex size-11 items-center justify-center rounded-full text-white">
-          <Search className="size-5" />
-        </span>
-        Buscar
-      </button>
-      {rest.map(link)}
+      {ITEMS.map(link)}
     </nav>
   )
 }
