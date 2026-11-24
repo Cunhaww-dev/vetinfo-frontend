@@ -48,7 +48,6 @@ export const maskCrmv = (value: string) => {
   return `${uf} ${number}${secondary}`
 }
 
-// Número com até 2 casas depois da vírgula: "12,5". O ponto vira vírgula.
 // "31052020" vira "31/05/2020", e pela metade "3105" vira "31/05"
 export const maskDate = (value: string) => {
   const d = digits(value, 8)
@@ -57,13 +56,15 @@ export const maskDate = (value: string) => {
   return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
 }
 
-export const maskDecimal = (value: string) => {
+// Número com vírgula: "12,5". O ponto vira vírgula.
+// O padrão é 2 casas. O peso usa 3, para chegar ao grama: "0,035" kg = 35 g.
+export const maskDecimal = (value: string, decimals = 2) => {
   const [whole, ...rest] = value
     .replace('.', ',')
     .replace(/[^\d,]/g, '')
     .split(',')
   if (rest.length === 0) return whole.slice(0, 4)
-  return `${whole.slice(0, 4)},${rest.join('').slice(0, 2)}`
+  return `${whole.slice(0, 4)},${rest.join('').slice(0, decimals)}`
 }
 
 // Número inteiro de até 3 dígitos (frequência cardíaca e respiratória)
