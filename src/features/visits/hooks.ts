@@ -7,15 +7,18 @@ import {
 import {
   createVisit,
   deleteVisit,
+  finishVisit,
   getLatestVitalSigns,
   getVisit,
   listRecentPatients,
   listVisits,
   searchVisits,
   updateVisit,
+  updateVisitSoap,
   type VisitFilters,
   type VisitInput,
 } from './api'
+import type { Soap } from '@/types/models'
 
 // Invalidar ['visits'] atualiza o histórico e os detalhes de uma vez
 export const patientVisitsQuery = (patientId: string) =>
@@ -85,6 +88,24 @@ export const useUpdateVisit = (visitId: string) => {
 
   return useMutation({
     mutationFn: (input: VisitInput) => updateVisit(visitId, input),
+    onSuccess: invalidate,
+  })
+}
+
+export const useUpdateVisitSoap = (visitId: string) => {
+  const invalidate = useInvalidateVisits()
+
+  return useMutation({
+    mutationFn: (soap: Partial<Soap>) => updateVisitSoap(visitId, soap),
+    onSuccess: invalidate,
+  })
+}
+
+export const useFinishVisit = (visitId: string) => {
+  const invalidate = useInvalidateVisits()
+
+  return useMutation({
+    mutationFn: () => finishVisit(visitId),
     onSuccess: invalidate,
   })
 }

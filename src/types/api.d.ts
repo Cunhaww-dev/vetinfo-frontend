@@ -338,7 +338,7 @@ export interface paths {
         };
         /**
          * Todos os atendimentos, com filtros
-         * @description Os atendimentos de todos os pacientes do usuário, do mais novo ao mais antigo, 20 por página. Filtra por espécie, por tipo e por período. Filtro inválido é ignorado, sem erro.
+         * @description Os atendimentos de todos os pacientes do usuário, do mais novo ao mais antigo, 20 por página. Filtra por espécie, por tipo, por status e por período. Filtro inválido é ignorado, sem erro.
          */
         get: operations["searchVisits"];
         put?: never;
@@ -363,6 +363,26 @@ export interface paths {
         get: operations["listRecentPatients"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/visits/{visitId}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finaliza um atendimento
+         * @description Marca o atendimento como finalizado, com a data de agora. Finalizar de novo não é erro: a data continua a da primeira vez. Depois de finalizado, o atendimento ainda pode ser editado.
+         */
+        post: operations["finishVisit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -977,6 +997,11 @@ export interface components {
              * @example 2026-11-01T13:00:00.000Z
              */
             visitedAt: string;
+            /**
+             * @description null = em andamento. Com data = finalizado, e quando. Finalizar não trava a edição
+             * @example 2026-11-01T13:40:00.000Z
+             */
+            finishedAt: string | null;
             vitalSigns: components["schemas"]["VitalSigns"];
             soap: components["schemas"]["Soap"];
         };
@@ -1058,6 +1083,11 @@ export interface components {
              * @enum {string}
              */
             type: "consultation" | "vaccination";
+            /**
+             * @description null = em andamento. Com data = finalizado, e quando. Finalizar não trava a edição
+             * @example 2026-11-01T13:40:00.000Z
+             */
+            finishedAt: string | null;
             /**
              * @description Os nomes das vacinas do atendimento. Vazio = nenhuma
              * @example [
@@ -2688,6 +2718,8 @@ export interface operations {
                 speciesId?: string;
                 /** @description Só as consultas ou só as vacinações */
                 type?: "consultation" | "vaccination";
+                /** @description open = em andamento, finished = finalizados */
+                status?: "open" | "finished";
                 /** @description Atendidos a partir desta data e hora */
                 from?: string;
                 /** @description Atendidos até esta data e hora */
@@ -2744,6 +2776,46 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    finishVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O atendimento finalizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

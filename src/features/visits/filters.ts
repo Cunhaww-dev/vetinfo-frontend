@@ -5,6 +5,7 @@ import type { VisitFilters } from './api'
 export interface VisitListFilters {
   speciesId?: string
   type?: Visit['type']
+  status?: 'open' | 'finished'
   from?: string
   to?: string
   page: number
@@ -14,6 +15,7 @@ export interface VisitListFilters {
 export const toVisitFilters = (filters: VisitListFilters): VisitFilters => ({
   speciesId: filters.speciesId,
   type: filters.type,
+  status: filters.status,
   from: filters.from && new Date(`${filters.from}T00:00:00`).toISOString(),
   to: filters.to && new Date(`${filters.to}T23:59:59.999`).toISOString(),
   page: filters.page,

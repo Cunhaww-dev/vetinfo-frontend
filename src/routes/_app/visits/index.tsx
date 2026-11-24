@@ -22,6 +22,10 @@ export const Route = createFileRoute('/_app/visits/')({
       search.type === 'consultation' || search.type === 'vaccination'
         ? search.type
         : undefined,
+    status:
+      search.status === 'open' || search.status === 'finished'
+        ? search.status
+        : undefined,
     from: isDate(search.from) ? search.from : undefined,
     to: isDate(search.to) ? search.to : undefined,
     page: Math.max(1, Number(search.page) || 1),

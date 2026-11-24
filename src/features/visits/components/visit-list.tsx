@@ -4,6 +4,7 @@ import { DatePicker } from '@/components/date-picker'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { SpeciesIcon } from '@/components/species-icon'
+import { OpenVisitBadge } from '@/components/open-visit-badge'
 import { StudentBadge } from '@/components/student-badge'
 import { VaccinationBadge } from '@/components/vaccination-badge'
 import { Button } from '@/components/ui/button'
@@ -27,6 +28,15 @@ const TYPES: { value: Visit['type'] | undefined; label: string }[] = [
   { value: 'vaccination', label: 'Vacinações' },
 ]
 
+const STATUSES: {
+  value: VisitListFilters['status']
+  label: string
+}[] = [
+  { value: undefined, label: 'Todos' },
+  { value: 'open', label: 'Em andamento' },
+  { value: 'finished', label: 'Finalizados' },
+]
+
 const chipClass = (active: boolean) =>
   cn(
     'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors',
@@ -45,7 +55,11 @@ export const VisitList = ({
   )
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const hasFilters = Boolean(
-    filters.speciesId || filters.type || filters.from || filters.to,
+    filters.speciesId ||
+    filters.type ||
+    filters.status ||
+    filters.from ||
+    filters.to,
   )
 
   // Todo filtro novo volta para a página 1
@@ -122,6 +136,31 @@ export const VisitList = ({
               ))}
             </div>
           </div>
+          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
+            <span
+              className="text-sm leading-none font-medium"
+              id="visits-status"
+            >
+              Status
+            </span>
+            <div
+              className="flex gap-2"
+              role="group"
+              aria-labelledby="visits-status"
+            >
+              {STATUSES.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className={chipClass(filters.status === item.value)}
+                  aria-pressed={filters.status === item.value}
+                  onClick={() => change({ status: item.value })}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
             <Label htmlFor="visits-from">De</Label>
             <DatePicker
@@ -148,6 +187,7 @@ export const VisitList = ({
                 onFiltersChange({
                   speciesId: undefined,
                   type: undefined,
+                  status: undefined,
                   from: undefined,
                   to: undefined,
                   page: 1,
@@ -191,6 +231,7 @@ export const VisitList = ({
                         {visit.patient.species.name}, {visit.patient.breed.name}
                       </span>
                       {visit.type === 'vaccination' && <VaccinationBadge />}
+                      {!visit.finishedAt && <OpenVisitBadge />}
                       {visit.authorType === 'student' && <StudentBadge />}
                     </p>
                     <p className="text-muted-foreground mt-0.5 text-sm">
