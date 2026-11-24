@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import type { Soap, Visit } from '@/types/models'
 import { useFinishVisit, useUpdateVisitSoap } from '../hooks'
 import { SOAP_FIELDS } from '../soap'
+import { SoapSheet } from './soap-sheet'
 
 type Step = keyof Soap
 
@@ -14,16 +15,6 @@ interface SoapStepsProps {
   visit: Visit
   step: Step
   onStepChange: (step: Step) => void
-}
-
-// As linhas da folha: uma a cada 32px, a mesma altura da linha do texto.
-// A linha vertical à esquerda é a margem do caderno.
-const sheetStyle = {
-  backgroundImage: [
-    'linear-gradient(to right, transparent 39px, var(--color-brand-200) 39px, var(--color-brand-200) 41px, transparent 41px)',
-    'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--color-border) 31px, var(--color-border) 32px)',
-  ].join(', '),
-  backgroundAttachment: 'local',
 }
 
 // O topo: as 4 letras em linha. Preenchida = verde cheio, atual = contorno.
@@ -138,39 +129,14 @@ export const SoapSteps = ({ visit, step, onStepChange }: SoapStepsProps) => {
         <Progress visit={visit} step={step} onStepChange={onStepChange} />
       </div>
 
-      <section className="bg-card shadow-card overflow-hidden rounded-2xl">
-        <header className="flex items-center gap-4 border-b px-5 py-4 md:px-6">
-          <span
-            aria-hidden="true"
-            className="bg-brand-100 text-brand-600 flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl font-extrabold"
-          >
-            {field.letter}
-          </span>
-          <div className="min-w-0">
-            <p className="text-muted-foreground text-xs font-semibold">
-              Etapa {index + 1} de {SOAP_FIELDS.length}
-            </p>
-            <h2 className="text-lg leading-tight font-bold">{field.label}</h2>
-            <p className="text-muted-foreground text-[13px]">
-              {field.question}
-            </p>
-          </div>
-        </header>
-
-        <label htmlFor="soap-sheet" className="sr-only">
-          {field.label}
-        </label>
-        <textarea
-          id="soap-sheet"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder={field.placeholder}
-          autoFocus
-          spellCheck
-          className="placeholder:text-muted-foreground/70 block [field-sizing:content] min-h-[320px] w-full resize-none bg-transparent py-0 pr-5 pl-[52px] text-[15px] leading-8 outline-none md:pr-6"
-          style={sheetStyle}
-        />
-      </section>
+      <SoapSheet
+        id="soap-sheet"
+        field={field}
+        stepLabel={`Etapa ${index + 1} de ${SOAP_FIELDS.length}`}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        autoFocus
+      />
 
       {error && (
         <p

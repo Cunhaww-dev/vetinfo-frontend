@@ -21,15 +21,22 @@ import {
   type BodyConditionScale,
 } from '@/lib/body-condition'
 import {
+  emptyToNull,
   formatDate,
   formatNumber,
   parseDecimal,
   toDateTimeInput,
 } from '@/lib/format'
 import { maskDecimal, maskInteger, withMask } from '@/lib/masks'
-import type { LatestVitalSigns, Visit } from '@/types/models'
+import type { Visit } from '@/types/models'
 import type { VisitInput } from '../api'
-import { VITAL_SIGNS } from '../vital-signs'
+import { SOAP_FIELDS } from '../soap'
+import {
+  type MeasuredSign,
+  type RecentVitalSigns,
+  VITAL_SIGNS,
+} from '../vital-signs'
+import { SoapSheet } from './soap-sheet'
 
 // Vazio passa. Preenchido precisa estar dentro da faixa do backend.
 const vitalSign = (min: number, max: number, unit: string) =>
@@ -60,14 +67,25 @@ const visitSchema = z.object({
   respiratoryRate,
   // "" = não avaliado. Os rádios só aceitam texto, por isso não é número.
   bodyConditionScore: z.string(),
+  // Só na consulta nova: a primeira parte do SOAP já entra aqui
+  subjective: z.string(),
+  // Os sinais que o vet não conseguiu medir (ex.: temperatura de peixe).
+  // Saem como null, igual a um sinal vazio, mas liberam o obrigatório.
+  notMeasured: z.array(z.string()),
 })
-// Todos os sinais podem ficar vazios: a consulta começa aqui e o SOAP
-// vem depois, em etapas. A vacinação recebe as vacinas na ficha dela.
 
 type VisitValues = z.infer<typeof visitSchema>
 
+// Os sinais que o atendimento novo precisa ter antes de seguir.
+// Consulta: os 4 medidos (o escore é opcional). Vacinação: o peso.
+// Na edição não vale: os atendimentos antigos podem não ter todos.
+const REQUIRED_SIGNS: Record<Visit['type'], MeasuredSign[]> = {
+  consultation: ['weightKg', 'temperatureC', 'heartRate', 'respiratoryRate'],
+  vaccination: ['weightKg'],
+}
+
 // O atendimento não pode ser antes do nascimento do paciente.
-const visitSchemaFor = (birthDate: string) =>
+const visitSchemaFor = (birthDate: string, isNew: boolean) =>
   visitSchema.superRefine((values, ctx) => {
     if (values.visitedAt.slice(0, 10) < birthDate)
       ctx.addIssue({
@@ -75,12 +93,20 @@ const visitSchemaFor = (birthDate: string) =>
         path: ['visitedAt'],
         message: `O paciente nasceu em ${formatDate(birthDate)}. O atendimento não pode ser antes.`,
       })
+    if (!isNew) return
+    for (const name of REQUIRED_SIGNS[values.type])
+      if (!values[name].trim() && !values.notMeasured.includes(name))
+        ctx.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'Obrigatório. Se não deu para medir, marque "Não aferido".',
+        })
   })
 
 interface VisitFormProps {
   visit?: Visit
-  // Só no atendimento novo: os sinais do último atendimento, como dica
-  latest?: LatestVitalSigns
+  // Só no atendimento novo: o último valor de cada sinal, como dica
+  latest?: RecentVitalSigns
   // "AAAA-MM-DD", do paciente. Serve de limite para a data do atendimento
   birthDate: string
   // A escala do escore corporal da espécie do paciente
@@ -104,6 +130,8 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
   heartRate: numberText(visit?.vitalSigns.heartRate),
   respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
   bodyConditionScore: visit?.vitalSigns.bodyConditionScore?.toString() ?? '',
+  subjective: '',
+  notMeasured: [],
 })
 
 // O campo de hora não tem segundos. Se a pessoa não mexeu na data:
@@ -125,7 +153,8 @@ const toScore = (value: string, visit?: Visit) => {
   return score
 }
 
-// O tipo só vai na criação. O SOAP não passa por aqui: ele tem as etapas dele.
+// O tipo só vai na criação. Do SOAP, só o S da consulta nova passa por aqui:
+// o resto tem as etapas dele.
 const toInput = (
   values: VisitValues,
   now: string,
@@ -140,6 +169,10 @@ const toInput = (
     respiratoryRate: parseDecimal(values.respiratoryRate),
     bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
+  soap:
+    !visit && values.type === 'consultation'
+      ? { subjective: emptyToNull(values.subjective) }
+      : undefined,
 })
 
 const TYPE_OPTIONS = [
@@ -152,15 +185,15 @@ const TypeSwitch = ({ field }: { field: UseFormRegisterReturn }) => (
   <div
     role="radiogroup"
     aria-label="Tipo do atendimento"
-    className="bg-card shadow-card grid grid-cols-2 gap-1 rounded-xl p-1 sm:w-96"
+    className="bg-card shadow-card grid w-full grid-cols-2 gap-0.5 rounded-lg p-0.5 sm:w-64"
   >
     {TYPE_OPTIONS.map(({ value, label, icon: Icon }) => (
       <label
         key={value}
-        className="text-muted-foreground hover:text-foreground has-checked:bg-brand-100 has-checked:text-brand-600 has-focus-visible:ring-ring/50 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors has-focus-visible:ring-3"
+        className="text-muted-foreground hover:text-foreground has-checked:bg-brand-100 has-checked:text-brand-600 has-focus-visible:ring-ring/50 flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md text-[13px] font-semibold transition-colors has-focus-visible:ring-3"
       >
         <input type="radio" value={value} className="sr-only" {...field} />
-        <Icon className="size-4" />
+        <Icon className="size-3.5" />
         {label}
       </label>
     ))}
@@ -198,7 +231,7 @@ export const VisitForm = ({
   // A hora de abrir a tela: valor inicial e limite do campo de data
   const [now] = useState(() => toDateTimeInput(new Date()))
   // O nascimento não muda com a tela aberta, então o schema é criado uma vez
-  const [schema] = useState(() => visitSchemaFor(birthDate))
+  const [schema] = useState(() => visitSchemaFor(birthDate, !visit))
   const {
     register,
     control,
@@ -226,12 +259,22 @@ export const VisitForm = ({
   const scale = visit?.vitalSigns.bodyConditionScale ?? speciesScale
   const max = scaleMax(scale)
 
+  const required = visit ? [] : REQUIRED_SIGNS[type]
+  const notMeasured = watch('notMeasured')
+
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
   // o peso muda, e um valor antigo não pode entrar como medida nova sem querer.
+  // O escore só vem se estiver na mesma escala da espécie.
   const repeatLatest = () => {
     if (!latest) return
     for (const { name } of VITAL_SIGNS)
-      setValue(name, numberText(latest[name]), { shouldValidate: true })
+      if (latest[name] != null && !notMeasured.includes(name))
+        setValue(name, numberText(latest[name]), { shouldValidate: true })
+    if (
+      latest.bodyConditionScore != null &&
+      latest.bodyConditionScale === scale
+    )
+      setValue('bodyConditionScore', String(latest.bodyConditionScore))
   }
 
   return (
@@ -247,7 +290,7 @@ export const VisitForm = ({
           <p className="text-muted-foreground text-[13px]">
             {type === 'vaccination'
               ? 'Sem SOAP. Depois de salvar, registre as vacinas.'
-              : 'Sinais vitais agora. O SOAP vem depois, em etapas.'}{' '}
+              : 'Sinais vitais e o S agora. O resto do SOAP vem em etapas.'}{' '}
             O tipo não muda depois de salvo.
           </p>
         </div>
@@ -290,19 +333,23 @@ export const VisitForm = ({
                 onClick={repeatLatest}
               >
                 <History />
-                Repetir os de {formatDate(latest.visitedAt)}
+                Repetir os últimos
               </Button>
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {VITAL_SIGNS.map(({ name, label, unit, integer, decimals }) => {
               const last = latest?.[name]
+              const skipped = notMeasured.includes(name)
               return (
                 <FormField
                   key={name}
                   label={label}
                   htmlFor={name}
-                  error={errors[name]?.message}
+                  required={required.includes(name)}
+                  // Marcado como não aferido, o aviso de obrigatório some na hora.
+                  // O envio confere tudo de novo.
+                  error={skipped ? undefined : errors[name]?.message}
                   hint={
                     last != null
                       ? `Último: ${formatNumber(last)} ${unit}`
@@ -314,8 +361,12 @@ export const VisitForm = ({
                       id={name}
                       inputMode={integer ? 'numeric' : 'decimal'}
                       autoComplete="off"
-                      className="pr-12"
-                      aria-invalid={!!errors[name]}
+                      className={skipped ? 'bg-muted pr-3' : 'pr-12'}
+                      aria-invalid={!skipped && !!errors[name]}
+                      // Não aferido: o campo fica vazio e travado
+                      readOnly={skipped}
+                      placeholder={skipped ? 'Não aferido' : undefined}
+                      tabIndex={skipped ? -1 : undefined}
                       {...withMask(
                         register(name),
                         integer
@@ -323,10 +374,27 @@ export const VisitForm = ({
                           : (value) => maskDecimal(value, decimals),
                       )}
                     />
-                    <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
-                      {unit}
-                    </span>
+                    {!skipped && (
+                      <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
+                        {unit}
+                      </span>
+                    )}
                   </div>
+                  {!visit && (
+                    <label className="text-muted-foreground flex w-fit cursor-pointer items-center gap-1.5 text-xs">
+                      <input
+                        type="checkbox"
+                        value={name}
+                        className="accent-brand-500 size-3.5"
+                        {...register('notMeasured', {
+                          onChange: (event) => {
+                            if (event.target.checked) setValue(name, '')
+                          },
+                        })}
+                      />
+                      Não aferido
+                    </label>
+                  )}
                 </FormField>
               )
             })}
@@ -369,6 +437,17 @@ export const VisitForm = ({
             </p>
           </div>
         </section>
+
+        {/* A consulta nova já começa o SOAP: o que o tutor conta vem primeiro */}
+        {!visit && type === 'consultation' && (
+          <SoapSheet
+            id="subjective"
+            field={SOAP_FIELDS[0]}
+            stepLabel="Etapa 1 de 4. As outras vêm depois"
+            minHeight={192}
+            {...register('subjective')}
+          />
+        )}
       </div>
 
       {(errors.root || error) && (

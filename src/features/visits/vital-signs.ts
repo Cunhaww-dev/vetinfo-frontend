@@ -1,4 +1,4 @@
-import type { VitalSigns } from '@/types/models'
+import type { Visit, VitalSigns } from '@/types/models'
 
 // O escore corporal é uma escala (1 a 9 ou 1 a 5), e não uma medida com unidade
 export type MeasuredSign = Exclude<
@@ -54,3 +54,34 @@ export const VITAL_SIGNS: VitalSignField[] = [
     integer: true,
   },
 ]
+
+// O último valor de cada sinal, cada um do atendimento mais novo que tem ele.
+// Um atendimento só com o peso (uma vacinação, por exemplo) não apaga a
+// temperatura da consulta de antes.
+export type RecentVitalSigns = Record<MeasuredSign, number | null> &
+  Pick<VitalSigns, 'bodyConditionScore' | 'bodyConditionScale'>
+
+// visits: do mais novo ao mais antigo, como a API manda
+export const recentVitalSigns = (
+  visits: Visit[],
+): RecentVitalSigns | undefined => {
+  const latest = (name: MeasuredSign) =>
+    visits.find(({ vitalSigns }) => vitalSigns[name] != null)?.vitalSigns[
+      name
+    ] ?? null
+  const scored = visits.find(
+    ({ vitalSigns }) => vitalSigns.bodyConditionScore != null,
+  )?.vitalSigns
+
+  const recent: RecentVitalSigns = {
+    weightKg: latest('weightKg'),
+    temperatureC: latest('temperatureC'),
+    heartRate: latest('heartRate'),
+    respiratoryRate: latest('respiratoryRate'),
+    bodyConditionScore: scored?.bodyConditionScore ?? null,
+    bodyConditionScale: scored?.bodyConditionScale ?? null,
+  }
+  return Object.values(recent).some((value) => value != null)
+    ? recent
+    : undefined
+}
