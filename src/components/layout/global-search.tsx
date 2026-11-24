@@ -57,11 +57,6 @@ const ACTIONS: Result[] = [
 
 const MAX_PER_GROUP = 6
 
-// Outras partes da tela (o menu do celular) abrem a busca por este evento
-const OPEN_EVENT = 'vetinfo:open-search'
-export const openGlobalSearch = () =>
-  window.dispatchEvent(new Event(OPEN_EVENT))
-
 // Abre com Ctrl+K (ou Cmd+K no Mac) em qualquer tela logada.
 // Busca paciente pelo nome, tutor, espécie, raça ou microchip, e tutor pelo
 // nome, telefone ou e-mail. Os dados já estão no cache: a busca não chama a API.
@@ -75,12 +70,9 @@ export const GlobalSearch = () => {
         setOpen((current) => !current)
       }
     }
-    const onOpen = () => setOpen(true)
     window.addEventListener('keydown', onKeyDown)
-    window.addEventListener(OPEN_EVENT, onOpen)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener(OPEN_EVENT, onOpen)
     }
   }, [])
 
