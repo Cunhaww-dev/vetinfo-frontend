@@ -24,7 +24,8 @@ export const VITAL_SIGNS: VitalSignField[] = [
     name: 'weightKg',
     label: 'Peso',
     unit: 'kg',
-    min: 0.01,
+    // 0,001 kg = 1 g: peixes pequenos e filhotes de ave
+    min: 0.001,
     max: 2000,
     integer: false,
     decimals: 3,
