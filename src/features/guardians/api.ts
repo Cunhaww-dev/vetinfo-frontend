@@ -39,3 +39,7 @@ export const changeGuardianAddress = (
     method: 'PUT',
     body: address,
   })
+
+// Soft delete. O back recusa o tutor que ainda tem pacientes (GUARDIAN_HAS_PATIENTS)
+export const deleteGuardian = (guardianId: string) =>
+  api<null>(`/guardians/${guardianId}`, { method: 'DELETE' })

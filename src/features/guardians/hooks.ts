@@ -7,6 +7,7 @@ import {
 import {
   changeGuardianAddress,
   createGuardian,
+  deleteGuardian,
   getGuardian,
   listGuardians,
   updateGuardian,
@@ -14,6 +15,7 @@ import {
   type CreateGuardianInput,
   type UpdateGuardianInput,
 } from './api'
+import { invalidateAfterDelete } from '@/lib/invalidate-after-delete'
 
 // As chaves começam todas com 'guardians'. Assim, invalidar ['guardians']
 // atualiza a lista e todos os detalhes de uma vez.
@@ -59,5 +61,15 @@ export const useUpdateGuardian = (guardianId: string) => {
       return changeGuardianAddress(guardianId, address)
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['guardians'] }),
+  })
+}
+
+export const useDeleteGuardian = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (guardianId: string) => deleteGuardian(guardianId),
+    onSuccess: (_, guardianId) =>
+      invalidateAfterDelete(queryClient, 'guardianId', guardianId),
   })
 }
