@@ -13,6 +13,8 @@ interface VitalSignField {
   min: number
   max: number
   integer: boolean
+  // Casas depois da vírgula. O peso usa 3 para os animais pequenos (gramas)
+  decimals?: number
 }
 
 // As mesmas faixas do backend. Elas só pegam erro de digitação
@@ -25,6 +27,7 @@ export const VITAL_SIGNS: VitalSignField[] = [
     min: 0.01,
     max: 2000,
     integer: false,
+    decimals: 3,
   },
   {
     name: 'temperatureC',

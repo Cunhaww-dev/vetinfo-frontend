@@ -328,7 +328,7 @@ export const VisitForm = ({
             )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {VITAL_SIGNS.map(({ name, label, unit, integer }) => {
+            {VITAL_SIGNS.map(({ name, label, unit, integer, decimals }) => {
               const last = latest?.[name]
               return (
                 <FormField
@@ -351,7 +351,9 @@ export const VisitForm = ({
                       aria-invalid={!!errors[name]}
                       {...withMask(
                         register(name),
-                        integer ? maskInteger : maskDecimal,
+                        integer
+                          ? maskInteger
+                          : (value) => maskDecimal(value, decimals),
                       )}
                     />
                     <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px]">
