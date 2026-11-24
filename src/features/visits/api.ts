@@ -4,6 +4,7 @@ import type {
   RecentPatient,
   Soap,
   Visit,
+  VisitPage,
   VitalSigns,
 } from '@/types/models'
 
@@ -27,6 +28,23 @@ export const getLatestVitalSigns = (patientId: string) =>
 // Os pacientes atendidos há pouco: um por paciente, do mais novo ao mais velho
 export const listRecentPatients = (limit: number) =>
   api<RecentPatient[]>(`/visits/recent?limit=${limit}`)
+
+// Os filtros da tela de atendimentos. As datas vão com hora e fuso:
+// o começo e o fim do dia no relógio de quem usa.
+export interface VisitFilters {
+  speciesId?: string
+  from?: string
+  to?: string
+  page: number
+}
+
+export const searchVisits = (filters: VisitFilters) => {
+  const params = new URLSearchParams({ page: String(filters.page) })
+  if (filters.speciesId) params.set('speciesId', filters.speciesId)
+  if (filters.from) params.set('from', filters.from)
+  if (filters.to) params.set('to', filters.to)
+  return api<VisitPage>(`/visits?${params}`)
+}
 
 export const getVisit = (visitId: string) => api<Visit>(`/visits/${visitId}`)
 
