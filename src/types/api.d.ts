@@ -186,7 +186,11 @@ export interface paths {
         get: operations["getGuardian"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apaga um tutor (soft delete)
+         * @description Só sai o tutor sem pacientes: antes, apague os pacientes dele ou troque o tutor deles. Os dados ficam no banco (soft delete). Os códigos ativos feitos para o tutor são revogados. O CPF fica livre para um cadastro novo. Não tem volta pela API.
+         */
+        delete: operations["deleteGuardian"];
         options?: never;
         head?: never;
         /**
@@ -248,7 +252,11 @@ export interface paths {
         get: operations["getPatient"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Apaga um paciente (soft delete)
+         * @description O paciente some do app com os atendimentos, vacinas, medicações e anexos dele. Os dados ficam no banco (soft delete). Os códigos de compartilhamento ativos que mostram o paciente são revogados. O microchip fica livre para um cadastro novo. Não tem volta pela API.
+         */
+        delete: operations["deletePatient"];
         options?: never;
         head?: never;
         /**
@@ -1866,6 +1874,53 @@ export interface operations {
             };
         };
     };
+    deleteGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tutor apagado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Tutor não existe ou é de outro usuário (GUARDIAN_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O tutor ainda tem pacientes (GUARDIAN_HAS_PATIENTS) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     updateGuardian: {
         parameters: {
             query?: never;
@@ -2157,6 +2212,44 @@ export interface operations {
                 };
             };
             /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deletePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paciente apagado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe, é de outro usuário ou já foi apagado (PATIENT_NOT_FOUND) */
             404: {
                 headers: {
                     [name: string]: unknown;

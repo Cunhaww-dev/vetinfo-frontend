@@ -33,5 +33,9 @@ export const uploadPatientPhoto = (patientId: string, file: File) => {
   })
 }
 
+// Soft delete: o paciente some com tudo o que é dele, e os códigos dele são revogados
+export const deletePatient = (patientId: string) =>
+  api<null>(`/patients/${patientId}`, { method: 'DELETE' })
+
 export const removePatientPhoto = (patientId: string) =>
   api<Patient>(`/patients/${patientId}/photo`, { method: 'DELETE' })
