@@ -4,7 +4,14 @@ import {
   useMatchRoute,
   type LinkProps,
 } from '@tanstack/react-router'
-import { House, PawPrint, Share2, Users, type LucideIcon } from 'lucide-react'
+import {
+  House,
+  PawPrint,
+  Share2,
+  Stethoscope,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import type { ReactNode } from 'react'
@@ -29,8 +36,8 @@ interface NavItem {
   label: string
   to: LinkProps['to']
   icon: LucideIcon
-  // Começos de URL que pertencem à seção. O atendimento (/visits/...)
-  // é parte da ficha do paciente, então ele acende "Pacientes".
+  // Começos de URL que pertencem à seção. O atendimento aberto (/visits/...)
+  // acende "Atendimentos", junto com a lista.
   paths: string[]
 }
 
@@ -40,7 +47,13 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Pacientes',
     to: '/patients',
     icon: PawPrint,
-    paths: ['/patients', '/visits'],
+    paths: ['/patients'],
+  },
+  {
+    label: 'Atendimentos',
+    to: '/visits',
+    icon: Stethoscope,
+    paths: ['/visits'],
   },
   { label: 'Tutores', to: '/guardians', icon: Users, paths: ['/guardians'] },
   {

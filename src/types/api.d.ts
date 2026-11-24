@@ -321,6 +321,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Todos os atendimentos, com filtros
+         * @description Os atendimentos de todos os pacientes do usuário, do mais novo ao mais antigo, 20 por página. Filtra por espécie e por período. Filtro inválido é ignorado, sem erro.
+         */
+        get: operations["searchVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/visits/recent": {
         parameters: {
             query?: never;
@@ -998,6 +1018,70 @@ export interface components {
             /** @description Vem da espécie no momento do registro. Só na resposta. null = sem escore */
             bodyConditionScale: ("1-9" | "1-5") | null;
         } | null;
+        VisitPage: {
+            items: components["schemas"]["VisitSummary"][];
+            /**
+             * @description Total com os filtros
+             * @example 42
+             */
+            total: number;
+            /** @example 1 */
+            page: number;
+            /** @example 20 */
+            pageSize: number;
+        };
+        VisitSummary: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /** Format: date-time */
+            visitedAt: string;
+            /** @enum {string} */
+            authorType: "professional" | "student";
+            /**
+             * @description A avaliação do SOAP (o diagnóstico). null = vazia
+             * @example Gastroenterite
+             */
+            assessment: string | null;
+            patient: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+                species: {
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    id: string;
+                    /** @example Cão */
+                    name: string;
+                };
+                breed: {
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    id: string;
+                    /** @example SRD */
+                    name: string;
+                };
+            };
+            guardian: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Ana Souza */
+                name: string;
+            } | null;
+        };
         RecentPatient: {
             /**
              * Format: uuid
@@ -2468,6 +2552,44 @@ export interface operations {
             };
             /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    searchVisits: {
+        parameters: {
+            query?: {
+                /** @description Só os atendimentos de pacientes desta espécie */
+                speciesId?: string;
+                /** @description Atendidos a partir desta data e hora */
+                from?: string;
+                /** @description Atendidos até esta data e hora */
+                to?: string;
+                /** @description A página, a partir de 1. Cada página tem 20 itens */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Uma página de atendimentos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitPage"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

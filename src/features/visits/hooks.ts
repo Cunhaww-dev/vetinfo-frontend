@@ -11,7 +11,9 @@ import {
   getVisit,
   listRecentPatients,
   listVisits,
+  searchVisits,
   updateVisit,
+  type VisitFilters,
   type VisitInput,
 } from './api'
 
@@ -33,6 +35,16 @@ export const recentPatientsQuery = queryOptions({
   queryKey: ['visits', 'recent'],
   queryFn: () => listRecentPatients(3),
 })
+
+// A chave começa com 'visits': criar, editar ou apagar já atualiza a tela
+export const visitSearchQuery = (filters: VisitFilters) =>
+  queryOptions({
+    queryKey: ['visits', 'search', filters],
+    queryFn: () => searchVisits(filters),
+  })
+
+export const useVisitSearch = (filters: VisitFilters) =>
+  useSuspenseQuery(visitSearchQuery(filters)).data
 
 export const latestVitalSignsQuery = (patientId: string) =>
   queryOptions({
