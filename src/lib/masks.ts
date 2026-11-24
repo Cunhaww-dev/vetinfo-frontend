@@ -25,7 +25,10 @@ export const maskPhone = (value: string) => {
   return phone.replace(/(\d{2})(\d)/, '($1) $2').replace(split, '$1-$2')
 }
 
-// O microchip ISO 11784, usado no Brasil, tem 15 números e nenhum separador
+// O microchip ISO 11784, o padrão no Brasil hoje, tem 15 números.
+// Os chips antigos (AVID, FDX-A) têm 9 ou 10. Nenhum tem separador.
+export const MICROCHIP_LENGTHS = [9, 10, 15]
+
 export const maskMicrochip = (value: string) => digits(value, 15)
 
 // "sp12345" vira "SP 12345": 2 letras da UF, um espaço e até 6 números.
