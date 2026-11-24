@@ -51,18 +51,27 @@ function NewVisitPage() {
         birthDate={patient.birthDate}
         scale={patient.species.bodyConditionScale}
         latest={latest}
-        submitLabel="Registrar atendimento"
+        submitLabel={(type) =>
+          type === 'consultation' ? 'Salvar e continuar' : 'Registrar vacinação'
+        }
         isPending={createVisit.isPending}
         error={createVisit.error}
         onCancel={goToPatient}
         onSubmit={(input) =>
           createVisit.mutate(input, {
             onSuccess: (visit) => {
-              toast.success(
-                visit.type === 'vaccination'
-                  ? 'Vacinação registrada. Agora registre as vacinas.'
-                  : 'Consulta registrada',
-              )
+              // A consulta segue para o SOAP, em etapas.
+              // A vacinação vai para a ficha, onde as vacinas são registradas.
+              if (visit.type === 'consultation') {
+                toast.success('Consulta iniciada. Agora o SOAP.')
+                navigate({
+                  to: '/visits/$visitId/soap',
+                  params: { visitId: visit.id },
+                  search: { step: 'subjective' },
+                })
+                return
+              }
+              toast.success('Vacinação registrada. Agora registre as vacinas.')
               navigate({
                 to: '/visits/$visitId',
                 params: { visitId: visit.id },

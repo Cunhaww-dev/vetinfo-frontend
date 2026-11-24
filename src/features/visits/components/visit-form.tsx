@@ -12,7 +12,6 @@ import { DateTimePicker } from '@/components/date-time-picker'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import {
   bodyConditionLabel,
   formatScore,
@@ -22,7 +21,6 @@ import {
   type BodyConditionScale,
 } from '@/lib/body-condition'
 import {
-  emptyToNull,
   formatDate,
   formatNumber,
   parseDecimal,
@@ -31,7 +29,6 @@ import {
 import { maskDecimal, maskInteger, withMask } from '@/lib/masks'
 import type { LatestVitalSigns, Visit } from '@/types/models'
 import type { VisitInput } from '../api'
-import { SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
 
 // Vazio passa. Preenchido precisa estar dentro da faixa do backend.
@@ -48,41 +45,24 @@ const [weight, temperature, heartRate, respiratoryRate] = VITAL_SIGNS.map(
   ({ min, max, unit }) => vitalSign(min, max, unit),
 )
 
-const visitSchema = z
-  .object({
-    type: z.enum(['consultation', 'vaccination']),
-    visitedAt: z
-      .string()
-      .min(1, 'Informe a data e a hora.')
-      .refine(
-        (value) => value <= toDateTimeInput(new Date()),
-        'A data não pode estar no futuro.',
-      ),
-    weightKg: weight,
-    temperatureC: temperature,
-    heartRate,
-    respiratoryRate,
-    // "" = não avaliado. Os rádios só aceitam texto, por isso não é número.
-    bodyConditionScore: z.string(),
-    subjective: z.string(),
-    objective: z.string(),
-    assessment: z.string(),
-    plan: z.string(),
-  })
-  // A API aceita uma consulta vazia, mas ela não serve para nada.
-  // A vacinação pode ir vazia: as vacinas entram logo depois, na ficha dela.
-  .superRefine((values, ctx) => {
-    const filled = Object.entries(values).some(
-      ([name, value]) =>
-        name !== 'type' && name !== 'visitedAt' && value.trim(),
-    )
-    if (values.type === 'consultation' && !filled)
-      ctx.addIssue({
-        code: 'custom',
-        path: ['root'],
-        message: 'Preencha pelo menos um sinal vital ou um campo do SOAP.',
-      })
-  })
+const visitSchema = z.object({
+  type: z.enum(['consultation', 'vaccination']),
+  visitedAt: z
+    .string()
+    .min(1, 'Informe a data e a hora.')
+    .refine(
+      (value) => value <= toDateTimeInput(new Date()),
+      'A data não pode estar no futuro.',
+    ),
+  weightKg: weight,
+  temperatureC: temperature,
+  heartRate,
+  respiratoryRate,
+  // "" = não avaliado. Os rádios só aceitam texto, por isso não é número.
+  bodyConditionScore: z.string(),
+})
+// Todos os sinais podem ficar vazios: a consulta começa aqui e o SOAP
+// vem depois, em etapas. A vacinação recebe as vacinas na ficha dela.
 
 type VisitValues = z.infer<typeof visitSchema>
 
@@ -105,7 +85,8 @@ interface VisitFormProps {
   birthDate: string
   // A escala do escore corporal da espécie do paciente
   scale: BodyConditionScale
-  submitLabel: string
+  // Na criação, o texto muda com o tipo
+  submitLabel: string | ((type: Visit['type']) => string)
   isPending: boolean
   error: Error | null
   onSubmit: (input: VisitInput) => void
@@ -123,10 +104,6 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
   heartRate: numberText(visit?.vitalSigns.heartRate),
   respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
   bodyConditionScore: visit?.vitalSigns.bodyConditionScore?.toString() ?? '',
-  subjective: visit?.soap.subjective ?? '',
-  objective: visit?.soap.objective ?? '',
-  assessment: visit?.soap.assessment ?? '',
-  plan: visit?.soap.plan ?? '',
 })
 
 // O campo de hora não tem segundos. Se a pessoa não mexeu na data:
@@ -148,8 +125,7 @@ const toScore = (value: string, visit?: Visit) => {
   return score
 }
 
-// O tipo só vai na criação. A vacinação não manda SOAP: um texto digitado
-// antes de trocar para vacinação fica para trás.
+// O tipo só vai na criação. O SOAP não passa por aqui: ele tem as etapas dele.
 const toInput = (
   values: VisitValues,
   now: string,
@@ -164,15 +140,6 @@ const toInput = (
     respiratoryRate: parseDecimal(values.respiratoryRate),
     bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
-  soap:
-    values.type === 'vaccination'
-      ? undefined
-      : {
-          subjective: emptyToNull(values.subjective),
-          objective: emptyToNull(values.objective),
-          assessment: emptyToNull(values.assessment),
-          plan: emptyToNull(values.plan),
-        },
 })
 
 const TYPE_OPTIONS = [
@@ -280,7 +247,7 @@ export const VisitForm = ({
           <p className="text-muted-foreground text-[13px]">
             {type === 'vaccination'
               ? 'Sem SOAP. Depois de salvar, registre as vacinas.'
-              : 'Sinais vitais e SOAP.'}{' '}
+              : 'Sinais vitais agora. O SOAP vem depois, em etapas.'}{' '}
             O tipo não muda depois de salvo.
           </p>
         </div>
@@ -400,34 +367,6 @@ export const VisitForm = ({
             </p>
           </div>
         </section>
-
-        {type === 'consultation' && (
-          <section className={sectionClass}>
-            <h2 className="mb-4 text-base font-bold">SOAP</h2>
-            <div className="flex flex-col gap-4">
-              {SOAP_FIELDS.map(({ name, letter, label, placeholder }) => (
-                <div key={name} className="flex gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="bg-brand-100 text-brand-600 mt-6 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
-                  >
-                    {letter}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <FormField label={label} htmlFor={name}>
-                      <Textarea
-                        id={name}
-                        placeholder={placeholder}
-                        className="min-h-20"
-                        {...register(name)}
-                      />
-                    </FormField>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
       </div>
 
       {(errors.root || error) && (
@@ -445,7 +384,7 @@ export const VisitForm = ({
         </Button>
         <Button type="submit" size="lg" disabled={isPending}>
           {isPending && <Loader2 className="animate-spin" />}
-          {submitLabel}
+          {typeof submitLabel === 'function' ? submitLabel(type) : submitLabel}
         </Button>
       </div>
     </form>
