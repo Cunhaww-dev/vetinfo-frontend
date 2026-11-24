@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, Plus } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
+import { OpenVisitBadge } from '@/components/open-visit-badge'
 import { StudentBadge } from '@/components/student-badge'
 import { VaccinationBadge } from '@/components/vaccination-badge'
 import { Button } from '@/components/ui/button'
@@ -74,6 +75,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                     <p className="flex flex-wrap items-center gap-2 font-bold">
                       {formatDateTime(visit.visitedAt)}
                       {visit.type === 'vaccination' && <VaccinationBadge />}
+                      {!visit.finishedAt && <OpenVisitBadge />}
                       {visit.authorType === 'student' && <StudentBadge />}
                     </p>
                     {text && (
