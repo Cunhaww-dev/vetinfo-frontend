@@ -5,11 +5,12 @@ import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { SpeciesIcon } from '@/components/species-icon'
 import { StudentBadge } from '@/components/student-badge'
+import { VaccinationBadge } from '@/components/vaccination-badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { Species } from '@/types/models'
+import type { Species, Visit } from '@/types/models'
 import { toVisitFilters, type VisitListFilters } from '../filters'
 import { useVisitSearch } from '../hooks'
 
@@ -19,6 +20,12 @@ interface VisitListProps {
   filters: VisitListFilters
   onFiltersChange: (filters: VisitListFilters) => void
 }
+
+const TYPES: { value: Visit['type'] | undefined; label: string }[] = [
+  { value: undefined, label: 'Todos' },
+  { value: 'consultation', label: 'Consultas' },
+  { value: 'vaccination', label: 'Vacinações' },
+]
 
 const chipClass = (active: boolean) =>
   cn(
@@ -37,7 +44,9 @@ export const VisitList = ({
     toVisitFilters(filters),
   )
   const pages = Math.max(1, Math.ceil(total / pageSize))
-  const hasFilters = Boolean(filters.speciesId || filters.from || filters.to)
+  const hasFilters = Boolean(
+    filters.speciesId || filters.type || filters.from || filters.to,
+  )
 
   // Todo filtro novo volta para a página 1
   const change = (next: Partial<Omit<VisitListFilters, 'page'>>) =>
@@ -91,6 +100,28 @@ export const VisitList = ({
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
+          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
+            <span className="text-sm leading-none font-medium" id="visits-type">
+              Tipo
+            </span>
+            <div
+              className="flex gap-2"
+              role="group"
+              aria-labelledby="visits-type"
+            >
+              {TYPES.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className={chipClass(filters.type === item.value)}
+                  aria-pressed={filters.type === item.value}
+                  onClick={() => change({ type: item.value })}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
             <Label htmlFor="visits-from">De</Label>
             <DatePicker
@@ -116,6 +147,7 @@ export const VisitList = ({
               onClick={() =>
                 onFiltersChange({
                   speciesId: undefined,
+                  type: undefined,
                   from: undefined,
                   to: undefined,
                   page: 1,
@@ -158,16 +190,29 @@ export const VisitList = ({
                       <span className="text-muted-foreground text-sm">
                         {visit.patient.species.name}, {visit.patient.breed.name}
                       </span>
+                      {visit.type === 'vaccination' && <VaccinationBadge />}
                       {visit.authorType === 'student' && <StudentBadge />}
                     </p>
                     <p className="text-muted-foreground mt-0.5 text-sm">
                       {formatDateTime(visit.visitedAt)}
                       {visit.guardian && ` · ${visit.guardian.name}`}
                     </p>
-                    {visit.assessment && (
+                    {visit.type === 'vaccination' ? (
                       <p className="mt-1 line-clamp-1 text-sm">
-                        {visit.assessment}
+                        {visit.vaccines.length > 0 ? (
+                          visit.vaccines.join(', ')
+                        ) : (
+                          <span className="text-muted-foreground">
+                            Nenhuma vacina registrada
+                          </span>
+                        )}
                       </p>
+                    ) : (
+                      visit.assessment && (
+                        <p className="mt-1 line-clamp-1 text-sm">
+                          {visit.assessment}
+                        </p>
+                      )
                     )}
                   </div>
                   <ChevronRight className="text-muted-foreground size-4 shrink-0" />

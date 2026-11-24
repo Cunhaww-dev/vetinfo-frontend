@@ -47,7 +47,12 @@ function EditVisitPage() {
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl">
-      <PageHeader title="Editar atendimento" description={patient.name} />
+      <PageHeader
+        title={
+          visit.type === 'vaccination' ? 'Editar vacinação' : 'Editar consulta'
+        }
+        description={`${patient.name}. O tipo não muda depois de salvo.`}
+      />
       <VisitForm
         birthDate={patient.birthDate}
         scale={patient.species.bodyConditionScale}

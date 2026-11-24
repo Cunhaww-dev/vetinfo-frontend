@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Pencil, Stethoscope, Trash2 } from 'lucide-react'
+import { Pencil, Stethoscope, Syringe, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
@@ -29,16 +29,18 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const score = visit.vitalSigns.bodyConditionScore
   // O escore sempre vem com a escala dele. O '1-9' só cobre um dado antigo.
   const scale = visit.vitalSigns.bodyConditionScale ?? '1-9'
+  const isVaccination = visit.type === 'vaccination'
+  const TypeIcon = isVaccination ? Syringe : Stethoscope
 
   return (
     <div className="flex flex-col gap-5">
       <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
         <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
-          <Stethoscope className="size-7" />
+          <TypeIcon className="size-7" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            Atendimento de {patientName}
+            {isVaccination ? 'Vacinação' : 'Consulta'} de {patientName}
             {visit.authorType === 'student' && <StudentBadge />}
           </p>
           <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
@@ -134,36 +136,39 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
         </div>
       </section>
 
-      <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
-        <h2 className="mb-4 text-base font-bold">SOAP</h2>
-        <div className="flex flex-col gap-5">
-          {SOAP_FIELDS.map(({ name, letter, label }) => {
-            const text = visit.soap[name]
-            return (
-              <div key={name} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="bg-brand-100 text-brand-600 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
-                >
-                  {letter}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-muted-foreground text-xs">{label}</h3>
-                  {text ? (
-                    <p className="mt-0.5 break-words whitespace-pre-wrap">
-                      {text}
-                    </p>
-                  ) : (
-                    <p className="text-muted-foreground mt-0.5">
-                      Não preenchido
-                    </p>
-                  )}
+      {/* A vacinação não tem SOAP: o que o vet anota fica em cada vacina */}
+      {!isVaccination && (
+        <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
+          <h2 className="mb-4 text-base font-bold">SOAP</h2>
+          <div className="flex flex-col gap-5">
+            {SOAP_FIELDS.map(({ name, letter, label }) => {
+              const text = visit.soap[name]
+              return (
+                <div key={name} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="bg-brand-100 text-brand-600 flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold"
+                  >
+                    {letter}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-muted-foreground text-xs">{label}</h3>
+                    {text ? (
+                      <p className="mt-0.5 break-words whitespace-pre-wrap">
+                        {text}
+                      </p>
+                    ) : (
+                      <p className="text-muted-foreground mt-0.5">
+                        Não preenchido
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
+              )
+            })}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

@@ -300,7 +300,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um atendimento
-         * @description Todos os campos são opcionais. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
+         * @description Todos os campos são opcionais. Sem `type`, é consulta. A vacinação não aceita SOAP: as vacinas e as observações dela vão pela rota de vacinas, com o `visitId`. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
          */
         post: operations["registerVisit"];
         delete?: never;
@@ -338,7 +338,7 @@ export interface paths {
         };
         /**
          * Todos os atendimentos, com filtros
-         * @description Os atendimentos de todos os pacientes do usuário, do mais novo ao mais antigo, 20 por página. Filtra por espécie e por período. Filtro inválido é ignorado, sem erro.
+         * @description Os atendimentos de todos os pacientes do usuário, do mais novo ao mais antigo, 20 por página. Filtra por espécie, por tipo e por período. Filtro inválido é ignorado, sem erro.
          */
         get: operations["searchVisits"];
         put?: never;
@@ -389,7 +389,7 @@ export interface paths {
         head?: never;
         /**
          * Muda um atendimento
-         * @description Campo ausente não muda. `null` apaga o campo. O autor e o `authorType` nunca mudam.
+         * @description Campo ausente não muda. `null` apaga o campo. O autor, o `authorType` e o `type` nunca mudam.
          */
         patch: operations["updateVisit"];
         trace?: never;
@@ -968,6 +968,11 @@ export interface components {
              */
             authorType: "professional" | "student";
             /**
+             * @description Consulta ou vacinação. Escolhido na criação e nunca muda. A vacinação não tem SOAP: ele vem sempre vazio
+             * @enum {string}
+             */
+            type: "consultation" | "vaccination";
+            /**
              * Format: date-time
              * @example 2026-11-01T13:00:00.000Z
              */
@@ -1048,6 +1053,18 @@ export interface components {
             visitedAt: string;
             /** @enum {string} */
             authorType: "professional" | "student";
+            /**
+             * @description Consulta ou vacinação. Escolhido na criação e nunca muda. A vacinação não tem SOAP: ele vem sempre vazio
+             * @enum {string}
+             */
+            type: "consultation" | "vaccination";
+            /**
+             * @description Os nomes das vacinas do atendimento. Vazio = nenhuma
+             * @example [
+             *       "V10"
+             *     ]
+             */
+            vaccines: string[];
             /**
              * @description A avaliação do SOAP (o diagnóstico). null = vazia
              * @example Gastroenterite
@@ -1353,6 +1370,11 @@ export interface components {
                     visitedAt: string;
                     /** @enum {string} */
                     authorType: "professional" | "student";
+                    /**
+                     * @description Consulta ou vacinação. Na vacinação, o SOAP vem vazio
+                     * @enum {string}
+                     */
+                    type: "consultation" | "vaccination";
                     vitalSigns: {
                         weightKg: number | null;
                         temperatureC: number | null;
@@ -2548,6 +2570,11 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
+                    /**
+                     * @description Consulta (padrão) ou vacinação. A vacinação não tem SOAP. Nunca muda depois de criado
+                     * @enum {string}
+                     */
+                    type?: "consultation" | "vaccination";
                     /** Format: date-time */
                     visitedAt?: string;
                     vitalSigns?: {
@@ -2603,7 +2630,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
+            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH), sinal vital fora da faixa (INVALID_VITAL_SIGNS) ou SOAP num atendimento de vacinação (VACCINATION_VISIT_HAS_NO_SOAP) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2659,6 +2686,8 @@ export interface operations {
             query?: {
                 /** @description Só os atendimentos de pacientes desta espécie */
                 speciesId?: string;
+                /** @description Só as consultas ou só as vacinações */
+                type?: "consultation" | "vaccination";
                 /** @description Atendidos a partir desta data e hora */
                 from?: string;
                 /** @description Atendidos até esta data e hora */
@@ -2869,7 +2898,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH) ou sinal vital fora da faixa (INVALID_VITAL_SIGNS) */
+            /** @description Data no futuro (INVALID_VISIT_DATE), antes do nascimento do paciente (VISIT_BEFORE_BIRTH), sinal vital fora da faixa (INVALID_VITAL_SIGNS) ou SOAP num atendimento de vacinação (VACCINATION_VISIT_HAS_NO_SOAP) */
             422: {
                 headers: {
                     [name: string]: unknown;
