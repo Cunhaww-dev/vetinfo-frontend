@@ -37,6 +37,8 @@ export const listRecentPatients = (limit: number) =>
 export interface VisitFilters {
   speciesId?: string
   type?: Visit['type']
+  // open = em andamento, finished = finalizados
+  status?: 'open' | 'finished'
   from?: string
   to?: string
   page: number
@@ -46,6 +48,7 @@ export const searchVisits = (filters: VisitFilters) => {
   const params = new URLSearchParams({ page: String(filters.page) })
   if (filters.speciesId) params.set('speciesId', filters.speciesId)
   if (filters.type) params.set('type', filters.type)
+  if (filters.status) params.set('status', filters.status)
   if (filters.from) params.set('from', filters.from)
   if (filters.to) params.set('to', filters.to)
   return api<VisitPage>(`/visits?${params}`)
@@ -58,6 +61,14 @@ export const createVisit = (patientId: string, input: VisitInput) =>
 
 export const updateVisit = (visitId: string, input: VisitInput) =>
   api<Visit>(`/visits/${visitId}`, { method: 'PATCH', body: input })
+
+// Uma etapa do SOAP de cada vez: só a parte que mudou vai no PATCH
+export const updateVisitSoap = (visitId: string, soap: Partial<Soap>) =>
+  api<Visit>(`/visits/${visitId}`, { method: 'PATCH', body: { soap } })
+
+// Finalizar de novo não muda nada no back: a data fica a da primeira vez
+export const finishVisit = (visitId: string) =>
+  api<Visit>(`/visits/${visitId}/finish`, { method: 'POST' })
 
 // Soft delete: o atendimento some com as medicações, vacinas e anexos dele
 export const deleteVisit = (visitId: string) =>
