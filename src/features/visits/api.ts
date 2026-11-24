@@ -19,7 +19,7 @@ export interface VisitInput {
     bodyConditionScore?: number | null
   }
   // A vacinação não tem SOAP
-  soap?: Soap
+  soap?: Partial<Soap>
 }
 
 export const listVisits = (patientId: string) =>
