@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   Cake,
   Mail,
@@ -9,15 +9,19 @@ import {
   Pencil,
   Phone,
   Share2,
+  Trash2,
   UserRound,
   Venus,
 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { InfoRow, NotInformed } from '@/components/info-row'
 import { Button } from '@/components/ui/button'
 import { formatAge, formatDate } from '@/lib/format'
 import { maskPhone } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
-import { usePatient } from '../hooks'
+import { useDeletePatient, usePatient } from '../hooks'
 import { neuteredLabel, SEX_LABELS } from '../labels'
 import { PatientPhoto } from './patient-photo'
 
@@ -34,6 +38,9 @@ export const PatientDetails = ({
   const patient = usePatient(patientId)
   // A lista de tutores já está no cache. Não precisa de outra chamada.
   const guardian = guardians.find(({ id }) => id === patient.guardianId)
+  const navigate = useNavigate()
+  const deletePatient = useDeletePatient()
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <div className="flex flex-col gap-5">
@@ -46,6 +53,15 @@ export const PatientDetails = ({
           </h1>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Apagar o paciente"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Trash2 />
+          </Button>
           <Button variant="outline" asChild>
             <Link to="/shares/new" search={{ patientId }}>
               <Share2 />
@@ -60,6 +76,26 @@ export const PatientDetails = ({
           </Button>
         </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open)
+          if (!open) deletePatient.reset()
+        }}
+        title={`Apagar ${patient.name}?`}
+        description="O paciente some do app com os atendimentos, vacinas, medicações e anexos dele. Os códigos de compartilhamento que mostram o paciente param de funcionar. Os dados ficam guardados no banco, mas você não consegue desfazer pela tela."
+        isPending={deletePatient.isPending}
+        error={deletePatient.error}
+        onConfirm={() =>
+          deletePatient.mutate(patientId, {
+            onSuccess: () => {
+              toast.success('Paciente apagado')
+              navigate({ to: '/patients', replace: true })
+            },
+          })
+        }
+      />
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">

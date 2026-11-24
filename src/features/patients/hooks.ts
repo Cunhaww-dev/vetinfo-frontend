@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import {
   createPatient,
+  deletePatient,
   getPatient,
   listPatients,
   removePatientPhoto,
@@ -13,6 +14,7 @@ import {
   uploadPatientPhoto,
   type PatientInput,
 } from './api'
+import { invalidateAfterDelete } from '@/lib/invalidate-after-delete'
 
 // Igual aos tutores: invalidar ['patients'] atualiza todas as listas e detalhes
 export const patientsQuery = queryOptions({
@@ -74,5 +76,15 @@ export const useChangePatientPhoto = (patientId: string) => {
         ? uploadPatientPhoto(patientId, file)
         : removePatientPhoto(patientId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }),
+  })
+}
+
+export const useDeletePatient = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (patientId: string) => deletePatient(patientId),
+    onSuccess: (_, patientId) =>
+      invalidateAfterDelete(queryClient, 'patientId', patientId),
   })
 }

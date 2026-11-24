@@ -1,10 +1,13 @@
-import { Link } from '@tanstack/react-router'
-import { Cake, IdCard, Mail, MapPin, Pencil, Phone } from 'lucide-react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { Cake, IdCard, Mail, MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { InfoRow, NotInformed } from '@/components/info-row'
 import { Button } from '@/components/ui/button'
 import { formatAge, formatDate, initials } from '@/lib/format'
 import { maskCpf, maskPhone, maskZipCode } from '@/lib/masks'
-import { useGuardian } from '../hooks'
+import { useDeleteGuardian, useGuardian } from '../hooks'
 
 interface GuardianDetailsProps {
   guardianId: string
@@ -13,6 +16,9 @@ interface GuardianDetailsProps {
 export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
   const guardian = useGuardian(guardianId)
   const { address } = guardian
+  const navigate = useNavigate()
+  const deleteGuardian = useDeleteGuardian()
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <div className="flex flex-col gap-5">
@@ -26,13 +32,44 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
             {guardian.name}
           </h1>
         </div>
-        <Button variant="outline" asChild>
-          <Link to="/guardians/$guardianId/edit" params={{ guardianId }}>
-            <Pencil />
-            Editar
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Apagar o tutor"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Trash2 />
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/guardians/$guardianId/edit" params={{ guardianId }}>
+              <Pencil />
+              Editar
+            </Link>
+          </Button>
+        </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open)
+          if (!open) deleteGuardian.reset()
+        }}
+        title={`Apagar ${guardian.name}?`}
+        description="Só dá para apagar o tutor sem pacientes. Os códigos de compartilhamento feitos para ele param de funcionar. Os dados ficam guardados no banco, mas você não consegue desfazer pela tela."
+        isPending={deleteGuardian.isPending}
+        error={deleteGuardian.error}
+        onConfirm={() =>
+          deleteGuardian.mutate(guardianId, {
+            onSuccess: () => {
+              toast.success('Tutor apagado')
+              navigate({ to: '/guardians', replace: true })
+            },
+          })
+        }
+      />
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
