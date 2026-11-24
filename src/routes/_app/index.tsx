@@ -3,6 +3,7 @@ import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { QuickActions } from '@/components/layout/quick-actions'
 import { WelcomeBanner } from '@/components/layout/welcome-banner'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
+import { PatientsBySpecies } from '@/features/patients/components/patients-by-species'
 import { PatientsPreview } from '@/features/patients/components/patients-preview'
 import { useCurrentUser } from '@/features/auth/hooks'
 import { patientsQuery, usePatients } from '@/features/patients/hooks'
@@ -24,11 +25,18 @@ function HomePage() {
   const patients = usePatients()
   const user = useCurrentUser()
 
-  // O tutor do paciente, para o aviso de vacina no WhatsApp
-  const contactFor = (patientId: string) => {
+  // A espécie (ícone) e o tutor (aviso no WhatsApp) de cada paciente
+  const patientInfo = (patientId: string) => {
     const patient = patients.find(({ id }) => id === patientId)
-    const guardian = guardians.find(({ id }) => id === patient?.guardianId)
-    return guardian && { guardianName: guardian.name, phone: guardian.phone }
+    if (!patient) return undefined
+    const guardian = guardians.find(({ id }) => id === patient.guardianId)
+    return {
+      species: patient.species.name,
+      contact: guardian && {
+        guardianName: guardian.name,
+        phone: guardian.phone,
+      },
+    }
   }
   useBreadcrumb([{ label: 'Início' }])
 
@@ -36,7 +44,10 @@ function HomePage() {
     <div className="animate-fade-up flex flex-col gap-6">
       <WelcomeBanner />
       <QuickActions />
-      <DueVaccines contactFor={contactFor} vetName={user.name} />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <DueVaccines patientInfo={patientInfo} vetName={user.name} />
+        <PatientsBySpecies />
+      </div>
       <PatientsPreview guardians={guardians} />
     </div>
   )
