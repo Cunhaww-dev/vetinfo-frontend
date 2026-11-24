@@ -64,20 +64,6 @@ const Cover = ({ species }: { species: string }) => {
   )
 }
 
-// O recorte embaixo da foto: a borda do card sobe em curva e abraça a foto
-const Notch = () => (
-  <svg
-    viewBox="0 0 144 40"
-    className="text-card absolute -top-8 left-1/2 h-10 w-36 -translate-x-1/2"
-    aria-hidden="true"
-  >
-    <path
-      d="M0 40V32c16 0 25-3 34-13C43 8 55 0 72 0s29 8 38 19c9 10 18 13 34 13v8Z"
-      fill="currentColor"
-    />
-  </svg>
-)
-
 // O card do paciente. O card inteiro abre a ficha. O menu (⋮) fica por cima do link.
 export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
   const facts = [
@@ -94,10 +80,10 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
       <Cover species={patient.species.name} />
 
       <div className="relative flex flex-col items-center px-5 pb-4 text-center">
-        <Notch />
+        {/* A borda grossa da cor do card faz o banner parecer contornar a foto */}
         <PatientAvatar
           patient={patient}
-          className="relative -mt-8 size-16 rounded-full"
+          className="ring-card relative -mt-9 size-16 rounded-full ring-[6px]"
           iconClassName="size-7"
         />
         <h3 className="mt-2 max-w-full truncate font-bold">
