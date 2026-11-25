@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import type { Catalog, Guardian } from '@/types/models'
 import { usePatients } from '../hooks'
 import { PatientCard } from './patient-card'
+import { PatientRow } from './patient-row'
 
 // O catálogo e os tutores vêm da rota: uma feature não importa a outra
 interface PatientListProps {
@@ -116,7 +117,17 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
         </p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* No celular, linhas compactas. Do tablet para cima, os cards. */}
+          <ul className="bg-card shadow-card divide-y rounded-2xl sm:hidden">
+            {paged.items.map((patient) => (
+              <PatientRow
+                key={patient.id}
+                patient={patient}
+                guardianName={guardianName(patient.guardianId)}
+              />
+            ))}
+          </ul>
+          <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
             {paged.items.map((patient) => (
               <PatientCard
                 key={patient.id}
