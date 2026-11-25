@@ -112,10 +112,12 @@ export const DueVaccines = ({ patientInfo, vetName }: DueVaccinesProps) => {
         )}
       </div>
 
+      {/* A linha de baixo é uma sombra por dentro: a aba ativa fica em cima
+          dela sem passar da caixa, e não aparece rolagem vertical */}
       <div
         role="tablist"
         aria-label="Filtrar vacinas"
-        className="mt-4 flex gap-6 overflow-x-auto border-b px-5 md:px-6"
+        className="mt-4 flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden px-5 shadow-[inset_0_-1px_0_var(--color-border)] md:px-6"
       >
         {TABS.map(({ value, label, tone }) => {
           const count = due.filter((item) => inTab(value, item)).length
@@ -131,7 +133,7 @@ export const DueVaccines = ({ patientInfo, vetName }: DueVaccinesProps) => {
                 setExpanded(false)
               }}
               className={cn(
-                'focus-visible:ring-ring/50 -mb-px flex shrink-0 items-center gap-2 border-b-2 pb-3 text-sm font-semibold outline-none focus-visible:ring-3',
+                'focus-visible:ring-ring/50 flex shrink-0 items-center gap-2 border-b-2 pb-3 text-sm font-semibold outline-none focus-visible:ring-3',
                 active
                   ? 'border-foreground text-foreground'
                   : 'text-muted-foreground hover:text-foreground border-transparent',
