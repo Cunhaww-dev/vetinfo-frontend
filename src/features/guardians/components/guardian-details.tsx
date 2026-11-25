@@ -32,7 +32,8 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
             {guardian.name}
           </h1>
         </div>
-        <div className="flex gap-2">
+        {/* No celular, os botões ganham uma linha só deles e o título não é cortado */}
+        <div className="flex w-full justify-end gap-2 sm:w-auto">
           <Button
             variant="ghost"
             size="icon"

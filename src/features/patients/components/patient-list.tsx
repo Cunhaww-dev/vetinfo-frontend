@@ -77,8 +77,9 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
             className="pl-10"
           />
         </div>
+        {/* No celular, as espécies rolam para o lado em vez de ocupar a tela */}
         <div
-          className="flex flex-wrap gap-2"
+          className="-mx-4 flex w-[calc(100%+2rem)] [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0"
           role="group"
           aria-label="Filtrar por espécie"
         >
