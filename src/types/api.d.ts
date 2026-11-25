@@ -680,6 +680,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/consents/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pacientes com consentimento ativo
+         * @description Os ids dos pacientes do usuário que têm consentimento ativo do **tutor atual**. É a lista que pode ir num código para estudo.
+         */
+        get: operations["listConsentedPatients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/consents/{consentId}/revoke": {
         parameters: {
             query?: never;
@@ -1337,6 +1357,9 @@ export interface components {
             notes: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        ConsentedPatients: {
+            patientIds: string[];
         };
         Share: {
             /**
@@ -3918,6 +3941,35 @@ export interface operations {
             };
             /** @description Paciente sem tutor (PATIENT_WITHOUT_GUARDIAN) ou data no futuro (INVALID_CONSENT_DATE) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listConsentedPatients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os ids dos pacientes liberados para estudo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentedPatients"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

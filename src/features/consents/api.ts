@@ -11,6 +11,10 @@ export interface ConsentInput {
 export const listConsents = (patientId: string) =>
   api<GuardianConsent[]>(`/patients/${patientId}/consents`)
 
+// Os pacientes com consentimento ativo do tutor atual: os que podem ir para estudo
+export const listConsentedPatients = () =>
+  api<{ patientIds: string[] }>('/consents/active')
+
 export const createConsent = (patientId: string, input: ConsentInput) =>
   api<GuardianConsent>(`/patients/${patientId}/consents`, {
     method: 'POST',

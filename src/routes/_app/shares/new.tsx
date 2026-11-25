@@ -2,6 +2,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
+import {
+  consentedPatientsQuery,
+  useConsentedPatients,
+} from '@/features/consents/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { patientsQuery, usePatients } from '@/features/patients/hooks'
 import { ShareForm } from '@/features/shares/components/share-form'
@@ -22,6 +26,7 @@ export const Route = createFileRoute('/_app/shares/new')({
     Promise.all([
       queryClient.fetchQuery(patientsQuery),
       queryClient.fetchQuery(guardiansQuery),
+      queryClient.fetchQuery(consentedPatientsQuery),
     ]),
   head: () => pageTitle('Novo código'),
   component: NewSharePage,
@@ -33,6 +38,7 @@ function NewSharePage() {
   const createShare = useCreateShare()
   const patients = usePatients()
   const guardians = useGuardians()
+  const consentedIds = useConsentedPatients()
   useBreadcrumb([
     { label: 'Compartilhamentos', to: '/shares' },
     { label: 'Novo código' },
@@ -47,6 +53,7 @@ function NewSharePage() {
       <ShareForm
         patients={patients}
         guardians={guardians}
+        consentedIds={consentedIds}
         patientId={patientId}
         isPending={createShare.isPending}
         error={createShare.error}

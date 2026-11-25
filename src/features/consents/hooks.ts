@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query'
 import {
   createConsent,
+  listConsentedPatients,
   listConsents,
   revokeConsent,
   type ConsentInput,
@@ -16,6 +17,16 @@ export const consentsQuery = (patientId: string) =>
     queryKey: ['consents', { patientId }],
     queryFn: () => listConsents(patientId),
   })
+
+// A chave começa com 'consents': registrar ou revogar já atualiza esta lista
+export const consentedPatientsQuery = queryOptions({
+  queryKey: ['consents', 'active'],
+  queryFn: listConsentedPatients,
+  select: ({ patientIds }) => patientIds,
+})
+
+export const useConsentedPatients = () =>
+  useSuspenseQuery(consentedPatientsQuery).data
 
 export const useConsents = (patientId: string) =>
   useSuspenseQuery(consentsQuery(patientId)).data

@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
 import { GraduationCap, Loader2, UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Combobox } from '@/components/combobox'
@@ -80,6 +82,8 @@ const TYPE_OPTIONS: {
 interface ShareFormProps {
   patients: Patient[]
   guardians: Guardian[]
+  // Os pacientes com consentimento ativo: só eles podem ir para estudo
+  consentedIds: string[]
   // Quem abre pela ficha do paciente já chega com ele marcado
   patientId?: string
   isPending: boolean
@@ -91,6 +95,7 @@ interface ShareFormProps {
 export const ShareForm = ({
   patients,
   guardians,
+  consentedIds,
   patientId,
   isPending,
   error,
@@ -98,6 +103,8 @@ export const ShareForm = ({
   onCancel,
 }: ShareFormProps) => {
   const start = patients.find(({ id }) => id === patientId)
+  const [showBlocked, setShowBlocked] = useState(false)
+  const consented = new Set(consentedIds)
   const {
     register,
     control,
@@ -121,11 +128,20 @@ export const ShareForm = ({
   const guardianId = watch('guardianId')
   const patientIds = watch('patientIds')
 
-  // Tutor: só os animais dele. Estudo: os que têm tutor (o consentimento é dele).
+  // Tutor: só os animais dele. Estudo: só os liberados pelo tutor.
+  // O switch mostra os outros, travados, para o vet saber quem falta liberar.
+  const canShare = (patient: Patient, as: ShareType) =>
+    as === 'guardian'
+      ? patient.guardianId === guardianId
+      : consented.has(patient.id)
   const options =
     type === 'guardian'
-      ? patients.filter((patient) => patient.guardianId === guardianId)
-      : patients.filter((patient) => patient.guardianId)
+      ? patients.filter((patient) => canShare(patient, 'guardian'))
+      : patients.filter((patient) => consented.has(patient.id))
+  const blocked =
+    type === 'third_party'
+      ? patients.filter((patient) => !consented.has(patient.id))
+      : []
 
   const changeType = (next: ShareType) => {
     setValue('type', next)
@@ -134,11 +150,7 @@ export const ShareForm = ({
       'patientIds',
       patientIds.filter((id) =>
         patients.some(
-          (patient) =>
-            patient.id === id &&
-            (next === 'guardian'
-              ? patient.guardianId === guardianId
-              : patient.guardianId),
+          (patient) => patient.id === id && canShare(patient, next),
         ),
       ),
     )
@@ -256,7 +268,7 @@ export const ShareForm = ({
           <p className="text-muted-foreground text-sm">
             {type === 'guardian'
               ? 'Este tutor ainda não tem pacientes.'
-              : 'Nenhum paciente com tutor. O estudo pede o consentimento do tutor.'}
+              : 'Nenhum paciente liberado para estudo. Registre o consentimento do tutor na aba "Consentimento" da ficha.'}
           </p>
         ) : (
           <ul
@@ -289,11 +301,72 @@ export const ShareForm = ({
             {errors.patientIds.message}
           </p>
         )}
-        {type === 'third_party' && (
-          <p className="text-muted-foreground mt-3 text-xs">
-            Cada paciente precisa do consentimento do tutor atual (aba
-            "Consentimento" da ficha).
-          </p>
+        {blocked.length > 0 && (
+          <div className="mt-4 border-t border-dashed pt-4">
+            <label className="flex cursor-pointer items-center gap-3 text-sm">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showBlocked}
+                onClick={() => setShowBlocked((value) => !value)}
+                className={cn(
+                  'focus-visible:ring-ring/50 relative h-6 w-10 shrink-0 rounded-full transition-colors outline-none focus-visible:ring-3',
+                  showBlocked ? 'bg-brand-500' : 'bg-input',
+                )}
+              >
+                <span
+                  className={cn(
+                    'absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform',
+                    showBlocked && 'translate-x-4',
+                  )}
+                />
+              </button>
+              <span>
+                Ver os pacientes sem consentimento{' '}
+                <span className="text-muted-foreground">
+                  ({blocked.length})
+                </span>
+              </span>
+            </label>
+            {showBlocked && (
+              <ul
+                className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                aria-label="Pacientes sem consentimento"
+              >
+                {blocked.map((patient) => (
+                  <li
+                    key={patient.id}
+                    className="bg-muted/50 flex items-center gap-3 rounded-xl border border-dashed px-3 py-2"
+                  >
+                    <SpeciesIcon
+                      species={patient.species.name}
+                      className="text-muted-foreground size-4 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-muted-foreground block truncate text-sm font-semibold">
+                        {patient.name}
+                      </span>
+                      {/* Sem tutor não tem quem assine: não adianta mandar para a aba */}
+                      {patient.guardianId ? (
+                        <Link
+                          to="/patients/$patientId"
+                          params={{ patientId: patient.id }}
+                          search={{ tab: 'consent' }}
+                          className="text-brand-600 text-xs font-semibold hover:underline"
+                        >
+                          Registrar consentimento
+                        </Link>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">
+                          Sem tutor
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </section>
 
