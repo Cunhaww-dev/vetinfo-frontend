@@ -24,6 +24,8 @@ const MESSAGES: Record<string, string> = {
     'Este tutor ainda tem pacientes. Apague os pacientes ou troque o tutor deles antes.',
   INVALID_BIRTH_DATE: 'A data de nascimento não pode estar no futuro.',
   VISIT_NOT_FOUND: 'Atendimento não encontrado.',
+  VACCINATION_VISIT_WITHOUT_VACCINE:
+    'Adicione pelo menos 1 vacina antes de finalizar a vacinação.',
   INVALID_VISIT_DATE: 'A data do atendimento não pode estar no futuro.',
   VISIT_BEFORE_BIRTH:
     'A data do atendimento não pode ser antes do nascimento do paciente.',

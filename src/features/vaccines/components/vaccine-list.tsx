@@ -19,6 +19,8 @@ interface VaccineListProps {
   visitDate?: string
   title: string
   emptyText: string
+  // false = sem o botão "Registrar vacina" (a página já tem o form)
+  canAdd?: boolean
 }
 
 // A carteira de vacinas (ficha do paciente) e as vacinas do atendimento
@@ -30,6 +32,7 @@ export const VaccineList = ({
   visitDate,
   title,
   emptyText,
+  canAdd = true,
 }: VaccineListProps) => {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Vaccine>()
@@ -52,10 +55,12 @@ export const VaccineList = ({
             </span>
           )}
         </h2>
-        <Button variant="outline" size="sm" onClick={() => openForm()}>
-          <Plus />
-          Registrar vacina
-        </Button>
+        {canAdd && (
+          <Button variant="outline" size="sm" onClick={() => openForm()}>
+            <Plus />
+            Registrar vacina
+          </Button>
+        )}
       </div>
 
       {vaccines.length === 0 ? (

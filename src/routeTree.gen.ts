@@ -31,6 +31,7 @@ import { Route as AppVisitsVisitIdIndexRouteImport } from './routes/_app/visits/
 import { Route as AppVisitsVisitIdEditRouteImport } from './routes/_app/visits/$visitId/edit'
 import { Route as AppVisitsVisitIdPrescriptionRouteImport } from './routes/_app/visits/$visitId/prescription'
 import { Route as AppVisitsVisitIdSoapRouteImport } from './routes/_app/visits/$visitId/soap'
+import { Route as AppVisitsVisitIdVaccinationRouteImport } from './routes/_app/visits/$visitId/vaccination'
 import { Route as AppPatientsPatientIdVisitsNewRouteImport } from './routes/_app/patients/$patientId/visits/new'
 
 const AppRoute = AppRouteImport.update({
@@ -147,6 +148,12 @@ const AppVisitsVisitIdSoapRoute = AppVisitsVisitIdSoapRouteImport.update({
   path: '/visits/$visitId/soap',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVisitsVisitIdVaccinationRoute =
+  AppVisitsVisitIdVaccinationRouteImport.update({
+    id: '/visits/$visitId/vaccination',
+    path: '/visits/$visitId/vaccination',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppPatientsPatientIdVisitsNewRoute =
   AppPatientsPatientIdVisitsNewRouteImport.update({
     id: '/patients/$patientId/visits/new',
@@ -173,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/visits/$visitId/prescription': typeof AppVisitsVisitIdPrescriptionRoute
   '/visits/$visitId/soap': typeof AppVisitsVisitIdSoapRoute
+  '/visits/$visitId/vaccination': typeof AppVisitsVisitIdVaccinationRoute
   '/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
   '/patients/$patientId/': typeof AppPatientsPatientIdIndexRoute
   '/visits/$visitId/': typeof AppVisitsVisitIdIndexRoute
@@ -197,6 +205,7 @@ export interface FileRoutesByTo {
   '/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/visits/$visitId/prescription': typeof AppVisitsVisitIdPrescriptionRoute
   '/visits/$visitId/soap': typeof AppVisitsVisitIdSoapRoute
+  '/visits/$visitId/vaccination': typeof AppVisitsVisitIdVaccinationRoute
   '/guardians/$guardianId': typeof AppGuardiansGuardianIdIndexRoute
   '/patients/$patientId': typeof AppPatientsPatientIdIndexRoute
   '/visits/$visitId': typeof AppVisitsVisitIdIndexRoute
@@ -223,6 +232,7 @@ export interface FileRoutesById {
   '/_app/visits/$visitId/edit': typeof AppVisitsVisitIdEditRoute
   '/_app/visits/$visitId/prescription': typeof AppVisitsVisitIdPrescriptionRoute
   '/_app/visits/$visitId/soap': typeof AppVisitsVisitIdSoapRoute
+  '/_app/visits/$visitId/vaccination': typeof AppVisitsVisitIdVaccinationRoute
   '/_app/guardians/$guardianId/': typeof AppGuardiansGuardianIdIndexRoute
   '/_app/patients/$patientId/': typeof AppPatientsPatientIdIndexRoute
   '/_app/visits/$visitId/': typeof AppVisitsVisitIdIndexRoute
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/visits/$visitId/edit'
     | '/visits/$visitId/prescription'
     | '/visits/$visitId/soap'
+    | '/visits/$visitId/vaccination'
     | '/guardians/$guardianId/'
     | '/patients/$patientId/'
     | '/visits/$visitId/'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/visits/$visitId/edit'
     | '/visits/$visitId/prescription'
     | '/visits/$visitId/soap'
+    | '/visits/$visitId/vaccination'
     | '/guardians/$guardianId'
     | '/patients/$patientId'
     | '/visits/$visitId'
@@ -298,6 +310,7 @@ export interface FileRouteTypes {
     | '/_app/visits/$visitId/edit'
     | '/_app/visits/$visitId/prescription'
     | '/_app/visits/$visitId/soap'
+    | '/_app/visits/$visitId/vaccination'
     | '/_app/guardians/$guardianId/'
     | '/_app/patients/$patientId/'
     | '/_app/visits/$visitId/'
@@ -468,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVisitsVisitIdSoapRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/visits/$visitId/vaccination': {
+      id: '/_app/visits/$visitId/vaccination'
+      path: '/visits/$visitId/vaccination'
+      fullPath: '/visits/$visitId/vaccination'
+      preLoaderRoute: typeof AppVisitsVisitIdVaccinationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/patients/$patientId/visits/new': {
       id: '/_app/patients/$patientId/visits/new'
       path: '/patients/$patientId/visits/new'
@@ -493,6 +513,7 @@ interface AppRouteChildren {
   AppVisitsVisitIdEditRoute: typeof AppVisitsVisitIdEditRoute
   AppVisitsVisitIdPrescriptionRoute: typeof AppVisitsVisitIdPrescriptionRoute
   AppVisitsVisitIdSoapRoute: typeof AppVisitsVisitIdSoapRoute
+  AppVisitsVisitIdVaccinationRoute: typeof AppVisitsVisitIdVaccinationRoute
   AppGuardiansGuardianIdIndexRoute: typeof AppGuardiansGuardianIdIndexRoute
   AppPatientsPatientIdIndexRoute: typeof AppPatientsPatientIdIndexRoute
   AppVisitsVisitIdIndexRoute: typeof AppVisitsVisitIdIndexRoute
@@ -514,6 +535,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppVisitsVisitIdEditRoute: AppVisitsVisitIdEditRoute,
   AppVisitsVisitIdPrescriptionRoute: AppVisitsVisitIdPrescriptionRoute,
   AppVisitsVisitIdSoapRoute: AppVisitsVisitIdSoapRoute,
+  AppVisitsVisitIdVaccinationRoute: AppVisitsVisitIdVaccinationRoute,
   AppGuardiansGuardianIdIndexRoute: AppGuardiansGuardianIdIndexRoute,
   AppPatientsPatientIdIndexRoute: AppPatientsPatientIdIndexRoute,
   AppVisitsVisitIdIndexRoute: AppVisitsVisitIdIndexRoute,
