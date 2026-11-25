@@ -29,12 +29,14 @@ interface DueVaccinesProps {
 
 type Tab = 'all' | 'overdue' | 'week'
 
-const TABS: { value: Tab; label: string; tone: string }[] = [
+// short: o nome no celular, onde as 3 abas precisam caber sem rolar
+const TABS: { value: Tab; label: string; short?: string; tone: string }[] = [
   { value: 'all', label: 'Todas', tone: 'bg-foreground text-background' },
   { value: 'overdue', label: 'Atrasadas', tone: 'bg-error-light text-error' },
   {
     value: 'week',
     label: 'Nesta semana',
+    short: 'Semana',
     tone: 'bg-warning-light text-warning-dark',
   },
 ]
@@ -117,9 +119,9 @@ export const DueVaccines = ({ patientInfo, vetName }: DueVaccinesProps) => {
       <div
         role="tablist"
         aria-label="Filtrar vacinas"
-        className="mt-4 flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden px-5 shadow-[inset_0_-1px_0_var(--color-border)] md:px-6"
+        className="mt-4 flex [scrollbar-width:none] gap-5 overflow-x-auto overflow-y-hidden px-5 shadow-[inset_0_-1px_0_var(--color-border)] sm:gap-6 md:px-6"
       >
-        {TABS.map(({ value, label, tone }) => {
+        {TABS.map(({ value, label, short, tone }) => {
           const count = due.filter((item) => inTab(value, item)).length
           const active = tab === value
           return (
@@ -139,7 +141,14 @@ export const DueVaccines = ({ patientInfo, vetName }: DueVaccinesProps) => {
                   : 'text-muted-foreground hover:text-foreground border-transparent',
               )}
             >
-              {label}
+              {short ? (
+                <>
+                  <span className="sm:hidden">{short}</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </>
+              ) : (
+                label
+              )}
               <span
                 className={cn(
                   'rounded-md px-1.5 py-px text-xs font-bold',
