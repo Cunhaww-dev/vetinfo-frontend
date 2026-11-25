@@ -83,7 +83,8 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
     <div className="flex flex-col gap-5">
       <section className="from-brand-500 to-brand-600 relative flex flex-wrap items-center gap-6 overflow-hidden rounded-3xl bg-linear-135 p-6 text-white md:p-8">
         <div className="absolute -top-20 -right-20 size-64 rounded-full bg-white/8" />
-        <div className="relative min-w-0 flex-1">
+        {/* No celular, o texto ocupa a linha toda e o QR Code desce para baixo */}
+        <div className="relative w-full min-w-0 sm:w-auto sm:flex-1">
           <div className="relative flex flex-wrap items-center gap-2 text-sm text-white/85">
             {share.type === 'guardian' ? (
               <UserRound className="size-4" />
@@ -101,7 +102,7 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
             </span>
           </div>
           <p
-            className={`relative mt-3 font-mono text-4xl font-extrabold tracking-[0.12em] md:text-5xl ${usable ? '' : 'line-through opacity-60'}`}
+            className={`relative mt-3 font-mono text-[32px] font-extrabold tracking-[0.12em] whitespace-nowrap sm:text-4xl md:text-5xl ${usable ? '' : 'line-through opacity-60'}`}
             aria-label={`Código ${share.code.split('').join(' ')}`}
           >
             {formatCode(share.code)}
