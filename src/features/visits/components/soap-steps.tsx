@@ -17,35 +17,28 @@ interface SoapStepsProps {
   onStepChange: (step: Step) => void
 }
 
-// O topo: as 4 letras em linha. Preenchida = verde cheio, atual = contorno.
-// Dá para pular para qualquer etapa.
-const Progress = ({
-  visit,
-  step,
-  onStepChange,
-}: Omit<SoapStepsProps, 'onStepChange'> & {
-  onStepChange: (step: Step) => void
-}) => (
-  <ol className="flex items-start" aria-label="Etapas do SOAP">
+// O topo: as 4 letras em linha, pequenas. Preenchida = verde cheio,
+// atual = contorno verde com o nome ao lado. Dá para pular para qualquer etapa.
+const Progress = ({ visit, step, onStepChange }: SoapStepsProps) => (
+  <ol className="flex items-center" aria-label="Etapas do SOAP">
     {SOAP_FIELDS.map(({ name, letter, label }, index) => {
       const filled = Boolean(visit.soap[name])
       const current = name === step
       return (
-        <li key={name} className="flex flex-1 items-start last:flex-none">
+        <li key={name} className="flex flex-1 items-center last:flex-none">
           <button
             type="button"
             onClick={() => onStepChange(name)}
             aria-current={current ? 'step' : undefined}
             aria-label={`${label}${filled ? ', preenchido' : ''}`}
-            className="group focus-visible:ring-ring/50 flex flex-col items-center gap-1.5 rounded-lg outline-none focus-visible:ring-3"
+            className="focus-visible:ring-ring/50 flex items-center gap-2 rounded-full outline-none focus-visible:ring-3"
           >
             <span
               className={cn(
-                'flex size-10 items-center justify-center rounded-full border-2 text-base font-extrabold transition-colors',
+                'flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold transition-colors',
                 filled
                   ? 'border-brand-500 bg-brand-500 text-white'
                   : 'text-muted-foreground border-border bg-card',
-                current && 'ring-brand-200 ring-4',
                 current && !filled && 'border-brand-500 text-brand-600',
               )}
             >
@@ -53,9 +46,9 @@ const Progress = ({
             </span>
             <span
               className={cn(
-                'text-xs font-semibold',
+                'text-[13px] font-semibold',
                 current ? 'text-foreground' : 'text-muted-foreground',
-                !current && 'hidden sm:block',
+                !current && 'hidden md:inline',
               )}
             >
               {label}
@@ -65,7 +58,7 @@ const Progress = ({
             <span
               aria-hidden="true"
               className={cn(
-                'mx-2 mt-5 h-0.5 flex-1 rounded-full',
+                'mx-2 h-0.5 min-w-3 flex-1 rounded-full',
                 filled ? 'bg-brand-500' : 'bg-border',
               )}
             />
@@ -125,7 +118,7 @@ export const SoapSteps = ({ visit, step, onStepChange }: SoapStepsProps) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="bg-card shadow-card rounded-2xl px-5 py-4 md:px-6">
+      <div className="bg-card shadow-card rounded-2xl px-4 py-3 md:px-5">
         <Progress visit={visit} step={step} onStepChange={onStepChange} />
       </div>
 
