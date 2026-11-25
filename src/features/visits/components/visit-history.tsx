@@ -44,7 +44,10 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
             </span>
           )}
         </h2>
-        {visits.length > 0 && newVisitButton}
+        {/* No celular, o botão flutuante da ficha já faz isso */}
+        {visits.length > 0 && (
+          <div className="hidden md:block">{newVisitButton}</div>
+        )}
       </div>
 
       {visits.length === 0 ? (
