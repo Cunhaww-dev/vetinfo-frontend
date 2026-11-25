@@ -289,7 +289,7 @@ export const VisitForm = ({
           <TypeSwitch field={register('type')} />
           <p className="text-muted-foreground text-[13px]">
             {type === 'vaccination'
-              ? 'Sem SOAP. Depois de salvar, registre as vacinas.'
+              ? 'Sinais vitais agora. Depois: vacinas, fotos e anexos.'
               : 'Sinais vitais e o S agora. O resto do SOAP vem em etapas.'}{' '}
             O tipo não muda depois de salvo.
           </p>

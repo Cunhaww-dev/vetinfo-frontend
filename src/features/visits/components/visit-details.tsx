@@ -91,38 +91,52 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
             <p className="font-bold">Atendimento em andamento</p>
             <p className="text-muted-foreground text-[13px]">
               {isVaccination
-                ? 'Registre as vacinas aplicadas e finalize.'
+                ? 'Continue as etapas da vacinação para finalizar.'
                 : 'Continue o SOAP de onde parou, ou finalize se já terminou.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant={isVaccination ? 'default' : 'outline'}
-              disabled={finish.isPending}
-              onClick={() =>
-                finish.mutate(undefined, {
-                  onSuccess: () => toast.success('Atendimento finalizado'),
-                })
-              }
-            >
-              {finish.isPending ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <Check />
-              )}
-              Finalizar
-            </Button>
-            {!isVaccination && (
+            {isVaccination ? (
+              // A vacinação só finaliza na revisão, depois de ter 1 vacina
               <Button asChild>
                 <Link
-                  to="/visits/$visitId/soap"
+                  to="/visits/$visitId/vaccination"
                   params={{ visitId }}
-                  search={{ step: firstEmptyStep(visit.soap) }}
+                  search={{ step: 'vaccines' }}
                 >
-                  Continuar atendimento
+                  Continuar vacinação
                   <ArrowRight />
                 </Link>
               </Button>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={finish.isPending}
+                  onClick={() =>
+                    finish.mutate(undefined, {
+                      onSuccess: () => toast.success('Atendimento finalizado'),
+                    })
+                  }
+                >
+                  {finish.isPending ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Check />
+                  )}
+                  Finalizar
+                </Button>
+                <Button asChild>
+                  <Link
+                    to="/visits/$visitId/soap"
+                    params={{ visitId }}
+                    search={{ step: firstEmptyStep(visit.soap) }}
+                  >
+                    Continuar atendimento
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              </>
             )}
           </div>
           {finish.error && (

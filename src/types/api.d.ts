@@ -380,7 +380,7 @@ export interface paths {
         put?: never;
         /**
          * Finaliza um atendimento
-         * @description Marca o atendimento como finalizado, com a data de agora. Finalizar de novo não é erro: a data continua a da primeira vez. Depois de finalizado, o atendimento ainda pode ser editado.
+         * @description Marca o atendimento como finalizado, com a data de agora. Finalizar de novo não é erro: a data continua a da primeira vez. Depois de finalizado, o atendimento ainda pode ser editado. A vacinação só finaliza com pelo menos 1 vacina.
          */
         post: operations["finishVisit"];
         delete?: never;
@@ -2841,6 +2841,15 @@ export interface operations {
             };
             /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Vacinação sem nenhuma vacina (VACCINATION_VISIT_WITHOUT_VACCINE) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
