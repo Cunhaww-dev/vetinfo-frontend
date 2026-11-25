@@ -67,7 +67,8 @@ export const PatientsBySpecies = () => {
         <div className="relative" style={{ width: SIZE, height: SIZE }}>
           <svg
             viewBox={`0 0 ${SIZE} ${SIZE}`}
-            className="-rotate-90"
+            // A fatia com hover engorda e passa da borda: sem isso, o SVG corta
+            className="-rotate-90 overflow-visible"
             role="img"
             aria-label={counts
               .map(({ label, count }) => `${label}: ${count}`)
