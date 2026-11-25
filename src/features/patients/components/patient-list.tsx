@@ -3,9 +3,11 @@ import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
+import { Pagination } from '@/components/pagination'
 import { Button } from '@/components/ui/button'
 import { SpeciesIcon } from '@/components/species-icon'
 import { Input } from '@/components/ui/input'
+import { useClientPagination } from '@/hooks/use-client-pagination'
 import { normalizeText } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Catalog, Guardian } from '@/types/models'
@@ -23,6 +25,20 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
   const [search, setSearch] = useState('')
   // null = todas as espécies
   const [speciesId, setSpeciesId] = useState<string | null>(null)
+
+  const guardianNames = new Map(guardians.map((g) => [g.id, g.name]))
+  const guardianName = (guardianId: string | null) =>
+    guardianId ? (guardianNames.get(guardianId) ?? null) : null
+
+  // A busca acha o paciente pelo nome dele ou pelo nome do tutor
+  const term = normalizeText(search.trim())
+  const filtered = patients.filter((patient) => {
+    if (speciesId && patient.species.id !== speciesId) return false
+    const names = `${patient.name} ${guardianName(patient.guardianId) ?? ''}`
+    return normalizeText(names).includes(term)
+  })
+
+  const paged = useClientPagination(filtered, `${term}|${speciesId}`)
 
   if (patients.length === 0)
     return (
@@ -42,18 +58,6 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
         />
       </div>
     )
-
-  const guardianNames = new Map(guardians.map((g) => [g.id, g.name]))
-  const guardianName = (guardianId: string | null) =>
-    guardianId ? (guardianNames.get(guardianId) ?? null) : null
-
-  // A busca acha o paciente pelo nome dele ou pelo nome do tutor
-  const term = normalizeText(search.trim())
-  const filtered = patients.filter((patient) => {
-    if (speciesId && patient.species.id !== speciesId) return false
-    const names = `${patient.name} ${guardianName(patient.guardianId) ?? ''}`
-    return normalizeText(names).includes(term)
-  })
 
   const chipClass = (active: boolean) =>
     cn(
@@ -110,15 +114,18 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
           Nenhum paciente encontrado com esse filtro.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((patient) => (
-            <PatientCard
-              key={patient.id}
-              patient={patient}
-              guardianName={guardianName(patient.guardianId)}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paged.items.map((patient) => (
+              <PatientCard
+                key={patient.id}
+                patient={patient}
+                guardianName={guardianName(patient.guardianId)}
+              />
+            ))}
+          </div>
+          <Pagination {...paged} />
+        </>
       )}
     </div>
   )

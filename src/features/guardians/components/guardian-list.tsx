@@ -3,8 +3,10 @@ import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyGuardians } from '@/components/illustrations/empty-illustrations'
+import { Pagination } from '@/components/pagination'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useClientPagination } from '@/hooks/use-client-pagination'
 import { normalizeText } from '@/lib/format'
 import { useGuardians } from '../hooks'
 import { GuardianCard } from './guardian-card'
@@ -12,6 +14,11 @@ import { GuardianCard } from './guardian-card'
 export const GuardianList = () => {
   const guardians = useGuardians()
   const [search, setSearch] = useState('')
+  // A lista já está no cache. Filtrar aqui evita uma chamada por letra.
+  const filtered = guardians.filter((guardian) =>
+    normalizeText(guardian.name).includes(normalizeText(search.trim())),
+  )
+  const paged = useClientPagination(filtered, search.trim())
 
   if (guardians.length === 0)
     return (
@@ -32,11 +39,6 @@ export const GuardianList = () => {
       </div>
     )
 
-  // A lista é pequena e já está no cache. Filtrar aqui evita uma chamada por letra.
-  const filtered = guardians.filter((guardian) =>
-    normalizeText(guardian.name).includes(normalizeText(search.trim())),
-  )
-
   return (
     <div className="flex flex-col gap-5">
       <div className="relative max-w-sm">
@@ -56,11 +58,14 @@ export const GuardianList = () => {
           Nenhum tutor com “{search.trim()}”.
         </p>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((guardian) => (
-            <GuardianCard key={guardian.id} guardian={guardian} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {paged.items.map((guardian) => (
+              <GuardianCard key={guardian.id} guardian={guardian} />
+            ))}
+          </div>
+          <Pagination {...paged} />
+        </>
       )}
     </div>
   )
