@@ -4,6 +4,13 @@
 @import '@fontsource-variable/public-sans';
 
 /*
+  O VetInfo ainda não tem tema escuro. Sem esta linha, o dark: dos componentes
+  do shadcn liga quando o sistema do usuário está escuro, e só alguns campos
+  ficam cinza (parecem desativados). Agora o dark: só vale com a classe .dark.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
   Tokens do Design System do VetInfo (nota "Design System" no vault).
   O shadcn lê as variáveis do :root. O Tailwind lê o @theme.
 */
