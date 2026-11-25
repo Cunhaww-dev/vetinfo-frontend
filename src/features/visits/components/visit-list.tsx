@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, SlidersHorizontal, X } from 'lucide-react'
+import { useState } from 'react'
 import { DatePicker } from '@/components/date-picker'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
@@ -63,6 +64,16 @@ export const VisitList = ({
   )
 
   // Todo filtro novo volta para a página 1
+  // Quantos filtros estão ligados. O período (de/até) conta como 1.
+  const activeCount = [
+    filters.speciesId,
+    filters.type,
+    filters.status,
+    filters.from || filters.to,
+  ].filter(Boolean).length
+  // No celular, os filtros ficam recolhidos e a lista aparece logo
+  const [filtersOpen, setFiltersOpen] = useState(false)
+
   const change = (next: Partial<Omit<VisitListFilters, 'page' | 'pageSize'>>) =>
     onFiltersChange({ ...filters, ...next, page: 1 })
 
@@ -84,121 +95,156 @@ export const VisitList = ({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5">
-        {/* No celular, as espécies rolam para o lado em vez de ocupar a tela */}
-        <div
-          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0"
-          role="group"
-          aria-label="Filtrar por espécie"
+      <div className="bg-card shadow-card rounded-2xl md:p-5">
+        <button
+          type="button"
+          className="flex w-full items-center gap-2 px-5 py-3.5 text-sm font-semibold md:hidden"
+          aria-expanded={filtersOpen}
+          aria-controls="visit-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
         >
-          <button
-            type="button"
-            className={chipClass(!filters.speciesId)}
-            aria-pressed={!filters.speciesId}
-            onClick={() => change({ speciesId: undefined })}
-          >
-            Todas as espécies
-          </button>
-          {species.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={chipClass(filters.speciesId === item.id)}
-              aria-pressed={filters.speciesId === item.id}
-              onClick={() => change({ speciesId: item.id })}
-            >
-              <SpeciesIcon species={item.name} className="size-4" />
-              {item.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
-            <span className="text-sm leading-none font-medium" id="visits-type">
-              Tipo
+          <SlidersHorizontal className="text-muted-foreground size-4" />
+          Filtros
+          {activeCount > 0 && (
+            <span className="bg-brand-500 flex size-5 items-center justify-center rounded-full text-[11px] font-bold text-white">
+              {activeCount}
             </span>
-            <div
-              className="flex gap-2"
-              role="group"
-              aria-labelledby="visits-type"
-            >
-              {TYPES.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  className={chipClass(filters.type === item.value)}
-                  aria-pressed={filters.type === item.value}
-                  onClick={() => change({ type: item.value })}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex w-full flex-col gap-1.5 sm:w-auto">
-            <span
-              className="text-sm leading-none font-medium"
-              id="visits-status"
-            >
-              Status
-            </span>
-            <div
-              className="flex gap-2"
-              role="group"
-              aria-labelledby="visits-status"
-            >
-              {STATUSES.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  className={chipClass(filters.status === item.value)}
-                  aria-pressed={filters.status === item.value}
-                  onClick={() => change({ status: item.value })}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
-            <Label htmlFor="visits-from">De</Label>
-            <DatePicker
-              id="visits-from"
-              value={filters.from ?? ''}
-              onChange={(value) => change({ from: value || undefined })}
-              max={filters.to}
-              clearable
-            />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
-            <Label htmlFor="visits-to">Até</Label>
-            <DatePicker
-              id="visits-to"
-              value={filters.to ?? ''}
-              onChange={(value) => change({ to: value || undefined })}
-              clearable
-            />
-          </div>
-          {hasFilters && (
-            <Button
-              variant="ghost"
-              onClick={() =>
-                onFiltersChange({
-                  speciesId: undefined,
-                  type: undefined,
-                  status: undefined,
-                  from: undefined,
-                  to: undefined,
-                  page: 1,
-                  pageSize: filters.pageSize,
-                })
-              }
-            >
-              <X />
-              Limpar filtros
-            </Button>
           )}
+          <ChevronDown
+            className={cn(
+              'text-muted-foreground ml-auto size-4 transition-transform',
+              filtersOpen && 'rotate-180',
+            )}
+          />
+        </button>
+        <div
+          id="visit-filters"
+          className={cn(
+            'flex flex-col gap-4 max-md:px-5 max-md:pb-5',
+            !filtersOpen && 'max-md:hidden',
+          )}
+        >
+          {/* No celular, as espécies rolam para o lado em vez de ocupar a tela */}
+          <div
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0"
+            role="group"
+            aria-label="Filtrar por espécie"
+          >
+            <button
+              type="button"
+              className={chipClass(!filters.speciesId)}
+              aria-pressed={!filters.speciesId}
+              onClick={() => change({ speciesId: undefined })}
+            >
+              Todas as espécies
+            </button>
+            {species.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={chipClass(filters.speciesId === item.id)}
+                aria-pressed={filters.speciesId === item.id}
+                onClick={() => change({ speciesId: item.id })}
+              >
+                <SpeciesIcon species={item.name} className="size-4" />
+                {item.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
+              <span
+                className="text-sm leading-none font-medium"
+                id="visits-type"
+              >
+                Tipo
+              </span>
+              <div
+                className="flex gap-2"
+                role="group"
+                aria-labelledby="visits-type"
+              >
+                {TYPES.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={chipClass(filters.type === item.value)}
+                    aria-pressed={filters.type === item.value}
+                    onClick={() => change({ type: item.value })}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex w-full flex-col gap-1.5 sm:w-auto">
+              <span
+                className="text-sm leading-none font-medium"
+                id="visits-status"
+              >
+                Status
+              </span>
+              <div
+                className="flex gap-2"
+                role="group"
+                aria-labelledby="visits-status"
+              >
+                {STATUSES.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={chipClass(filters.status === item.value)}
+                    aria-pressed={filters.status === item.value}
+                    onClick={() => change({ status: item.value })}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {/* O período fica junto: "De" e "Até" nunca se separam */}
+            <div className="flex w-full gap-3 sm:w-auto">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
+                <Label htmlFor="visits-from">De</Label>
+                <DatePicker
+                  id="visits-from"
+                  value={filters.from ?? ''}
+                  onChange={(value) => change({ from: value || undefined })}
+                  max={filters.to}
+                  clearable
+                />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-48 sm:flex-none">
+                <Label htmlFor="visits-to">Até</Label>
+                <DatePicker
+                  id="visits-to"
+                  value={filters.to ?? ''}
+                  onChange={(value) => change({ to: value || undefined })}
+                  clearable
+                />
+              </div>
+            </div>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  onFiltersChange({
+                    speciesId: undefined,
+                    type: undefined,
+                    status: undefined,
+                    from: undefined,
+                    to: undefined,
+                    page: 1,
+                    pageSize: filters.pageSize,
+                  })
+                }
+              >
+                <X />
+                Limpar filtros
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
