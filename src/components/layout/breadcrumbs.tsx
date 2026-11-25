@@ -18,20 +18,12 @@ export const HeaderBreadcrumb = () => {
       <BreadcrumbList className="flex-nowrap">
         {items.map((item, index) => {
           const isLast = index === items.length - 1
-          // No celular só cabem os 2 últimos passos
-          const hideOnMobile =
-            index < items.length - 2 && 'hidden md:inline-flex'
+          // No celular só aparece a página atual. O botão de voltar faz o resto.
+          const hideOnMobile = !isLast && 'hidden md:inline-flex'
           return (
             <Fragment key={`${item.label}-${index}`}>
               {index > 0 && (
-                // No celular, só o separador entre os 2 últimos aparece
-                <BreadcrumbSeparator
-                  className={
-                    index < items.length - 1
-                      ? 'hidden md:inline-flex'
-                      : undefined
-                  }
-                />
+                <BreadcrumbSeparator className="hidden md:inline-flex" />
               )}
               <BreadcrumbItem className={hideOnMobile || 'min-w-0'}>
                 {isLast || !item.to ? (
