@@ -300,7 +300,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um atendimento
-         * @description Todos os campos são opcionais. Sem `type`, é consulta. A vacinação não aceita SOAP: as vacinas e as observações dela vão pela rota de vacinas, com o `visitId`. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
+         * @description Todos os campos são opcionais. Sem `type`, é consulta. A vacinação não aceita SOAP: as vacinas e as observações dela vão pela rota de vacinas, com o `visitId`. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,001 a 2000 kg (1 g a 2 t), temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
          */
         post: operations["registerVisit"];
         delete?: never;
@@ -674,6 +674,26 @@ export interface paths {
          * @description O veterinário registra que o tutor atual do paciente aceitou o termo de compartilhamento para estudo. Sem `acceptedAt`, vale agora. Só um consentimento ativo por tutor e paciente.
          */
         post: operations["registerConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/consents/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pacientes com consentimento ativo
+         * @description Os ids dos pacientes do usuário que têm consentimento ativo do **tutor atual**. É a lista que pode ir num código para estudo.
+         */
+        get: operations["listConsentedPatients"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1337,6 +1357,9 @@ export interface components {
             notes: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        ConsentedPatients: {
+            patientIds: string[];
         };
         Share: {
             /**
@@ -3916,6 +3939,35 @@ export interface operations {
             };
             /** @description Paciente sem tutor (PATIENT_WITHOUT_GUARDIAN) ou data no futuro (INVALID_CONSENT_DATE) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listConsentedPatients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os ids dos pacientes liberados para estudo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentedPatients"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
