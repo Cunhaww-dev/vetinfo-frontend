@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Syringe } from 'lucide-react'
+import { Loader2, Plus, Syringe } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -27,7 +27,7 @@ import type { VaccineInput } from '../api'
 import { useCreateVaccine, useUpdateVaccine } from '../hooks'
 import { addDaysIso } from '../next-dose'
 
-// Sugestões no campo do nome. O vet pode digitar qualquer outra.
+// Atalhos no campo do nome. O vet pode digitar qualquer outra.
 const COMMON_VACCINES = [
   'V8',
   'V10',
@@ -134,15 +134,20 @@ interface VaccineFormProps extends Omit<
   'open' | 'onOpenChange'
 > {
   onDone: () => void
+  // Na página, sem dialog: sem o cabeçalho, e o cancelar é opcional
+  inline?: boolean
+  onCancel?: () => void
 }
 
-const VaccineForm = ({
+export const VaccineForm = ({
   patientId,
   birthDate,
   visitId,
   defaultDate,
   vaccine,
   onDone,
+  inline = false,
+  onCancel,
 }: VaccineFormProps) => {
   const create = useCreateVaccine(patientId, visitId ?? null)
   const update = useUpdateVaccine(vaccine?.id ?? '')
@@ -153,11 +158,14 @@ const VaccineForm = ({
     handleSubmit,
     setValue,
     getValues,
+    watch,
     formState: { errors },
   } = useForm<VaccineValues>({
     resolver: zodResolver(vaccineSchemaFor(birthDate)),
     defaultValues: toFormValues(vaccine, defaultDate),
   })
+
+  const name = watch('name')
 
   const setNextDose = (days: number) => {
     const appliedAt = getValues('appliedAt')
@@ -180,19 +188,21 @@ const VaccineForm = ({
         }),
       )}
     >
-      <DialogHeader>
-        <div className="bg-purple-light text-purple mb-1 flex size-11 items-center justify-center rounded-xl">
-          <Syringe className="size-5" />
-        </div>
-        <DialogTitle className="text-lg font-bold">
-          {vaccine ? 'Editar vacina' : 'Registrar vacina'}
-        </DialogTitle>
-        <DialogDescription>
-          {visitId
-            ? 'A vacina fica neste atendimento e na carteira do paciente.'
-            : 'Use para vacinas antigas, de antes do VetInfo ou de outra clínica.'}
-        </DialogDescription>
-      </DialogHeader>
+      {!inline && (
+        <DialogHeader>
+          <div className="bg-purple-light text-purple mb-1 flex size-11 items-center justify-center rounded-xl">
+            <Syringe className="size-5" />
+          </div>
+          <DialogTitle className="text-lg font-bold">
+            {vaccine ? 'Editar vacina' : 'Registrar vacina'}
+          </DialogTitle>
+          <DialogDescription>
+            {visitId
+              ? 'A vacina fica neste atendimento e na carteira do paciente.'
+              : 'Use para vacinas antigas, de antes do VetInfo ou de outra clínica.'}
+          </DialogDescription>
+        </DialogHeader>
+      )}
 
       <FormField
         label="Vacina"
@@ -202,17 +212,25 @@ const VaccineForm = ({
       >
         <Input
           id="vaccine-name"
-          list="vaccine-suggestions"
-          placeholder="V10"
+          placeholder="Digite ou escolha abaixo"
           autoComplete="off"
           aria-invalid={!!errors.name}
           {...register('name')}
         />
-        <datalist id="vaccine-suggestions">
-          {COMMON_VACCINES.map((name) => (
-            <option key={name} value={name} />
+        <div className="flex flex-wrap gap-1.5">
+          {COMMON_VACCINES.map((common) => (
+            <Button
+              key={common}
+              type="button"
+              variant={name === common ? 'default' : 'secondary'}
+              size="xs"
+              aria-pressed={name === common}
+              onClick={() => setValue('name', common, { shouldValidate: true })}
+            >
+              {common}
+            </Button>
           ))}
-        </datalist>
+        </div>
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -308,15 +326,33 @@ const VaccineForm = ({
         </p>
       )}
 
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onDone}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending && <Loader2 className="animate-spin" />}
-          {vaccine ? 'Salvar alterações' : 'Registrar'}
-        </Button>
-      </DialogFooter>
+      {inline ? (
+        <div className="flex flex-wrap justify-end gap-3">
+          {onCancel && (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancelar
+            </Button>
+          )}
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <Plus />
+            )}
+            Adicionar vacina
+          </Button>
+        </div>
+      ) : (
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onCancel ?? onDone}>
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending && <Loader2 className="animate-spin" />}
+            {vaccine ? 'Salvar alterações' : 'Registrar'}
+          </Button>
+        </DialogFooter>
+      )}
     </form>
   )
 }
