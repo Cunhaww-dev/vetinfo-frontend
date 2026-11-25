@@ -31,9 +31,10 @@ function AppLayout() {
         <AppSidebar />
         {/* O SidebarInset já é o <main> da página */}
         <SidebarInset className="bg-background">
-          {/* Esquerda: voltar e o caminho. Direita, como no Minimals: busca,
+          {/* Mesma cor da sidebar, com a borda embaixo alinhada à dela: o topo
+              fica separado do conteúdo. Esquerda: voltar e o caminho. Direita: busca,
               avisos e a conta. O botão da sidebar fica dentro dela. */}
-          <header className="bg-background/80 sticky top-0 z-10 flex h-16 items-center gap-2 px-4 backdrop-blur-md md:px-6 print:hidden">
+          <header className="bg-sidebar/90 border-sidebar-border sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-4 backdrop-blur-md md:px-6 print:hidden">
             <BackButton />
             <div className="min-w-0 flex-1">
               <HeaderBreadcrumb />
