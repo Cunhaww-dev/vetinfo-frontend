@@ -1,16 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { Eye, MoreVertical, Pencil, User } from 'lucide-react'
+import { User } from 'lucide-react'
 import { SpeciesIcon } from '@/components/species-icon'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { formatAge } from '@/lib/format'
 import type { Patient } from '@/types/models'
 import { SEX_LABELS } from '../labels'
+import { PatientActions } from './patient-actions'
 import { PatientAvatar } from './patient-avatar'
 
 interface PatientCardProps {
@@ -88,35 +82,10 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
         ))}
       </dl>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Ações de ${patient.name}`}
-            className="absolute top-2 right-2 z-10 size-10 text-white hover:bg-white/20 hover:text-white md:size-8"
-          >
-            <MoreVertical />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild>
-            <Link to="/patients/$patientId" params={{ patientId: patient.id }}>
-              <Eye />
-              Ver ficha
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link
-              to="/patients/$patientId/edit"
-              params={{ patientId: patient.id }}
-            >
-              <Pencil />
-              Editar
-            </Link>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <PatientActions
+        patient={patient}
+        className="absolute top-2 right-2 z-10 text-white hover:bg-white/20 hover:text-white"
+      />
     </article>
   )
 }

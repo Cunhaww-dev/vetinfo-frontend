@@ -63,17 +63,23 @@ export const PatientsPreview = ({ guardians }: PatientsPreviewProps) => {
           />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        // No celular, um carrossel: o card seguinte aparece pela metade e
+        // mostra que dá para arrastar. Do tablet para cima, a grade.
+        <div className="-mx-4 flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {newestFirst.slice(0, PREVIEW_SIZE).map((patient) => (
-            <PatientCard
+            <div
               key={patient.id}
-              patient={patient}
-              guardianName={
-                patient.guardianId
-                  ? (guardianNames.get(patient.guardianId) ?? null)
-                  : null
-              }
-            />
+              className="w-[78%] shrink-0 snap-start scroll-ml-4 sm:w-auto"
+            >
+              <PatientCard
+                patient={patient}
+                guardianName={
+                  patient.guardianId
+                    ? (guardianNames.get(patient.guardianId) ?? null)
+                    : null
+                }
+              />
+            </div>
           ))}
         </div>
       )}

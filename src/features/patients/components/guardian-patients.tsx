@@ -5,6 +5,7 @@ import { EmptyPatients } from '@/components/illustrations/empty-illustrations'
 import { Button } from '@/components/ui/button'
 import { useGuardianPatients } from '../hooks'
 import { PatientCard } from './patient-card'
+import { PatientRow } from './patient-row'
 
 interface GuardianPatientsProps {
   guardianId: string
@@ -47,11 +48,19 @@ export const GuardianPatients = ({ guardianId }: GuardianPatientsProps) => {
           />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {patients.map((patient) => (
-            <PatientCard key={patient.id} patient={patient} />
-          ))}
-        </div>
+        <>
+          {/* No celular, linhas compactas. Do tablet para cima, os cards. */}
+          <ul className="bg-card shadow-card divide-y rounded-2xl sm:hidden">
+            {patients.map((patient) => (
+              <PatientRow key={patient.id} patient={patient} />
+            ))}
+          </ul>
+          <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+            {patients.map((patient) => (
+              <PatientCard key={patient.id} patient={patient} />
+            ))}
+          </div>
+        </>
       )}
     </section>
   )
