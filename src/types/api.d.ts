@@ -300,7 +300,7 @@ export interface paths {
         put?: never;
         /**
          * Cria um atendimento
-         * @description Todos os campos são opcionais. Sem `type`, é consulta. A vacinação não aceita SOAP: as vacinas e as observações dela vão pela rota de vacinas, com o `visitId`. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,01 a 2000 kg, temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
+         * @description Todos os campos são opcionais. Sem `type`, é consulta. A vacinação não aceita SOAP: as vacinas e as observações dela vão pela rota de vacinas, com o `visitId`. Sem `visitedAt`, vale a hora atual. Faixas: peso 0,001 a 2000 kg (1 g a 2 t), temperatura 25 a 45 °C, FC 1 a 400, FR 1 a 200. O escore corporal segue a escala da espécie (`species.bodyConditionScale`): 1 a 9 com inteiros, ou 1 a 5 com passo de 0,5.
          */
         post: operations["registerVisit"];
         delete?: never;
@@ -1065,7 +1065,7 @@ export interface components {
             total: number;
             /** @example 1 */
             page: number;
-            /** @example 20 */
+            /** @example 10 */
             pageSize: number;
         };
         VisitSummary: {
@@ -2724,8 +2724,10 @@ export interface operations {
                 from?: string;
                 /** @description Atendidos até esta data e hora */
                 to?: string;
-                /** @description A página, a partir de 1. Cada página tem 20 itens */
+                /** @description A página, a partir de 1 */
                 page?: number;
+                /** @description Itens por página: 10, 20, 30, 40, 50 */
+                pageSize?: number;
             };
             header?: never;
             path?: never;

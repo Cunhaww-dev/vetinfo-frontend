@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 import { DatePicker } from '@/components/date-picker'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import type { Species, Visit } from '@/types/models'
 import { toVisitFilters, type VisitListFilters } from '../filters'
 import { useVisitSearch } from '../hooks'
+import { Pagination } from '@/components/pagination'
 
 // As espécies vêm da rota: uma feature não importa a outra
 interface VisitListProps {
@@ -53,7 +54,6 @@ export const VisitList = ({
   const { items, total, page, pageSize } = useVisitSearch(
     toVisitFilters(filters),
   )
-  const pages = Math.max(1, Math.ceil(total / pageSize))
   const hasFilters = Boolean(
     filters.speciesId ||
     filters.type ||
@@ -63,7 +63,7 @@ export const VisitList = ({
   )
 
   // Todo filtro novo volta para a página 1
-  const change = (next: Partial<Omit<VisitListFilters, 'page'>>) =>
+  const change = (next: Partial<Omit<VisitListFilters, 'page' | 'pageSize'>>) =>
     onFiltersChange({ ...filters, ...next, page: 1 })
 
   if (total === 0 && !hasFilters)
@@ -191,6 +191,7 @@ export const VisitList = ({
                   from: undefined,
                   to: undefined,
                   page: 1,
+                  pageSize: filters.pageSize,
                 })
               }
             >
@@ -262,32 +263,15 @@ export const VisitList = ({
             ))}
           </ul>
 
-          {pages > 1 && (
-            <nav
-              className="flex items-center justify-between gap-3"
-              aria-label="Páginas"
-            >
-              <Button
-                variant="outline"
-                disabled={page <= 1}
-                onClick={() => onFiltersChange({ ...filters, page: page - 1 })}
-              >
-                <ChevronLeft />
-                Anterior
-              </Button>
-              <span className="text-muted-foreground text-sm">
-                Página {page} de {pages}
-              </span>
-              <Button
-                variant="outline"
-                disabled={page >= pages}
-                onClick={() => onFiltersChange({ ...filters, page: page + 1 })}
-              >
-                Próxima
-                <ChevronRight />
-              </Button>
-            </nav>
-          )}
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={(next) => onFiltersChange({ ...filters, page: next })}
+            onPageSizeChange={(size) =>
+              onFiltersChange({ ...filters, pageSize: size, page: 1 })
+            }
+          />
         </>
       )}
     </div>
