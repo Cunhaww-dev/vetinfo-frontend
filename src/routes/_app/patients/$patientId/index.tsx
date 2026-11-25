@@ -21,6 +21,7 @@ import { patientMedicationsQuery } from '@/features/medications/hooks'
 import { PatientDetails } from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
+import { NewVisitFab } from '@/features/visits/components/new-visit-fab'
 import { WeightChart } from '@/features/visits/components/weight-chart'
 import { patientVisitsQuery } from '@/features/visits/hooks'
 import { PatientVaccines } from '@/features/vaccines/components/patient-vaccines'
@@ -76,7 +77,9 @@ function PatientPage() {
     })
 
   return (
-    <div className="animate-fade-up">
+    // pb-16 no celular: o fim da página não fica embaixo do botão flutuante
+    <div className="animate-fade-up pb-16 md:pb-0">
+      <NewVisitFab patientId={patientId} />
       <PatientDetails patientId={patientId} guardians={guardians} />
       <div className="mt-5">
         <WeightChart patientId={patientId} />
