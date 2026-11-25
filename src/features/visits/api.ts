@@ -42,10 +42,14 @@ export interface VisitFilters {
   from?: string
   to?: string
   page: number
+  pageSize: number
 }
 
 export const searchVisits = (filters: VisitFilters) => {
-  const params = new URLSearchParams({ page: String(filters.page) })
+  const params = new URLSearchParams({
+    page: String(filters.page),
+    pageSize: String(filters.pageSize),
+  })
   if (filters.speciesId) params.set('speciesId', filters.speciesId)
   if (filters.type) params.set('type', filters.type)
   if (filters.status) params.set('status', filters.status)

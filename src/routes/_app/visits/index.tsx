@@ -9,6 +9,7 @@ import {
 } from '@/features/visits/filters'
 import { visitSearchQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
+import { DEFAULT_PAGE_SIZE, isPageSize } from '@/lib/pagination'
 
 const isDate = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
@@ -29,6 +30,9 @@ export const Route = createFileRoute('/_app/visits/')({
     from: isDate(search.from) ? search.from : undefined,
     to: isDate(search.to) ? search.to : undefined,
     page: Math.max(1, Number(search.page) || 1),
+    pageSize: isPageSize(search.pageSize)
+      ? Number(search.pageSize)
+      : DEFAULT_PAGE_SIZE,
   }),
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
