@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { Eye, MoreVertical, Pencil, User } from 'lucide-react'
-import { useId } from 'react'
 import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,51 +19,24 @@ interface PatientCardProps {
   guardianName?: string | null
 }
 
-// O banner: um degradê verde da marca com a silhueta da espécie, bem clara
-const Cover = ({ species }: { species: string }) => {
-  const gradientId = useId()
-  return (
-    <div className="relative h-20 overflow-hidden">
-      <svg
-        className="absolute inset-0 size-full"
-        preserveAspectRatio="none"
-        viewBox="0 0 320 80"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--color-brand-500)" />
-            <stop offset="1" stopColor="var(--color-brand-600)" />
-          </linearGradient>
-        </defs>
-        <rect width="320" height="80" fill={`url(#${gradientId})`} />
-        {/* Duas ondas claras, só para o fundo não ficar chapado */}
-        <path
-          d="M0 58c60-22 110 10 170-6s100-34 150-18v46H0Z"
-          fill="white"
-          opacity="0.08"
-        />
-        <path
-          d="M0 70c70-14 130 8 200-4s90-20 120-12v26H0Z"
-          fill="white"
-          opacity="0.08"
-        />
-      </svg>
-      <SpeciesIcon
-        species={species}
-        strokeWidth={1.5}
-        className="absolute -top-3 right-8 size-24 rotate-12 text-white/20"
-      />
-      <SpeciesIcon
-        species={species}
-        strokeWidth={1.5}
-        className="absolute top-6 left-4 size-10 -rotate-12 text-white/10"
-      />
-    </div>
-  )
-}
+// O banner: um degradê verde reto, com a silhueta da espécie bem clara
+const Cover = ({ species }: { species: string }) => (
+  <div className="from-brand-500 to-brand-600 relative h-20 overflow-hidden bg-linear-to-br">
+    <SpeciesIcon
+      species={species}
+      strokeWidth={1.5}
+      className="absolute -top-3 right-8 size-24 rotate-12 text-white/20"
+    />
+    <SpeciesIcon
+      species={species}
+      strokeWidth={1.5}
+      className="absolute top-6 left-4 size-10 -rotate-12 text-white/10"
+    />
+  </div>
+)
 
-// O card do paciente. O card inteiro abre a ficha. O menu (⋮) fica por cima do link.
+// O card do paciente. No computador, o card inteiro abre a ficha. No celular,
+// um toque sem querer abriria a ficha ao rolar a lista: lá só o menu (⋮) abre.
 export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
   const facts = [
     { label: 'Idade', value: formatAge(patient.birthDate) },
@@ -76,10 +48,10 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
   ]
 
   return (
-    <article className="bg-card shadow-card hover:shadow-hover relative overflow-hidden rounded-2xl transition-[box-shadow,translate] has-[a:hover]:-translate-y-0.5">
+    <article className="bg-card shadow-card md:hover:shadow-hover relative overflow-hidden rounded-2xl transition-[box-shadow,translate] md:has-[a:hover]:-translate-y-0.5">
       <Cover species={patient.species.name} />
 
-      <div className="relative flex flex-col items-center px-5 pb-4 text-center">
+      <div className="flex flex-col items-center px-5 pb-4 text-center">
         {/* A borda grossa da cor do card faz o banner parecer contornar a foto */}
         <PatientAvatar
           patient={patient}
@@ -87,11 +59,11 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
           iconClassName="size-7"
         />
         <h3 className="mt-2 max-w-full truncate font-bold">
-          {/* O link cobre o card todo (::after) */}
+          {/* No computador, o link cobre o card todo (::after) */}
           <Link
             to="/patients/$patientId"
             params={{ patientId: patient.id }}
-            className="focus-visible:after:ring-ring/50 outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3"
+            className="focus-visible:after:ring-ring/50 outline-none focus-visible:after:ring-3 max-md:pointer-events-none md:after:absolute md:after:inset-0 md:after:rounded-2xl"
           >
             {patient.name}
           </Link>
@@ -122,7 +94,7 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
             variant="ghost"
             size="icon"
             aria-label={`Ações de ${patient.name}`}
-            className="absolute top-2 right-2 z-10 size-8 text-white hover:bg-white/20 hover:text-white"
+            className="absolute top-2 right-2 z-10 size-10 text-white hover:bg-white/20 hover:text-white md:size-8"
           >
             <MoreVertical />
           </Button>
