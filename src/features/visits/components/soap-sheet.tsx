@@ -9,6 +9,9 @@ const sheetStyle = {
     'linear-gradient(to right, transparent 39px, var(--color-brand-200) 39px, var(--color-brand-200) 41px, transparent 41px)',
     'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, color-mix(in oklab, var(--color-border) 55%, transparent) 31px, color-mix(in oklab, var(--color-border) 55%, transparent) 32px)',
   ].join(', '),
+  // As linhas descem junto com o respiro do topo (pt-4), para o texto
+  // continuar em cima delas
+  backgroundPosition: '0 0, 0 16px',
   backgroundAttachment: 'local',
 }
 
@@ -56,7 +59,7 @@ export const SoapSheet = ({
       id={id}
       placeholder={field.placeholder}
       spellCheck
-      className="placeholder:text-muted-foreground/70 block [field-sizing:content] w-full resize-none bg-transparent py-0 pr-5 pl-[52px] text-[15px] leading-8 outline-none md:pr-6"
+      className="placeholder:text-muted-foreground/70 block [field-sizing:content] w-full resize-none bg-transparent pt-4 pr-5 pb-6 pl-14 text-[15px] leading-8 outline-none md:pr-8"
       style={{ ...sheetStyle, minHeight }}
       {...props}
     />
