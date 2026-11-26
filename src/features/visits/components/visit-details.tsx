@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
@@ -61,15 +62,17 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
         </div>
         {/* No celular, os botões ganham uma linha só deles e o título não é cortado */}
         <div className="flex w-full justify-end gap-2 sm:w-auto">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Apagar o atendimento"
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => setConfirmOpen(true)}
-          >
-            <Trash2 />
-          </Button>
+          <Hint label="Apagar atendimento">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Apagar o atendimento"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => setConfirmOpen(true)}
+            >
+              <Trash2 />
+            </Button>
+          </Hint>
           <Button variant="outline" asChild>
             <Link to="/visits/$visitId/edit" params={{ visitId }}>
               <Pencil />

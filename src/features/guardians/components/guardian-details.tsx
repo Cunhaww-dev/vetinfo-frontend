@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Cake, IdCard, Mail, MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -34,15 +35,17 @@ export const GuardianDetails = ({ guardianId }: GuardianDetailsProps) => {
         </div>
         {/* No celular, os botões ganham uma linha só deles e o título não é cortado */}
         <div className="flex w-full justify-end gap-2 sm:w-auto">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Apagar o tutor"
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => setConfirmOpen(true)}
-          >
-            <Trash2 />
-          </Button>
+          <Hint label="Apagar tutor">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Apagar o tutor"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={() => setConfirmOpen(true)}
+            >
+              <Trash2 />
+            </Button>
+          </Hint>
           <Button variant="outline" asChild>
             <Link to="/guardians/$guardianId/edit" params={{ guardianId }}>
               <Pencil />

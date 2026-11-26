@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { Link } from '@tanstack/react-router'
 import { CalendarRange, Pencil, Repeat, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -72,25 +73,29 @@ export const MedicationItem = ({
     </div>
     <div className="flex shrink-0 gap-1">
       {onDelete && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Apagar ${medication.name}`}
-          className="text-muted-foreground hover:text-destructive"
-          onClick={onDelete}
-        >
-          <Trash2 />
-        </Button>
+        <Hint label="Apagar">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Apagar ${medication.name}`}
+            className="text-muted-foreground hover:text-destructive"
+            onClick={onDelete}
+          >
+            <Trash2 />
+          </Button>
+        </Hint>
       )}
       {onEdit && (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Editar ${medication.name}`}
-          onClick={onEdit}
-        >
-          <Pencil />
-        </Button>
+        <Hint label="Editar">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Editar ${medication.name}`}
+            onClick={onEdit}
+          >
+            <Pencil />
+          </Button>
+        </Hint>
       )}
     </div>
   </li>

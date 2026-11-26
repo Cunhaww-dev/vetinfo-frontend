@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { Link } from '@tanstack/react-router'
 import { Eye, MoreVertical, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -18,16 +19,18 @@ interface PatientActionsProps {
 // O menu (⋮) do paciente: no celular, é o único jeito de abrir a ficha
 export const PatientActions = ({ patient, className }: PatientActionsProps) => (
   <DropdownMenu>
-    <DropdownMenuTrigger asChild>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={`Ações de ${patient.name}`}
-        className={cn('size-10 md:size-8', className)}
-      >
-        <MoreVertical />
-      </Button>
-    </DropdownMenuTrigger>
+    <Hint label="Ações">
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Ações de ${patient.name}`}
+          className={cn('size-10 md:size-8', className)}
+        >
+          <MoreVertical />
+        </Button>
+      </DropdownMenuTrigger>
+    </Hint>
     <DropdownMenuContent align="end">
       <DropdownMenuItem asChild>
         <Link to="/patients/$patientId" params={{ patientId: patient.id }}>

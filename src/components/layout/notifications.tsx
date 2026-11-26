@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Bell, CheckCheck, Syringe } from 'lucide-react'
@@ -32,24 +33,26 @@ export const Notifications = () => {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="text-muted-foreground relative rounded-full"
-          aria-label={
-            count > 0 ? `Avisos: ${count} para ver` : 'Avisos: nenhum novo'
-          }
-        >
-          <Bell className="size-5" />
-          {count > 0 && (
-            <span className="bg-error absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold text-white">
-              {count > 9 ? '9+' : count}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
+      <Hint label="Avisos" side="bottom">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground relative rounded-full"
+            aria-label={
+              count > 0 ? `Avisos: ${count} para ver` : 'Avisos: nenhum novo'
+            }
+          >
+            <Bell className="size-5" />
+            {count > 0 && (
+              <span className="bg-error absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold text-white">
+                {count > 9 ? '9+' : count}
+              </span>
+            )}
+          </Button>
+        </PopoverTrigger>
+      </Hint>
       <PopoverContent align="end" className="w-[22rem] max-w-[92vw] p-0">
         <div className="border-b px-4 py-3">
           <p className="text-sm font-bold">Avisos</p>
@@ -71,7 +74,7 @@ export const Notifications = () => {
                   params={{ patientId: item.patient.id }}
                   search={{ tab: 'vaccines' }}
                   onClick={() => setOpen(false)}
-                  className="hover:bg-muted flex items-start gap-3 px-4 py-2.5 transition-colors"
+                  className="hover:bg-muted active:bg-brand-50 flex items-start gap-3 px-4 py-2.5 transition-colors"
                 >
                   <span className="bg-purple-light text-purple mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg">
                     <Syringe className="size-4" />

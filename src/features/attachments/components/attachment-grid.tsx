@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { Link } from '@tanstack/react-router'
 import { FileText, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -37,15 +38,17 @@ export const AttachmentGrid = ({
             className="group/attachment bg-card shadow-card hover:shadow-hover relative flex flex-col overflow-hidden rounded-2xl transition-shadow"
           >
             {/* Aparece no hover (e sempre no toque, onde não tem hover) */}
-            <Button
-              variant="secondary"
-              size="icon-sm"
-              aria-label={`Apagar ${attachment.fileName}`}
-              className="bg-card/90 text-muted-foreground hover:text-destructive absolute top-2 right-2 z-10 backdrop-blur focus-visible:opacity-100 md:opacity-0 md:group-hover/attachment:opacity-100"
-              onClick={() => setDeleting(attachment)}
-            >
-              <Trash2 />
-            </Button>
+            <Hint label="Apagar arquivo">
+              <Button
+                variant="secondary"
+                size="icon-sm"
+                aria-label={`Apagar ${attachment.fileName}`}
+                className="bg-card/90 text-muted-foreground hover:text-destructive absolute top-2 right-2 z-10 backdrop-blur focus-visible:opacity-100 md:opacity-0 md:group-hover/attachment:opacity-100"
+                onClick={() => setDeleting(attachment)}
+              >
+                <Trash2 />
+              </Button>
+            </Hint>
             <a
               href={fileUrl(attachment.fileUrl)}
               target="_blank"
