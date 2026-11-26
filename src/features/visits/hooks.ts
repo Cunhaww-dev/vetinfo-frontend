@@ -39,6 +39,12 @@ export const recentPatientsQuery = queryOptions({
   queryFn: () => listRecentPatients(3),
 })
 
+// O atendimento rápido mostra mais recentes que a sidebar
+export const quickVisitRecentQuery = queryOptions({
+  queryKey: ['visits', 'recent', 6],
+  queryFn: () => listRecentPatients(6),
+})
+
 // A chave começa com 'visits': criar, editar ou apagar já atualiza a tela
 export const visitSearchQuery = (filters: VisitFilters) =>
   queryOptions({

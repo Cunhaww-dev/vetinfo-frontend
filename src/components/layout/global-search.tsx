@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate, type LinkProps } from '@tanstack/react-router'
 import {
   CornerDownLeft,
+  Stethoscope,
   Plus,
   Search,
   Share2,
@@ -32,6 +33,13 @@ const actionIcon = (Icon: LucideIcon) => (
 )
 
 const ACTIONS: Result[] = [
+  {
+    id: 'new-visit',
+    group: 'Ações',
+    title: 'Novo atendimento',
+    icon: actionIcon(Stethoscope),
+    link: { to: '/visits/new' },
+  },
   {
     id: 'new-patient',
     group: 'Ações',

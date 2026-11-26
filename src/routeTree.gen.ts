@@ -23,6 +23,7 @@ import { Route as AppSharesIndexRouteImport } from './routes/_app/shares/index'
 import { Route as AppSharesShareIdRouteImport } from './routes/_app/shares/$shareId'
 import { Route as AppSharesNewRouteImport } from './routes/_app/shares/new'
 import { Route as AppVisitsIndexRouteImport } from './routes/_app/visits/index'
+import { Route as AppVisitsNewRouteImport } from './routes/_app/visits/new'
 import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
 import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
 import { Route as AppPatientsPatientIdIndexRouteImport } from './routes/_app/patients/$patientId/index'
@@ -103,6 +104,11 @@ const AppVisitsIndexRoute = AppVisitsIndexRouteImport.update({
   path: '/visits/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppVisitsNewRoute = AppVisitsNewRouteImport.update({
+  id: '/visits/new',
+  path: '/visits/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGuardiansGuardianIdIndexRoute =
   AppGuardiansGuardianIdIndexRouteImport.update({
     id: '/guardians/$guardianId/',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
+  '/visits/new': typeof AppVisitsNewRoute
   '/guardians/': typeof AppGuardiansIndexRoute
   '/patients/': typeof AppPatientsIndexRoute
   '/shares/': typeof AppSharesIndexRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
+  '/visits/new': typeof AppVisitsNewRoute
   '/guardians': typeof AppGuardiansIndexRoute
   '/patients': typeof AppPatientsIndexRoute
   '/shares': typeof AppSharesIndexRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/_app/patients/new': typeof AppPatientsNewRoute
   '/_app/shares/$shareId': typeof AppSharesShareIdRoute
   '/_app/shares/new': typeof AppSharesNewRoute
+  '/_app/visits/new': typeof AppVisitsNewRoute
   '/_app/guardians/': typeof AppGuardiansIndexRoute
   '/_app/patients/': typeof AppPatientsIndexRoute
   '/_app/shares/': typeof AppSharesIndexRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
+    | '/visits/new'
     | '/guardians/'
     | '/patients/'
     | '/shares/'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
+    | '/visits/new'
     | '/guardians'
     | '/patients'
     | '/shares'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/_app/patients/new'
     | '/_app/shares/$shareId'
     | '/_app/shares/new'
+    | '/_app/visits/new'
     | '/_app/guardians/'
     | '/_app/patients/'
     | '/_app/shares/'
@@ -425,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVisitsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/visits/new': {
+      id: '/_app/visits/new'
+      path: '/visits/new'
+      fullPath: '/visits/new'
+      preLoaderRoute: typeof AppVisitsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/guardians/$guardianId/': {
       id: '/_app/guardians/$guardianId/'
       path: '/guardians/$guardianId'
@@ -504,6 +523,7 @@ interface AppRouteChildren {
   AppPatientsNewRoute: typeof AppPatientsNewRoute
   AppSharesShareIdRoute: typeof AppSharesShareIdRoute
   AppSharesNewRoute: typeof AppSharesNewRoute
+  AppVisitsNewRoute: typeof AppVisitsNewRoute
   AppGuardiansIndexRoute: typeof AppGuardiansIndexRoute
   AppPatientsIndexRoute: typeof AppPatientsIndexRoute
   AppSharesIndexRoute: typeof AppSharesIndexRoute
@@ -526,6 +546,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPatientsNewRoute: AppPatientsNewRoute,
   AppSharesShareIdRoute: AppSharesShareIdRoute,
   AppSharesNewRoute: AppSharesNewRoute,
+  AppVisitsNewRoute: AppVisitsNewRoute,
   AppGuardiansIndexRoute: AppGuardiansIndexRoute,
   AppPatientsIndexRoute: AppPatientsIndexRoute,
   AppSharesIndexRoute: AppSharesIndexRoute,

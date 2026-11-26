@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { PawPrint, Search, UserPlus, type LucideIcon } from 'lucide-react'
+import { PawPrint, Stethoscope, UserPlus, type LucideIcon } from 'lucide-react'
 
 interface QuickAction {
   title: string
@@ -10,7 +10,7 @@ interface QuickAction {
   tone: string
 }
 
-// O atendimento começa na tela do paciente. Por isso a 3ª ação é a busca.
+// A 3ª ação abre o atendimento rápido: escolher o paciente e começar
 const ACTIONS: QuickAction[] = [
   {
     title: 'Cadastrar paciente',
@@ -27,10 +27,10 @@ const ACTIONS: QuickAction[] = [
     tone: 'bg-info-light text-info',
   },
   {
-    title: 'Buscar paciente',
-    description: 'Abra a ficha e registre o atendimento',
-    to: '/patients',
-    icon: Search,
+    title: 'Novo atendimento',
+    description: 'Escolha o paciente e comece',
+    to: '/visits/new',
+    icon: Stethoscope,
     tone: 'bg-purple-light text-purple',
   },
 ]
