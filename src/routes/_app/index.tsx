@@ -7,6 +7,7 @@ import { PatientsBySpecies } from '@/features/patients/components/patients-by-sp
 import { PatientsPreview } from '@/features/patients/components/patients-preview'
 import { useCurrentUser } from '@/features/auth/hooks'
 import { patientsQuery, usePatients } from '@/features/patients/hooks'
+import { QuickVisitFab } from '@/features/visits/components/quick-visit-fab'
 import { DueVaccines } from '@/features/vaccines/components/due-vaccines'
 import { dueVaccinesQuery } from '@/features/vaccines/hooks'
 
@@ -41,7 +42,8 @@ function HomePage() {
   useBreadcrumb([{ label: 'Início' }])
 
   return (
-    <div className="animate-fade-up flex flex-col gap-6">
+    // pb: o botão redondo não cobre o fim da página
+    <div className="animate-fade-up flex flex-col gap-6 pb-16 md:pb-20">
       <WelcomeBanner />
       <QuickActions />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
@@ -49,6 +51,7 @@ function HomePage() {
         <PatientsBySpecies />
       </div>
       <PatientsPreview guardians={guardians} />
+      <QuickVisitFab />
     </div>
   )
 }
