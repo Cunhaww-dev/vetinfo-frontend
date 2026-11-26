@@ -21,6 +21,8 @@ interface VaccineListProps {
   emptyText: string
   // false = sem o botão "Registrar vacina" (a página já tem o form)
   canAdd?: boolean
+  // false = sem a lixeira. A vacina de um atendimento finalizado não sai.
+  canDelete?: boolean
 }
 
 // A carteira de vacinas (ficha do paciente) e as vacinas do atendimento
@@ -33,6 +35,7 @@ export const VaccineList = ({
   title,
   emptyText,
   canAdd = true,
+  canDelete = true,
 }: VaccineListProps) => {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Vaccine>()
@@ -132,15 +135,17 @@ export const VaccineList = ({
                 )}
               </div>
               <div className="flex shrink-0 gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Apagar ${vaccine.name}`}
-                  className="text-muted-foreground hover:text-destructive"
-                  onClick={() => setDeleting(vaccine)}
-                >
-                  <Trash2 />
-                </Button>
+                {canDelete && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Apagar ${vaccine.name}`}
+                    className="text-muted-foreground hover:text-destructive"
+                    onClick={() => setDeleting(vaccine)}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon-sm"
