@@ -7,6 +7,7 @@ interface VisitVaccinesProps {
   visitedAt: string
   patientId: string
   birthDate: string
+  finished: boolean
 }
 
 export const VisitVaccines = ({
@@ -14,6 +15,7 @@ export const VisitVaccines = ({
   visitedAt,
   patientId,
   birthDate,
+  finished,
 }: VisitVaccinesProps) => (
   <VaccineList
     vaccines={useVisitVaccines(visitId)}
@@ -23,5 +25,6 @@ export const VisitVaccines = ({
     visitDate={new Date(visitedAt).toLocaleDateString('sv-SE')}
     title="Vacinas aplicadas"
     emptyText="Nenhuma vacina aplicada neste atendimento."
+    canDelete={!finished}
   />
 )

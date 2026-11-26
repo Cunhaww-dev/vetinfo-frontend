@@ -50,6 +50,7 @@ function VisitPage() {
       visitedAt={visit.visitedAt}
       patientId={patientId}
       birthDate={patient.birthDate}
+      finished={Boolean(visit.finishedAt)}
     />
   )
   // Na vacinação, as vacinas vêm logo depois dos sinais vitais, e não tem medicação

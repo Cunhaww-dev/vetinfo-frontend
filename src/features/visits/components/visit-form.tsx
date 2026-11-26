@@ -76,16 +76,16 @@ const visitSchema = z.object({
 
 type VisitValues = z.infer<typeof visitSchema>
 
-// Os sinais que o atendimento novo precisa ter antes de seguir.
+// Os sinais que o atendimento precisa ter, na criação e na edição.
 // Consulta: os 4 medidos (o escore é opcional). Vacinação: o peso.
-// Na edição não vale: os atendimentos antigos podem não ter todos.
+// Se não deu para medir, o vet marca "Não aferido".
 const REQUIRED_SIGNS: Record<Visit['type'], MeasuredSign[]> = {
   consultation: ['weightKg', 'temperatureC', 'heartRate', 'respiratoryRate'],
   vaccination: ['weightKg'],
 }
 
 // O atendimento não pode ser antes do nascimento do paciente.
-const visitSchemaFor = (birthDate: string, isNew: boolean) =>
+const visitSchemaFor = (birthDate: string) =>
   visitSchema.superRefine((values, ctx) => {
     if (values.visitedAt.slice(0, 10) < birthDate)
       ctx.addIssue({
@@ -93,7 +93,6 @@ const visitSchemaFor = (birthDate: string, isNew: boolean) =>
         path: ['visitedAt'],
         message: `O paciente nasceu em ${formatDate(birthDate)}. O atendimento não pode ser antes.`,
       })
-    if (!isNew) return
     for (const name of REQUIRED_SIGNS[values.type])
       if (!values[name].trim() && !values.notMeasured.includes(name))
         ctx.addIssue({
@@ -131,7 +130,12 @@ const toFormValues = (now: string, visit?: Visit): VisitValues => ({
   respiratoryRate: numberText(visit?.vitalSigns.respiratoryRate),
   bodyConditionScore: visit?.vitalSigns.bodyConditionScore?.toString() ?? '',
   subjective: '',
-  notMeasured: [],
+  // Na edição, o sinal obrigatório sem valor já vem como "Não aferido"
+  notMeasured: visit
+    ? REQUIRED_SIGNS[visit.type].filter(
+        (name) => visit.vitalSigns[name] == null,
+      )
+    : [],
 })
 
 // O campo de hora não tem segundos. Se a pessoa não mexeu na data:
@@ -153,6 +157,10 @@ const toScore = (value: string, visit?: Visit) => {
   return score
 }
 
+// "Não aferido" vence o número: o campo pode ter um valor de antes
+const measured = (values: VisitValues, name: MeasuredSign) =>
+  values.notMeasured.includes(name) ? null : parseDecimal(values[name])
+
 // O tipo só vai na criação. Do SOAP, só o S da consulta nova passa por aqui:
 // o resto tem as etapas dele.
 const toInput = (
@@ -163,10 +171,10 @@ const toInput = (
   type: visit ? undefined : values.type,
   visitedAt: toVisitedAt(values.visitedAt, now, visit),
   vitalSigns: {
-    weightKg: parseDecimal(values.weightKg),
-    temperatureC: parseDecimal(values.temperatureC),
-    heartRate: parseDecimal(values.heartRate),
-    respiratoryRate: parseDecimal(values.respiratoryRate),
+    weightKg: measured(values, 'weightKg'),
+    temperatureC: measured(values, 'temperatureC'),
+    heartRate: measured(values, 'heartRate'),
+    respiratoryRate: measured(values, 'respiratoryRate'),
     bodyConditionScore: toScore(values.bodyConditionScore, visit),
   },
   soap:
@@ -231,7 +239,7 @@ export const VisitForm = ({
   // A hora de abrir a tela: valor inicial e limite do campo de data
   const [now] = useState(() => toDateTimeInput(new Date()))
   // O nascimento não muda com a tela aberta, então o schema é criado uma vez
-  const [schema] = useState(() => visitSchemaFor(birthDate, !visit))
+  const [schema] = useState(() => visitSchemaFor(birthDate))
   const {
     register,
     control,
@@ -259,7 +267,7 @@ export const VisitForm = ({
   const scale = visit?.vitalSigns.bodyConditionScale ?? speciesScale
   const max = scaleMax(scale)
 
-  const required = visit ? [] : REQUIRED_SIGNS[type]
+  const required = REQUIRED_SIGNS[type]
   const notMeasured = watch('notMeasured')
 
   // Copia os últimos sinais para os campos. Quem decide é a pessoa:
@@ -380,21 +388,19 @@ export const VisitForm = ({
                       </span>
                     )}
                   </div>
-                  {!visit && (
-                    <label className="text-muted-foreground flex w-fit cursor-pointer items-center gap-1.5 text-xs">
-                      <input
-                        type="checkbox"
-                        value={name}
-                        className="accent-brand-500 size-3.5"
-                        {...register('notMeasured', {
-                          onChange: (event) => {
-                            if (event.target.checked) setValue(name, '')
-                          },
-                        })}
-                      />
-                      Não aferido
-                    </label>
-                  )}
+                  <label className="text-muted-foreground flex w-fit cursor-pointer items-center gap-1.5 text-xs">
+                    <input
+                      type="checkbox"
+                      value={name}
+                      className="accent-brand-500 size-3.5"
+                      {...register('notMeasured')}
+                      // Marcar limpa o valor de antes
+                      onClick={(event) => {
+                        if (event.currentTarget.checked) setValue(name, '')
+                      }}
+                    />
+                    Não aferido
+                  </label>
                 </FormField>
               )
             })}
