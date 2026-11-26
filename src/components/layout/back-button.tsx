@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import {
   useCanGoBack,
   useLocation,
@@ -27,16 +28,17 @@ export const BackButton = () => {
   }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      onClick={goBack}
-      aria-label="Voltar"
-      title="Voltar"
-      className="text-muted-foreground"
-    >
-      <ArrowLeft />
-    </Button>
+    <Hint label="Voltar" side="bottom">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        onClick={goBack}
+        aria-label="Voltar"
+        className="text-muted-foreground"
+      >
+        <ArrowLeft />
+      </Button>
+    </Hint>
   )
 }

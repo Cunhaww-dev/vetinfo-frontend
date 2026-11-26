@@ -42,7 +42,7 @@ export const PatientCard = ({ patient, guardianName }: PatientCardProps) => {
   ]
 
   return (
-    <article className="bg-card shadow-card md:hover:shadow-hover relative overflow-hidden rounded-2xl transition-[box-shadow,translate] md:has-[a:hover]:-translate-y-0.5">
+    <article className="bg-card shadow-card md:hover:shadow-hover relative overflow-hidden rounded-2xl transition-[box-shadow,translate,scale] md:has-[a:active]:scale-[0.98] md:has-[a:hover]:-translate-y-0.5">
       <Cover species={patient.species.name} />
 
       <div className="flex flex-col items-center px-5 pb-4 text-center">

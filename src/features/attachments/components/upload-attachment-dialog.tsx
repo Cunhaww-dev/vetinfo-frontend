@@ -1,3 +1,4 @@
+import { Hint } from '@/components/hint'
 import { FileUp, Loader2, Paperclip, X } from 'lucide-react'
 import { useId, useState, type DragEvent } from 'react'
 import { toast } from 'sonner'
@@ -127,18 +128,20 @@ const UploadForm = ({
                 {formatSize(file.size)}
               </p>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Trocar o arquivo"
-              onClick={() => {
-                setFile(undefined)
-                setErrors((current) => ({ ...current, file: undefined }))
-              }}
-            >
-              <X />
-            </Button>
+            <Hint label="Trocar arquivo">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Trocar o arquivo"
+                onClick={() => {
+                  setFile(undefined)
+                  setErrors((current) => ({ ...current, file: undefined }))
+                }}
+              >
+                <X />
+              </Button>
+            </Hint>
           </div>
         ) : (
           <label

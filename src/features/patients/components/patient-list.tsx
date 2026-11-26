@@ -62,7 +62,7 @@ export const PatientList = ({ catalog, guardians }: PatientListProps) => {
 
   const chipClass = (active: boolean) =>
     cn(
-      'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors',
+      'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-[color,background-color,border-color,scale] active:scale-95',
       active
         ? 'border-brand-500 bg-brand-100 text-brand-600'
         : 'bg-card text-muted-foreground hover:bg-muted',
