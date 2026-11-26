@@ -1,5 +1,5 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { PawPrint, Stethoscope, UserPlus, type LucideIcon } from 'lucide-react'
+import { PawPrint, UserPlus, type LucideIcon } from 'lucide-react'
 
 interface QuickAction {
   title: string
@@ -10,7 +10,7 @@ interface QuickAction {
   tone: string
 }
 
-// A 3ª ação abre o atendimento rápido: escolher o paciente e começar
+// O novo atendimento fica no botão redondo da home (QuickVisitFab)
 const ACTIONS: QuickAction[] = [
   {
     title: 'Cadastrar paciente',
@@ -26,17 +26,10 @@ const ACTIONS: QuickAction[] = [
     icon: UserPlus,
     tone: 'bg-info-light text-info',
   },
-  {
-    title: 'Novo atendimento',
-    description: 'Escolha o paciente e comece',
-    to: '/visits/new',
-    icon: Stethoscope,
-    tone: 'bg-purple-light text-purple',
-  },
 ]
 
 export const QuickActions = () => (
-  <nav aria-label="Ações rápidas" className="grid gap-4 sm:grid-cols-3">
+  <nav aria-label="Ações rápidas" className="grid gap-4 sm:grid-cols-2">
     {ACTIONS.map(({ title, description, to, icon: Icon, tone }) => (
       <Link
         key={title}
