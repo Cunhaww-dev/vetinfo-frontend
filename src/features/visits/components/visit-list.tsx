@@ -41,7 +41,7 @@ const STATUSES: {
 
 const chipClass = (active: boolean) =>
   cn(
-    'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-colors',
+    'flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold transition-[color,background-color,border-color,scale] active:scale-95',
     active
       ? 'border-brand-500 bg-brand-100 text-brand-600'
       : 'bg-card text-muted-foreground hover:bg-muted',
@@ -263,7 +263,7 @@ export const VisitList = ({
                 <Link
                   to="/visits/$visitId"
                   params={{ visitId: visit.id }}
-                  className="hover:bg-muted/60 focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
+                  className="hover:bg-muted/60 active:bg-muted focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
                 >
                   <span className="bg-brand-100 text-brand-600 flex size-10 shrink-0 items-center justify-center rounded-full">
                     <SpeciesIcon

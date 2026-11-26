@@ -194,4 +194,12 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+  /* Quem pediu menos movimento no sistema não vê o clique encolher */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scale: none !important;
+    }
+  }
 }

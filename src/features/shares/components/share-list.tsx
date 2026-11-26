@@ -60,7 +60,7 @@ export const ShareList = ({ patients }: ShareListProps) => {
             <Link
               to="/shares/$shareId"
               params={{ shareId: share.id }}
-              className="hover:bg-muted/60 focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
+              className="hover:bg-muted/60 active:bg-muted focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
             >
               <div className="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
                 <Icon className="size-5" />

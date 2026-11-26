@@ -72,7 +72,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
                 <Link
                   to="/visits/$visitId"
                   params={{ visitId: visit.id }}
-                  className="hover:bg-muted/60 focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
+                  className="hover:bg-muted/60 active:bg-muted focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-bold">

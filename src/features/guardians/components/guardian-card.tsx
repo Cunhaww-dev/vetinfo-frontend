@@ -13,7 +13,7 @@ export const GuardianCard = ({ guardian }: GuardianCardProps) => (
   <Link
     to="/guardians/$guardianId"
     params={{ guardianId: guardian.id }}
-    className="bg-card shadow-card hover:shadow-hover focus-visible:ring-ring/50 flex gap-4 rounded-2xl p-5 transition-[box-shadow,translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3"
+    className="bg-card shadow-card hover:shadow-hover focus-visible:ring-ring/50 flex gap-4 rounded-2xl p-5 transition-[box-shadow,translate,scale] outline-none hover:-translate-y-0.5 focus-visible:ring-3 active:scale-[0.98]"
   >
     <div className="bg-brand-100 text-brand-600 flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold">
       {initials(guardian.name)}

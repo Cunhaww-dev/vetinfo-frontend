@@ -35,7 +35,7 @@ const ITEMS: Item[] = [
 ]
 
 const itemClass =
-  'flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-semibold transition-colors outline-none focus-visible:text-brand-600'
+  'flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-semibold transition-[color,scale] outline-none active:scale-95 focus-visible:text-brand-600'
 
 // Menu de baixo no celular. O vet usa o celular durante o atendimento, e o
 // polegar alcança o rodapé melhor que a gaveta da sidebar. Some a partir do md.

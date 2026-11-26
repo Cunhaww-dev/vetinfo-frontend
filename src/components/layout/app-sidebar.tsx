@@ -68,7 +68,7 @@ const NAV_ITEMS: NavItem[] = [
 // ficam no <ActiveIndicator>, que desliza de um item para o outro.
 // Fechada (só ícones), o item vira um quadrado de 40px com o ícone no meio.
 const itemClass =
-  'relative isolate h-10 gap-3 px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-transparent data-[active=true]:font-semibold data-[active=true]:text-brand-600 [&>svg]:size-4.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-[11px]!'
+  'relative isolate h-10 gap-3 px-3 text-sm font-medium text-muted-foreground transition-[color,background-color,scale] active:scale-[0.98] hover:bg-muted hover:text-foreground data-[active=true]:bg-transparent data-[active=true]:font-semibold data-[active=true]:text-brand-600 [&>svg]:size-4.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-[11px]!'
 
 // O único movimento automático da sidebar: ao trocar de tela, o fundo e a
 // barrinha escorregam até o novo item. O layoutId faz o motion animar a troca.

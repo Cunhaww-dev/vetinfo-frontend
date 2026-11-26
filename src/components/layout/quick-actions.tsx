@@ -41,7 +41,7 @@ export const QuickActions = () => (
       <Link
         key={title}
         to={to}
-        className="bg-card shadow-card hover:shadow-hover focus-visible:ring-ring/50 flex items-center gap-4 rounded-2xl p-5 transition-[box-shadow,translate] outline-none hover:-translate-y-0.5 focus-visible:ring-3"
+        className="bg-card shadow-card hover:shadow-hover focus-visible:ring-ring/50 flex items-center gap-4 rounded-2xl p-5 transition-[box-shadow,translate,scale] outline-none hover:-translate-y-0.5 focus-visible:ring-3 active:scale-[0.98]"
       >
         <div
           className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tone}`}
