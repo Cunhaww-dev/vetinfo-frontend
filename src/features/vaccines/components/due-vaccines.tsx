@@ -222,7 +222,7 @@ export const DueVaccines = ({ patientInfo, vetName }: DueVaccinesProps) => {
                   <td className="hidden md:table-cell md:py-3 md:pr-6">
                     {formatDate(item.nextDoseAt)}
                   </td>
-                  <td className="order-last w-full pl-[52px] md:order-none md:w-auto md:py-3 md:pl-0">
+                  <td className="order-last w-full pl-[52px] md:order-none md:w-auto md:py-3 md:pr-4 md:pl-0">
                     <span
                       className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${nextDoseTone(item.nextDoseAt)}`}
                     >
