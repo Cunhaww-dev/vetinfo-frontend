@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { SpeciesIcon } from '@/components/species-icon'
 import { Button } from '@/components/ui/button'
+import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { firstName, whatsappLink } from '@/lib/whatsapp'
@@ -67,21 +67,20 @@ const WhatsAppButton = ({
   vetName: string
 }) =>
   // Sem tutor (paciente de ONG), o espaço fica vazio e as linhas continuam alinhadas
+  // O verde do WhatsApp num fundo claro: a pessoa reconhece o app de longe.
   contact ? (
-    <Button variant="outline" size="sm" className="w-28 shrink-0" asChild>
-      <a
-        href={whatsappLink(contact.phone, reminder(item, contact, vetName))}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Avisar ${contact.guardianName} no WhatsApp`}
-        className="text-success-dark"
-      >
-        <MessageCircle />
-        WhatsApp
-      </a>
-    </Button>
+    <a
+      href={whatsappLink(contact.phone, reminder(item, contact, vetName))}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Avisar ${contact.guardianName} no WhatsApp`}
+      className="focus-visible:ring-ring/50 inline-flex h-8 w-24 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#25D366]/12 text-[13px] font-semibold text-[#0F7A5C] transition-[background-color,scale] outline-none hover:bg-[#25D366]/22 focus-visible:ring-3 active:scale-95 dark:text-[#25D366]"
+    >
+      <WhatsAppIcon className="size-4" />
+      Avisar
+    </a>
   ) : (
-    <span className="inline-block w-28 shrink-0" />
+    <span className="inline-block w-24 shrink-0" />
   )
 
 // Lembrete da home: as doses atrasadas e as dos próximos 30 dias,
