@@ -1,0 +1,60 @@
+# CI do front. Roda em todo PR para a staging ou para a main.
+# PR para a staging: se tudo passar, o merge é automático (job "automerge").
+# PR da staging para a main: o CI roda, e o Lucas faz o merge depois de testar.
+name: CI
+
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR cancela o CI antigo
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # A mesma versão do pnpm do back e das máquinas do Lucas
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.24.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      # tsc -b + vite build: o build também confere os tipos
+      - run: pnpm build
+
+  automerge:
+    name: Auto-merge to staging
+    needs: check
+    # Só PR para a staging, e só de branch deste repo (PR de fork nunca entra sozinho)
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - run: gh pr merge "$PR" --merge --repo "$REPO"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
