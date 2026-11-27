@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
-import { AppSidebar } from '@/components/layout/app-sidebar'
+import { AppSidebar, PawMenuButton } from '@/components/layout/app-sidebar'
 import { BackButton } from '@/components/layout/back-button'
 import { HeaderBreadcrumb } from '@/components/layout/breadcrumbs'
 import { GlobalSearch } from '@/components/layout/global-search'
@@ -33,8 +33,9 @@ function AppLayout() {
         <SidebarInset className="bg-background">
           {/* Mesma cor da sidebar, com a borda embaixo alinhada à dela: o topo
               fica separado do conteúdo. Esquerda: voltar e o caminho. Direita: busca,
-              avisos e a conta. O botão da sidebar fica dentro dela. */}
+              avisos e a conta. No celular, a pata abre a gaveta do menu. */}
           <header className="bg-sidebar/90 border-sidebar-border sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-4 backdrop-blur-md md:px-6 print:hidden">
+            <PawMenuButton side="bottom" className="-ml-1.5 md:hidden" />
             <BackButton />
             <div className="min-w-0 flex-1">
               <HeaderBreadcrumb />

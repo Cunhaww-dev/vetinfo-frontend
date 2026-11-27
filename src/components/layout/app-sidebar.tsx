@@ -16,6 +16,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MotionConfig, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/logo'
+import { LogoMark } from '@/components/logo-mark'
 import { SpeciesIcon } from '@/components/species-icon'
 import {
   Sidebar,
@@ -30,6 +31,12 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import { recentPatientsQuery } from '@/features/visits/hooks'
 
 interface NavItem {
@@ -162,6 +169,38 @@ const RecentPatients = () => {
   )
 }
 
+// A pata do logo abre o menu: na sidebar fechada e no header do celular
+// (lá o menu é uma gaveta). O toggleSidebar já sabe qual dos 2 abrir.
+export const PawMenuButton = ({
+  className,
+  side,
+}: {
+  className?: string
+  side: 'right' | 'bottom'
+}) => {
+  const { toggleSidebar } = useSidebar()
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Abrir o menu"
+          className={cn(
+            'hover:bg-muted focus-visible:ring-ring/50 flex size-10 shrink-0 items-center justify-center rounded-lg transition-[background-color,scale] outline-none focus-visible:ring-3 active:scale-95',
+            className,
+          )}
+        >
+          <LogoMark className="h-7 w-8" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side={side} sideOffset={8}>
+        Abrir o menu
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 export const AppSidebar = () => {
   const { pathname } = useLocation()
   const isSectionActive = (item: NavItem) =>
@@ -174,8 +213,8 @@ export const AppSidebar = () => {
     <MotionConfig reducedMotion="user">
       <Sidebar collapsible="icon" className="print:hidden">
         {/* 64px, a mesma altura do header da página: as 2 bordas formam uma linha só.
-            O botão de abrir e fechar (ou Ctrl+B) fica no canto direito, ao lado
-            do logo. Fechada, o logo some e só o botão fica, no meio dos 64px. */}
+            Aberta: o logo (vai para o início) e o botão de fechar (ou Ctrl+B).
+            Fechada: só a pata, que abre a sidebar de novo. */}
         <SidebarHeader className="h-16 shrink-0 flex-row items-center justify-between gap-2 border-b py-0 pr-3 pl-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
           <Link
             to="/"
@@ -185,9 +224,12 @@ export const AppSidebar = () => {
             <Logo compact />
           </Link>
           <SidebarTrigger
-            aria-label="Abrir ou fechar o menu"
-            title="Abrir ou fechar o menu (Ctrl+B)"
-            className="text-muted-foreground shrink-0"
+            title="Fechar o menu (Ctrl+B)"
+            className="text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden"
+          />
+          <PawMenuButton
+            side="right"
+            className="hidden group-data-[collapsible=icon]:flex"
           />
         </SidebarHeader>
 
