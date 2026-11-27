@@ -3,6 +3,7 @@ import { Pencil, Plus, Syringe, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
+import { Hint } from '@/components/hint'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import type { Vaccine } from '@/types/models'
@@ -136,24 +137,28 @@ export const VaccineList = ({
               </div>
               <div className="flex shrink-0 gap-1">
                 {canDelete && (
+                  <Hint label="Apagar">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Apagar ${vaccine.name}`}
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => setDeleting(vaccine)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </Hint>
+                )}
+                <Hint label="Editar">
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Apagar ${vaccine.name}`}
-                    className="text-muted-foreground hover:text-destructive"
-                    onClick={() => setDeleting(vaccine)}
+                    aria-label={`Editar ${vaccine.name}`}
+                    onClick={() => openForm(vaccine)}
                   >
-                    <Trash2 />
+                    <Pencil />
                   </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Editar ${vaccine.name}`}
-                  onClick={() => openForm(vaccine)}
-                >
-                  <Pencil />
-                </Button>
+                </Hint>
               </div>
             </li>
           ))}
