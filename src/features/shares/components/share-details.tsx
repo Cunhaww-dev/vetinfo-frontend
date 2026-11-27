@@ -6,12 +6,12 @@ import {
   ExternalLink,
   GraduationCap,
   Loader2,
-  MessageCircle,
   UserRound,
 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { WhatsAppIcon } from '@/components/whatsapp-icon'
 import {
   Dialog,
   DialogContent,
@@ -141,7 +141,7 @@ export const ShareDetails = ({ shareId, patients }: ShareDetailsProps) => {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <MessageCircle />
+                  <WhatsAppIcon />
                   Enviar no WhatsApp
                 </a>
               </Button>
