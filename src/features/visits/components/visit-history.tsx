@@ -70,9 +70,11 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
   const [period, setPeriod] = useState<Period>('all')
   const [text, setText] = useState('')
   const [limit, setLimit] = useState(PAGE)
+  // A hora de abrir a aba: o filtro de período conta a partir dela
+  const [now] = useState(() => Date.now())
 
   const filtered = useMemo(() => {
-    const since = period === 'all' ? 0 : Date.now() - Number(period) * DAY_MS
+    const since = period === 'all' ? 0 : now - Number(period) * DAY_MS
     const query = normalizeText(text.trim())
     return visits.filter(
       (visit) =>
@@ -83,7 +85,7 @@ export const VisitHistory = ({ patientId }: VisitHistoryProps) => {
             (field) => field && normalizeText(field).includes(query),
           )),
     )
-  }, [visits, type, period, text])
+  }, [visits, type, period, text, now])
 
   // O peso do atendimento anterior (no tempo), para mostrar se subiu ou desceu
   const previousWeight = useMemo(() => {

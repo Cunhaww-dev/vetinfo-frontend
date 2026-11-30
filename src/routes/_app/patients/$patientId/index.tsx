@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import {
   ClipboardList,
   IdCard,
+  Images,
   Paperclip,
   Pill,
   ShieldCheck,
@@ -10,6 +11,7 @@ import {
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PatientAttachments } from '@/features/attachments/components/patient-attachments'
+import { PatientGallery } from '@/features/attachments/components/patient-gallery'
 import {
   attachmentTypesQuery,
   patientAttachmentsQuery,
@@ -38,6 +40,7 @@ const TABS = [
   'visits',
   'medications',
   'vaccines',
+  'photos',
   'attachments',
   'consent',
 ] as const
@@ -106,6 +109,10 @@ function PatientPage() {
                 <Syringe />
                 Vacinas
               </TabsTrigger>
+              <TabsTrigger value="photos" className="h-12">
+                <Images />
+                Fotos
+              </TabsTrigger>
               <TabsTrigger value="attachments" className="h-12">
                 <Paperclip />
                 Anexos
@@ -134,6 +141,9 @@ function PatientPage() {
             patientId={patientId}
             birthDate={patient.birthDate}
           />
+        </TabsContent>
+        <TabsContent value="photos">
+          <PatientGallery patientId={patientId} />
         </TabsContent>
         <TabsContent value="attachments">
           <PatientAttachments patientId={patientId} />

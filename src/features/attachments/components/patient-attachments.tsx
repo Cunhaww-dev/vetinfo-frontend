@@ -1,6 +1,7 @@
 import { Paperclip } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { isImage } from '@/lib/files'
 import { useAttachmentTypes, usePatientAttachments } from '../hooks'
 import { AttachmentGrid } from './attachment-grid'
 
@@ -8,9 +9,12 @@ interface PatientAttachmentsProps {
   patientId: string
 }
 
-// Todos os anexos do paciente, com filtro por tipo. O envio é no atendimento.
+// Os documentos do paciente (PDF), com filtro por tipo. As fotos ficam na
+// aba "Fotos", numa galeria. O envio dos dois é no atendimento.
 export const PatientAttachments = ({ patientId }: PatientAttachmentsProps) => {
-  const attachments = usePatientAttachments(patientId)
+  const attachments = usePatientAttachments(patientId).filter(
+    ({ contentType }) => !isImage(contentType),
+  )
   const types = useAttachmentTypes()
   // undefined = todos os tipos
   const [typeId, setTypeId] = useState<string>()
@@ -21,9 +25,10 @@ export const PatientAttachments = ({ patientId }: PatientAttachmentsProps) => {
         <div className="bg-warning-light text-warning-dark mb-2 flex size-12 items-center justify-center rounded-xl">
           <Paperclip className="size-6" />
         </div>
-        <p className="text-foreground text-base font-bold">Nenhum anexo</p>
+        <p className="text-foreground text-base font-bold">Nenhum documento</p>
         <p className="max-w-sm">
-          Para enviar, abra um atendimento e use o botão "Enviar anexo".
+          Laudos e exames em PDF aparecem aqui. As fotos ficam na aba "Fotos".
+          Para enviar, abra um atendimento e use "Enviar anexo".
         </p>
       </div>
     )

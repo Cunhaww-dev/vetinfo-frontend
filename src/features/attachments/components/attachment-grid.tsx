@@ -10,6 +10,7 @@ import { formatSize, isImage } from '@/lib/files'
 import { formatDate } from '@/lib/format'
 import type { Attachment } from '@/types/models'
 import { useAttachmentTypes, useDeleteAttachment } from '../hooks'
+import { Lightbox } from './lightbox'
 
 interface AttachmentGridProps {
   attachments: Attachment[]
@@ -17,8 +18,8 @@ interface AttachmentGridProps {
   withVisitLink?: boolean
 }
 
-// Imagem aparece em miniatura. PDF aparece com o ícone.
-// O clique abre o arquivo numa aba nova (o back manda inline).
+// Imagem aparece em miniatura e abre a galeria (Lightbox), sem aba nova.
+// PDF aparece com o ícone e abre numa aba nova (o back manda inline).
 export const AttachmentGrid = ({
   attachments,
   withVisitLink,
@@ -26,6 +27,8 @@ export const AttachmentGrid = ({
   const types = useAttachmentTypes()
   const deleteAttachment = useDeleteAttachment()
   const [deleting, setDeleting] = useState<Attachment>()
+  const images = attachments.filter(({ contentType }) => isImage(contentType))
+  const [open, setOpen] = useState<number | null>(null)
   const typeName = (typeId: string) =>
     types.find(({ id }) => id === typeId)?.name ?? 'Anexo'
 
@@ -49,27 +52,34 @@ export const AttachmentGrid = ({
                 <Trash2 />
               </Button>
             </Hint>
-            <a
-              href={fileUrl(attachment.fileUrl)}
-              target="_blank"
-              rel="noreferrer"
-              className="focus-visible:ring-ring/50 bg-muted flex aspect-[4/3] items-center justify-center outline-none focus-visible:ring-3 focus-visible:ring-inset"
-              aria-label={`Abrir ${attachment.fileName}`}
-            >
-              {isImage(attachment.contentType) ? (
+            {isImage(attachment.contentType) ? (
+              <button
+                type="button"
+                onClick={() => setOpen(images.indexOf(attachment))}
+                className="group/image focus-visible:ring-ring/50 bg-muted flex aspect-[4/3] items-center justify-center overflow-hidden outline-none focus-visible:ring-3 focus-visible:ring-inset"
+                aria-label={`Abrir ${attachment.fileName}`}
+              >
                 <img
                   src={fileUrl(attachment.fileUrl)}
                   alt={attachment.description ?? attachment.fileName}
                   loading="lazy"
-                  className="size-full object-cover"
+                  className="size-full object-cover transition-transform duration-300 group-hover/image:scale-105"
                 />
-              ) : (
+              </button>
+            ) : (
+              <a
+                href={fileUrl(attachment.fileUrl)}
+                target="_blank"
+                rel="noreferrer"
+                className="focus-visible:ring-ring/50 bg-muted flex aspect-[4/3] items-center justify-center outline-none focus-visible:ring-3 focus-visible:ring-inset"
+                aria-label={`Abrir ${attachment.fileName}`}
+              >
                 <div className="text-error flex flex-col items-center gap-2">
                   <FileText className="size-10" strokeWidth={1.5} />
                   <span className="text-xs font-bold">PDF</span>
                 </div>
-              )}
-            </a>
+              </a>
+            )}
             <div className="flex flex-1 flex-col gap-1 p-4">
               <span className="bg-warning-light text-warning-dark w-fit rounded-md px-2 py-0.5 text-xs font-semibold">
                 {typeName(attachment.typeId)}
@@ -97,6 +107,12 @@ export const AttachmentGrid = ({
           </li>
         ))}
       </ul>
+      <Lightbox
+        images={images}
+        index={open}
+        onIndexChange={setOpen}
+        typeName={typeName}
+      />
       <ConfirmDeleteDialog
         open={!!deleting}
         onOpenChange={(open) => {
