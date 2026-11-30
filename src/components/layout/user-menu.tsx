@@ -55,7 +55,7 @@ const LINKS: {
 ]
 
 const itemClass =
-  'group/item gap-3 rounded-lg px-2.5 py-2 focus:bg-muted [&_svg:not([class*=size-])]:size-4.5'
+  'group/item cursor-pointer gap-3 rounded-lg px-2.5 py-2 focus:bg-muted [&_svg:not([class*=size-])]:size-4.5'
 
 // O ícone do item num quadradinho cinza, que fica verde ao passar o mouse
 const ItemIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
@@ -159,7 +159,7 @@ export const UserMenu = () => {
             disabled={signOut.isPending}
             onSelect={() => signOut.mutate()}
             className={cn(
-              'bg-error-light/60 text-error focus:bg-error-light focus:text-error mt-1 justify-center gap-2 rounded-lg py-2.5 font-semibold [&_svg]:text-current!',
+              'bg-error-light/60 text-error focus:bg-error-light focus:text-error mt-1 cursor-pointer justify-center gap-2 rounded-lg py-2.5 font-semibold [&_svg]:text-current!',
             )}
           >
             {signOut.isPending ? (
