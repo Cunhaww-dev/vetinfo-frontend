@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import {
   ClipboardList,
+  IdCard,
   Paperclip,
   Pill,
   ShieldCheck,
@@ -18,7 +19,10 @@ import { consentsQuery } from '@/features/consents/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
 import { PatientMedications } from '@/features/medications/components/patient-medications'
 import { patientMedicationsQuery } from '@/features/medications/hooks'
-import { PatientDetails } from '@/features/patients/components/patient-details'
+import {
+  PatientCover,
+  PatientSummary,
+} from '@/features/patients/components/patient-details'
 import { patientQuery, usePatient } from '@/features/patients/hooks'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { NewVisitFab } from '@/features/visits/components/new-visit-fab'
@@ -30,6 +34,7 @@ import { pageTitle } from '@/lib/page-title'
 
 // A aba fica na URL: o voltar do navegador e o link copiado abrem a mesma aba
 const TABS = [
+  'summary',
   'visits',
   'medications',
   'vaccines',
@@ -42,7 +47,7 @@ const isTab = (value: unknown): value is Tab => TABS.includes(value as Tab)
 
 export const Route = createFileRoute('/_app/patients/$patientId/')({
   validateSearch: (search): { tab?: Tab } =>
-    isTab(search.tab) ? { tab: search.tab } : {},
+    isTab(search.tab) && search.tab !== 'summary' ? { tab: search.tab } : {},
   loader: ({ context: { queryClient }, params }) =>
     Promise.all([
       queryClient.fetchQuery(patientQuery(params.patientId)),
@@ -60,7 +65,7 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
 
 function PatientPage() {
   const { patientId } = Route.useParams()
-  const { tab = 'visits' } = Route.useSearch()
+  const { tab = 'summary' } = Route.useSearch()
   const navigate = Route.useNavigate()
   const guardians = useGuardians()
   const patient = usePatient(patientId)
@@ -71,7 +76,7 @@ function PatientPage() {
 
   const changeTab = (next: string) =>
     navigate({
-      search: next === 'visits' ? {} : { tab: next as Tab },
+      search: next === 'summary' ? {} : { tab: next as Tab },
       replace: true,
       resetScroll: false,
     })
@@ -80,34 +85,42 @@ function PatientPage() {
     // pb-16 no celular: o fim da página não fica embaixo do botão flutuante
     <div className="animate-fade-up pb-16 md:pb-0">
       <NewVisitFab patientId={patientId} />
-      <PatientDetails patientId={patientId} guardians={guardians} />
-      <div className="mt-5">
-        <WeightChart patientId={patientId} />
-      </div>
-
-      <Tabs value={tab} onValueChange={changeTab} className="mt-6">
-        <TabsList>
-          <TabsTrigger value="visits">
-            <ClipboardList />
-            Atendimentos
-          </TabsTrigger>
-          <TabsTrigger value="medications">
-            <Pill />
-            Medicações
-          </TabsTrigger>
-          <TabsTrigger value="vaccines">
-            <Syringe />
-            Vacinas
-          </TabsTrigger>
-          <TabsTrigger value="attachments">
-            <Paperclip />
-            Anexos
-          </TabsTrigger>
-          <TabsTrigger value="consent">
-            <ShieldCheck />
-            Consentimento
-          </TabsTrigger>
-        </TabsList>
+      <Tabs value={tab} onValueChange={changeTab} className="gap-5">
+        <PatientCover
+          patientId={patientId}
+          tabs={
+            <TabsList className="h-12 border-0 px-4 md:justify-end md:px-6">
+              <TabsTrigger value="summary" className="h-12">
+                <IdCard />
+                Resumo
+              </TabsTrigger>
+              <TabsTrigger value="visits" className="h-12">
+                <ClipboardList />
+                Atendimentos
+              </TabsTrigger>
+              <TabsTrigger value="medications" className="h-12">
+                <Pill />
+                Medicações
+              </TabsTrigger>
+              <TabsTrigger value="vaccines" className="h-12">
+                <Syringe />
+                Vacinas
+              </TabsTrigger>
+              <TabsTrigger value="attachments" className="h-12">
+                <Paperclip />
+                Anexos
+              </TabsTrigger>
+              <TabsTrigger value="consent" className="h-12">
+                <ShieldCheck />
+                Consentimento
+              </TabsTrigger>
+            </TabsList>
+          }
+        />
+        <TabsContent value="summary" className="flex flex-col gap-5">
+          <PatientSummary patientId={patientId} guardians={guardians} />
+          <WeightChart patientId={patientId} />
+        </TabsContent>
         <TabsContent value="visits">
           <VisitHistory patientId={patientId} />
         </TabsContent>
