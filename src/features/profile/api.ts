@@ -9,7 +9,7 @@ export interface ProfileInput {
   clinic: string | null
   city: string | null
   state: string | null
-  specialty: string | null
+  specialties: string[]
   bio: string | null
 }
 

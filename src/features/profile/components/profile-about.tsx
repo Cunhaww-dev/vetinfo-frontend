@@ -17,6 +17,7 @@ import { formatDate } from '@/lib/format'
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination'
 import { maskPhone } from '@/lib/masks'
 import type { User } from '@/types/models'
+import { specialtyLabel } from '../specialties'
 
 interface ProfileAboutProps {
   user: User
@@ -41,7 +42,7 @@ const Row = ({
 
 const cardClass = 'bg-card shadow-card rounded-2xl p-5 md:p-6'
 
-// A aba "Perfil": os números e o "Sobre" na esquerda, os atendidos há pouco na direita
+// A aba "Perfil": os números e o "Sobre" na esquerda, os últimos atendimentos na direita
 export const ProfileAbout = ({
   user,
   stats,
@@ -50,7 +51,11 @@ export const ProfileAbout = ({
 }: ProfileAboutProps) => {
   const place = [user.city, user.state].filter(Boolean).join(', ')
   const empty =
-    !user.bio && !user.clinic && !user.specialty && !place && !user.phone
+    !user.bio &&
+    !user.clinic &&
+    user.specialties.length === 0 &&
+    !place &&
+    !user.phone
 
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
@@ -86,7 +91,20 @@ export const ProfileAbout = ({
                   `, validado em ${formatDate(user.crmvActivatedAt)}`}
               </Row>
             )}
-            {user.specialty && <Row icon={Stethoscope}>{user.specialty}</Row>}
+            {user.specialties.length > 0 && (
+              <Row icon={Stethoscope}>
+                <span className="flex flex-wrap gap-1.5">
+                  {user.specialties.map((item) => (
+                    <span
+                      key={item}
+                      className="bg-brand-50 text-brand-700 rounded-md px-2 py-0.5 text-xs font-semibold"
+                    >
+                      {specialtyLabel(item)}
+                    </span>
+                  ))}
+                </span>
+              </Row>
+            )}
             {user.clinic && (
               <Row icon={Building2}>
                 Atende em <strong>{user.clinic}</strong>
@@ -121,7 +139,7 @@ export const ProfileAbout = ({
         style={{ animationDelay: '120ms' }}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold">Atendidos há pouco</h2>
+          <h2 className="text-base font-bold">Últimos atendimentos</h2>
           <Link
             to="/visits"
             search={{ page: 1, pageSize: DEFAULT_PAGE_SIZE }}
