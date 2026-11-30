@@ -4,11 +4,19 @@ import { StudentBadge } from '@/components/student-badge'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatCrmv } from '@/features/auth/crmv'
 import type { User } from '@/types/models'
+import { ProfilePhoto } from './profile-photo'
 import { UserAvatar } from './user-avatar'
 
 // A capa do perfil, como no Minimals: o banner verde com a foto e o nome,
 // e as abas numa faixa branca embaixo. No celular, tudo fica no centro.
-export const ProfileCover = ({ user }: { user: User }) => (
+// editPhoto: na aba "Editar dados", a foto da capa vira o botão de trocar a foto.
+export const ProfileCover = ({
+  user,
+  editPhoto,
+}: {
+  user: User
+  editPhoto: boolean
+}) => (
   <section className="bg-card shadow-card overflow-hidden rounded-2xl">
     {/* Sem overflow-hidden aqui: no computador, a foto desce até a faixa das abas */}
     <div className="from-brand-500 to-brand-700 relative h-52 bg-linear-135 md:h-56">
@@ -20,10 +28,17 @@ export const ProfileCover = ({ user }: { user: User }) => (
         />
       </div>
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 px-6 pb-5 text-center md:flex-row md:items-end md:gap-5 md:pb-0 md:text-left">
-        <UserAvatar
-          user={user}
-          className="ring-card size-24 text-2xl ring-4 md:size-32 md:translate-y-9 md:text-3xl"
-        />
+        {editPhoto ? (
+          <ProfilePhoto
+            user={user}
+            className="ring-card size-24 text-2xl ring-4 md:size-32 md:translate-y-9 md:text-3xl"
+          />
+        ) : (
+          <UserAvatar
+            user={user}
+            className="ring-card size-24 text-2xl ring-4 md:size-32 md:translate-y-9 md:text-3xl"
+          />
+        )}
         <div className="min-w-0 text-white md:pb-6">
           <h1 className="truncate text-xl font-bold md:text-2xl">
             {user.name}

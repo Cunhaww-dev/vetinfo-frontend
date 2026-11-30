@@ -94,7 +94,7 @@ function ProfilePage() {
       onValueChange={changeTab}
       className="animate-fade-up gap-5"
     >
-      <ProfileCover user={user} />
+      <ProfileCover user={user} editPhoto={tab === 'edit'} />
       <TabsContent value="profile">
         <ProfileAbout
           user={user}
