@@ -131,31 +131,82 @@ export const PatientForm = ({
     catalog.species.find((species) => species.id === speciesId)?.breeds ?? []
 
   return (
-    // Como no Minimals: a foto num card na esquerda, os campos na direita
+    // Como no Minimals: a foto e o tutor na esquerda, os dados do paciente na direita
     <form
       onSubmit={handleSubmit((values) => onSubmit(toInput(values), photo))}
-      className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]"
+      className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]"
       noValidate
     >
-      <section className={`${sectionClass} md:sticky md:top-24`}>
-        {patient ? (
-          <div className="flex flex-col items-center gap-4 text-center">
-            <PatientPhoto
-              patient={patient}
-              className="size-32 rounded-full"
-              iconClassName="size-12"
+      {/* Na esquerda: a foto e, embaixo, o tutor */}
+      <div className="flex min-w-0 flex-col gap-5">
+        <section className={`${sectionClass} animate-rise`}>
+          {patient ? (
+            <div className="flex flex-col items-center gap-4 text-center">
+              <PatientPhoto
+                patient={patient}
+                className="size-32 rounded-full"
+                iconClassName="size-12"
+              />
+              <p className="text-muted-foreground text-xs">
+                Clique na foto para trocar. JPEG, PNG ou WEBP, até 5 MB
+              </p>
+            </div>
+          ) : (
+            <PhotoPicker file={photo} onChange={setPhoto} />
+          )}
+        </section>
+        {/* flex-1: o tutor cresce até a altura dos dados do paciente */}
+        <section
+          className={`${sectionClass} animate-rise flex-1`}
+          style={{ animationDelay: '60ms' }}
+        >
+          <h2 className="mb-4 text-base font-bold">Tutor</h2>
+          <FormField
+            label="Tutor responsável"
+            htmlFor="guardianId"
+            hint="Animal de ONG ou resgate pode ficar sem tutor."
+          >
+            <Controller
+              control={control}
+              name="guardianId"
+              render={({ field }) => (
+                <Combobox
+                  id="guardianId"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={[
+                    { value: NO_GUARDIAN, label: 'Sem tutor' },
+                    ...guardians.map((guardian) => ({
+                      value: guardian.id,
+                      label: guardian.name,
+                    })),
+                  ]}
+                  placeholder="Escolha o tutor"
+                  searchPlaceholder="Buscar tutor pelo nome"
+                  emptyText="Tutor não encontrado."
+                />
+              )}
             />
-            <p className="text-muted-foreground text-xs">
-              Clique na foto para trocar. JPEG, PNG ou WEBP, até 5 MB
+          </FormField>
+          {guardians.length === 0 && (
+            <p className="text-muted-foreground mt-3 text-sm">
+              Você ainda não tem tutores.{' '}
+              <Link
+                to="/guardians/new"
+                className="text-brand-600 font-semibold hover:underline"
+              >
+                Cadastrar tutor
+              </Link>
             </p>
-          </div>
-        ) : (
-          <PhotoPicker file={photo} onChange={setPhoto} />
-        )}
-      </section>
+          )}
+        </section>
+      </div>
 
       <div className="flex min-w-0 flex-col gap-5">
-        <section className={sectionClass}>
+        <section
+          className={`${sectionClass} animate-rise`}
+          style={{ animationDelay: '120ms' }}
+        >
           <h2 className="mb-4 text-base font-bold">Dados do paciente</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
@@ -310,68 +361,25 @@ export const PatientForm = ({
             </FormField>
           </div>
         </section>
+      </div>
 
-        <section className={sectionClass}>
-          <h2 className="mb-4 text-base font-bold">Tutor</h2>
-          <FormField
-            label="Tutor responsável"
-            htmlFor="guardianId"
-            hint="Animal de ONG ou resgate pode ficar sem tutor."
-          >
-            <Controller
-              control={control}
-              name="guardianId"
-              render={({ field }) => (
-                <Combobox
-                  id="guardianId"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={[
-                    { value: NO_GUARDIAN, label: 'Sem tutor' },
-                    ...guardians.map((guardian) => ({
-                      value: guardian.id,
-                      label: guardian.name,
-                    })),
-                  ]}
-                  placeholder="Escolha o tutor"
-                  searchPlaceholder="Buscar tutor pelo nome"
-                  emptyText="Tutor não encontrado."
-                  className="md:w-1/2"
-                />
-              )}
-            />
-          </FormField>
-          {guardians.length === 0 && (
-            <p className="text-muted-foreground mt-3 text-sm">
-              Você ainda não tem tutores.{' '}
-              <Link
-                to="/guardians/new"
-                className="text-brand-600 font-semibold hover:underline"
-              >
-                Cadastrar tutor
-              </Link>
-            </p>
-          )}
-        </section>
+      {error && (
+        <p
+          className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px] md:col-span-2"
+          role="alert"
+        >
+          {error.message}
+        </p>
+      )}
 
-        {error && (
-          <p
-            className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px]"
-            role="alert"
-          >
-            {error.message}
-          </p>
-        )}
-
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" size="lg" onClick={onCancel}>
-            Cancelar
-          </Button>
-          <Button type="submit" size="lg" disabled={isPending}>
-            {isPending && <Loader2 className="animate-spin" />}
-            {submitLabel}
-          </Button>
-        </div>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end md:col-span-2">
+        <Button type="button" variant="outline" size="lg" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" size="lg" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
+          {submitLabel}
+        </Button>
       </div>
     </form>
   )
