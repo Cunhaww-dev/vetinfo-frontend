@@ -51,9 +51,9 @@ export const PasswordForm = () => {
     <form
       onSubmit={handleSubmit(submit)}
       noValidate
-      className="bg-card shadow-card flex max-w-xl flex-col gap-5 rounded-2xl p-5 md:p-6"
+      className="bg-card shadow-card animate-rise grid gap-5 rounded-2xl p-5 md:grid-cols-3 md:p-6"
     >
-      <div>
+      <div className="md:col-span-3">
         <h2 className="text-base font-bold">Trocar a senha</h2>
         <p className="text-muted-foreground mt-1 text-[13px]">
           Depois da troca, os outros aparelhos saem da sua conta.
@@ -102,14 +102,14 @@ export const PasswordForm = () => {
 
       {changePassword.error && (
         <p
-          className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px]"
+          className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px] md:col-span-3"
           role="alert"
         >
           {changePassword.error.message}
         </p>
       )}
 
-      <div className="flex justify-end">
+      <div className="flex justify-end md:col-span-3">
         <Button type="submit" size="lg" disabled={changePassword.isPending}>
           {changePassword.isPending && <Loader2 className="animate-spin" />}
           Trocar a senha

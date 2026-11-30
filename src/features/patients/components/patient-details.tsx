@@ -155,7 +155,7 @@ export const PatientSummary = ({
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
-      <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
+      <section className="bg-card shadow-card animate-rise flex flex-col gap-4 rounded-2xl p-5 md:p-6">
         <h2 className="text-base font-bold">Dados do paciente</h2>
         <InfoRow icon={PawPrint} label="Espécie e raça">
           {`${patient.species.name}, ${patient.breed.name}`}
@@ -182,7 +182,10 @@ export const PatientSummary = ({
         </InfoRow>
       </section>
 
-      <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
+      <section
+        className="bg-card shadow-card animate-rise flex flex-col gap-4 rounded-2xl p-5 md:p-6"
+        style={{ animationDelay: '60ms' }}
+      >
         <h2 className="text-base font-bold">Tutor</h2>
         {guardian ? (
           <>

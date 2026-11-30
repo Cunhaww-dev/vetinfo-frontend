@@ -56,7 +56,7 @@ export const ProfileAbout = ({
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <div className="flex flex-col gap-5">
         <dl
-          className={`${cardClass} grid divide-x divide-dashed py-5 text-center`}
+          className={`${cardClass} animate-rise grid divide-x divide-dashed py-5 text-center`}
           style={{ gridTemplateColumns: `repeat(${stats.length}, 1fr)` }}
         >
           {stats.map(({ label, value }) => (
@@ -67,7 +67,11 @@ export const ProfileAbout = ({
           ))}
         </dl>
 
-        <section className={cardClass}>
+        {/* flex-1: o "Sobre" cresce até a altura do card da direita */}
+        <section
+          className={`${cardClass} animate-rise flex-1`}
+          style={{ animationDelay: '60ms' }}
+        >
           <h2 className="text-base font-bold">Sobre</h2>
           {user.bio && (
             <p className="text-muted-foreground mt-3 text-sm whitespace-pre-line">
@@ -112,7 +116,10 @@ export const ProfileAbout = ({
         </section>
       </div>
 
-      <section className={`${cardClass} self-start`}>
+      <section
+        className={`${cardClass} animate-rise`}
+        style={{ animationDelay: '120ms' }}
+      >
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-base font-bold">Atendidos há pouco</h2>
           <Link

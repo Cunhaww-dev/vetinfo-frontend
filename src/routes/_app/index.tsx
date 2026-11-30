@@ -46,7 +46,7 @@ function HomePage() {
     <div className="animate-fade-up flex flex-col gap-6 pb-16 md:pb-20">
       <WelcomeBanner />
       <QuickActions />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <DueVaccines patientInfo={patientInfo} vetName={user.name} />
         <PatientsBySpecies />
       </div>

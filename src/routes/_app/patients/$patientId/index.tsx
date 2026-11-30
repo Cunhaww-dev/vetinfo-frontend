@@ -119,7 +119,9 @@ function PatientPage() {
         />
         <TabsContent value="summary" className="flex flex-col gap-5">
           <PatientSummary patientId={patientId} guardians={guardians} />
-          <WeightChart patientId={patientId} />
+          <div className="animate-rise" style={{ animationDelay: '120ms' }}>
+            <WeightChart patientId={patientId} />
+          </div>
         </TabsContent>
         <TabsContent value="visits">
           <VisitHistory patientId={patientId} />
