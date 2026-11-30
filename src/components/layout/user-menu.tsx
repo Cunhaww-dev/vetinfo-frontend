@@ -1,4 +1,6 @@
-import { BadgeCheck, LogOut } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { BadgeCheck, LogOut, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { StudentBadge } from '@/components/student-badge'
 import {
@@ -12,16 +14,22 @@ import {
 import { ActivateCrmvDialog } from '@/features/auth/components/activate-crmv-dialog'
 import { formatCrmv } from '@/features/auth/crmv'
 import { useCurrentUser, useSignOut } from '@/features/auth/hooks'
-import { initials } from '@/lib/format'
+import { UserAvatar } from '@/features/profile/components/user-avatar'
+import { profileQuery } from '@/features/profile/hooks'
 
-const Avatar = ({ name }: { name: string }) => (
-  <span className="bg-brand-100 text-brand-600 flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
-    {initials(name)}
-  </span>
-)
+// A foto vem do perfil. Enquanto ele não chega, ficam as iniciais da sessão.
+const Avatar = ({ name }: { name: string }) => {
+  const { data: profile } = useQuery(profileQuery)
+  return (
+    <UserAvatar
+      user={{ name, photoUrl: profile?.photoUrl }}
+      className="size-9 text-xs"
+    />
+  )
+}
 
 // O usuário no canto do header, como no Minimals. O clique abre o menu da
-// conta: nome, e-mail, CRMV, "Ativar CRMV" (só estudante) e "Sair".
+// conta: nome, e-mail, CRMV, "Meu perfil", "Ativar CRMV" (só estudante) e "Sair".
 export const UserMenu = () => {
   const user = useCurrentUser()
   const signOut = useSignOut()
@@ -64,6 +72,12 @@ export const UserMenu = () => {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link to="/profile">
+              <UserRound />
+              Meu perfil
+            </Link>
+          </DropdownMenuItem>
           {isStudent && (
             <DropdownMenuItem onSelect={() => setCrmvOpen(true)}>
               <BadgeCheck />

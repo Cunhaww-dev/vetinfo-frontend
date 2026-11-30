@@ -38,6 +38,37 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * O usuário edita o próprio perfil
+         * @description Só os campos enviados mudam. `null` ou `""` apaga o campo (menos o nome).
+         *
+         *     O e-mail, o tipo e o CRMV não mudam por aqui: um campo fora da lista dá 400. O CRMV validado não muda mais. O estudante vira profissional por `PATCH /users/me/crmv`.
+         */
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/users/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra a foto do usuário */
+        get: operations["getUserPhoto"];
+        /**
+         * Envia ou troca a foto do usuário
+         * @description Corpo em `multipart/form-data`, com a imagem no campo `file`. JPEG, PNG ou WEBP, até 5 MB. A foto antiga é apagada.
+         */
+        put: operations["changeUserPhoto"];
+        post?: never;
+        /**
+         * Tira a foto do usuário
+         * @description Sem foto, responde 200 do mesmo jeito.
+         */
+        delete: operations["removeUserPhoto"];
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -549,7 +580,7 @@ export interface paths {
         post?: never;
         /**
          * Apaga uma vacina (soft delete)
-         * @description A vacina some do app, do lembrete e do compartilhamento. Fica no banco (soft delete).
+         * @description A vacina some do app, do lembrete e do compartilhamento. Fica no banco (soft delete). A vacina de um atendimento finalizado não pode ser apagada.
          */
         delete: operations["deleteVaccine"];
         options?: never;
@@ -839,6 +870,29 @@ export interface components {
             type: "professional" | "student";
             /** @example RJ54321 */
             crmv: string | null;
+            /** @description Quando o CRMV foi validado. null = estudante */
+            crmvActivatedAt: string | null;
+            /** @example 21999990000 */
+            phone: string | null;
+            /** @example Clínica Patas */
+            clinic: string | null;
+            /** @example Niterói */
+            city: string | null;
+            /** @example RJ */
+            state: string | null;
+            /** @example Clínica de pequenos */
+            specialty: string | null;
+            bio: string | null;
+            /**
+             * @description Rota da foto (pede a sessão). null = sem foto
+             * @example /users/me/photo?v=1f2e3d
+             */
+            photoUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Data do cadastro
+             */
+            createdAt: string;
         };
         ValidationError: {
             /** @example VALIDATION_ERROR */
@@ -1556,6 +1610,195 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description O usuário */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    phone?: string | null;
+                    clinic?: string | null;
+                    city?: string | null;
+                    state?: string | null;
+                    specialty?: string | null;
+                    bio?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description O usuário atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Nome curto ou UF que não existe (INVALID_PROFILE), ou telefone inválido (INVALID_PHONE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A imagem */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O usuário não tem foto (PHOTO_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changeUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O usuário com o photoUrl novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Sem arquivo no campo file (FILE_REQUIRED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Imagem maior que 5 MB (FILE_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Não é JPEG, PNG nem WEBP (INVALID_PHOTO_TYPE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    removeUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O usuário sem foto */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3494,6 +3737,15 @@ export interface operations {
             };
             /** @description Vacina não existe, é de outro usuário ou já foi apagada (VACCINE_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A vacina é de um atendimento finalizado e não pode ser apagada (VACCINE_IN_FINISHED_VISIT) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
