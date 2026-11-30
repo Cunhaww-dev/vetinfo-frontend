@@ -77,7 +77,7 @@ export const useUpdatePatient = (patientId: string) => {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['patients'] }),
-        // A lista "Atendidos há pouco" da sidebar mostra o nome do paciente
+        // A lista "Últimos atendimentos" da sidebar mostra o nome do paciente
         queryClient.invalidateQueries({ queryKey: ['visits', 'recent'] }),
       ]),
   })

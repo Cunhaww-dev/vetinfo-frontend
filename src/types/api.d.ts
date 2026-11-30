@@ -592,6 +592,63 @@ export interface paths {
         patch: operations["updateVaccine"];
         trace?: never;
     };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificações do usuário
+         * @description Doses de vacina atrasadas ou que vencem em até 7 dias, da mais perto para a mais longe. `read` diz se o usuário já leu.
+         */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marca notificações como lidas
+         * @description Um id que não existe agora é ignorado.
+         */
+        post: operations["markNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca todas as notificações de agora como lidas */
+        post: operations["markAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/attachment-types": {
         parameters: {
             query?: never;
@@ -880,8 +937,14 @@ export interface components {
             city: string | null;
             /** @example RJ */
             state: string | null;
-            /** @example Clínica de pequenos */
-            specialty: string | null;
+            /**
+             * @description Áreas de atuação, até 5
+             * @example [
+             *       "small-animals",
+             *       "wild-and-exotic"
+             *     ]
+             */
+            specialties: ("small-animals" | "large-animals" | "equines" | "wild-and-exotic" | "birds" | "felines" | "surgery" | "anesthesiology" | "emergency-and-intensive-care" | "dermatology" | "cardiology" | "ophthalmology" | "dentistry" | "orthopedics" | "oncology" | "neurology" | "endocrinology" | "nephrology-and-urology" | "diagnostic-imaging" | "clinical-pathology" | "reproduction" | "nutrition" | "behavior" | "physiotherapy" | "acupuncture")[];
             bio: string | null;
             /**
              * @description Rota da foto (pede a sessão). null = sem foto
@@ -1338,6 +1401,37 @@ export interface components {
                 name: string;
             };
         };
+        Notification: {
+            /**
+             * @description Chave estável. A mesma dose gera sempre o mesmo id
+             * @example vaccine-due:8641c516-3785-4f9f-bb2d-5a74479ce583:2026-12-05
+             */
+            id: string;
+            /** @enum {string} */
+            kind: "vaccine-due";
+            vaccine: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example V10 */
+                name: string;
+            };
+            patient: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+            };
+            /** Format: date-time */
+            dueAt: string;
+            overdue: boolean;
+            read: boolean;
+        };
         AttachmentType: {
             /**
              * Format: uuid
@@ -1644,7 +1738,7 @@ export interface operations {
                     clinic?: string | null;
                     city?: string | null;
                     state?: string | null;
-                    specialty?: string | null;
+                    specialties?: string[];
                     bio?: string | null;
                 };
             };
@@ -3816,6 +3910,104 @@ export interface operations {
             };
             /** @description Aplicação no futuro ou antes do nascimento, ou próxima dose antes da aplicação (INVALID_VACCINE_DATES) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As notificações */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Marcadas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marcadas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

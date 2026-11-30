@@ -35,7 +35,7 @@ export const Route = createFileRoute('/_app/profile')({
   component: ProfilePage,
 })
 
-// Os atendidos há pouco, numa lista curta. Some se ainda não há atendimento.
+// Os últimos atendimentos, numa lista curta. Some se ainda não há atendimento.
 const RecentList = () => {
   const { data: recent = [] } = useQuery(quickVisitRecentQuery)
   if (recent.length === 0)

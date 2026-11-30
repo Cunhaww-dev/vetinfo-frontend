@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Combobox } from '@/components/combobox'
+import { MultiCombobox } from '@/components/multi-combobox'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,6 +15,7 @@ import { maskPhone, withMask } from '@/lib/masks'
 import { STATES } from '@/lib/states'
 import type { User } from '@/types/models'
 import { useUpdateProfile } from '../hooks'
+import { MAX_SPECIALTIES, SPECIALTIES } from '../specialties'
 
 const BIO_MAX = 500
 
@@ -26,7 +28,9 @@ const profileSchema = z.object({
       'Informe o DDD e o número.',
     ),
   clinic: z.string().max(100, 'No máximo 100 caracteres.'),
-  specialty: z.string().max(80, 'No máximo 80 caracteres.'),
+  specialties: z
+    .array(z.string())
+    .max(MAX_SPECIALTIES, `Escolha até ${MAX_SPECIALTIES} áreas.`),
   city: z.string().max(80, 'No máximo 80 caracteres.'),
   state: z.string(),
   bio: z.string().max(BIO_MAX, `No máximo ${BIO_MAX} caracteres.`),
@@ -73,7 +77,7 @@ export const ProfileForm = ({ user }: { user: User }) => {
       name: user.name,
       phone: user.phone ? maskPhone(user.phone) : '',
       clinic: user.clinic ?? '',
-      specialty: user.specialty ?? '',
+      specialties: user.specialties,
       city: user.city ?? '',
       state: user.state ?? '',
       bio: user.bio ?? '',
@@ -86,7 +90,7 @@ export const ProfileForm = ({ user }: { user: User }) => {
         name: values.name.trim(),
         phone: emptyToNull(onlyDigits(values.phone)),
         clinic: emptyToNull(values.clinic),
-        specialty: emptyToNull(values.specialty),
+        specialties: values.specialties,
         city: emptyToNull(values.city),
         state: emptyToNull(values.state),
         bio: emptyToNull(values.bio),
@@ -153,14 +157,25 @@ export const ProfileForm = ({ user }: { user: User }) => {
       </FormField>
       <div className="lg:col-span-2">
         <FormField
-          label="Área de atuação"
-          htmlFor="specialty"
-          error={errors.specialty?.message}
+          label="Áreas de atuação"
+          htmlFor="specialties"
+          error={errors.specialties?.message}
+          hint={`Até ${MAX_SPECIALTIES}. Mais para frente, os tutores vão achar vets por área.`}
         >
-          <Input
-            id="specialty"
-            placeholder="Ex.: clínica de pequenos animais"
-            {...register('specialty')}
+          <Controller
+            control={control}
+            name="specialties"
+            render={({ field }) => (
+              <MultiCombobox
+                id="specialties"
+                value={field.value}
+                onChange={field.onChange}
+                options={SPECIALTIES}
+                max={MAX_SPECIALTIES}
+                placeholder="Escolha as áreas"
+                searchPlaceholder="Buscar área"
+              />
+            )}
           />
         </FormField>
       </div>

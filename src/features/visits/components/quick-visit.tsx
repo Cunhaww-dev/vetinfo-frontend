@@ -143,7 +143,7 @@ export const QuickVisit = () => {
       ) : (
         <>
           <p className="text-grey-500 px-4 pt-4 pb-1 text-[11px] font-bold md:px-5">
-            {query ? 'Pacientes' : 'Atendidos há pouco'}
+            {query ? 'Pacientes' : 'Últimos atendimentos'}
           </p>
           <ul
             ref={listRef}

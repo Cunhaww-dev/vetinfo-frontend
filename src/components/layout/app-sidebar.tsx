@@ -93,7 +93,7 @@ interface NavLinkProps {
   label: string
   isActive: boolean
   // O fundo e a barrinha marcam só a seção (Início, Pacientes, Tutores).
-  // Nos atendidos há pouco, o ativo fica só com o texto verde: 2 barras disputariam o olho.
+  // Nos últimos atendimentos, o ativo fica só com o texto verde: 2 barras disputariam o olho.
   withIndicator?: boolean
   children: ReactNode
   link: Pick<LinkProps, 'to' | 'params'>
@@ -129,7 +129,7 @@ const NavLink = ({
 
 const groupLabelClass = 'text-grey-500 text-[11px] font-bold'
 
-// "Atendidos há pouco": os 3 pacientes com o atendimento mais novo (rota do back).
+// "Últimos atendimentos": os 3 pacientes com o atendimento mais novo (rota do back).
 // useQuery, e não a versão suspense: a sidebar não segura a tela enquanto carrega.
 // Ela só aparece quando os dados chegam.
 const RecentPatients = () => {
@@ -141,7 +141,7 @@ const RecentPatients = () => {
   return (
     <SidebarGroup className="px-3">
       <SidebarGroupLabel className={groupLabelClass}>
-        Atendidos há pouco
+        Últimos atendimentos
       </SidebarGroupLabel>
       <SidebarMenu>
         {recent.map(({ patient }) => (
