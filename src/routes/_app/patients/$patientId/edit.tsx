@@ -41,7 +41,7 @@ function EditPatientPage() {
     navigate({ to: '/patients/$patientId', params: { patientId } })
 
   return (
-    <div className="animate-fade-up mx-auto max-w-3xl">
+    <div className="animate-fade-up mx-auto max-w-5xl">
       <PageHeader title="Editar paciente" />
       <PatientForm
         catalog={catalog}
