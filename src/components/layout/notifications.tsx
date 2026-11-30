@@ -1,106 +1,258 @@
 import { Hint } from '@/components/hint'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Bell, CheckCheck, Syringe } from 'lucide-react'
+import { Bell, CheckCheck, Syringe, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
-import { dueVaccinesQuery } from '@/features/vaccines/hooks'
-import {
-  daysUntil,
-  nextDoseText,
-  nextDoseTone,
-} from '@/features/vaccines/next-dose'
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { notificationsQuery, useMarkRead } from '@/features/notifications/hooks'
+import { daysUntil } from '@/features/vaccines/next-dose'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import type { Notification } from '@/types/models'
 
-// Avisa o que pede ação: dose atrasada ou que vence nos próximos 7 dias.
-// O back ainda não tem notificações: o sino usa a mesma lista da home
-// (doses dos próximos 30 dias) e filtra aqui.
-const SOON_DAYS = 7
+type Tab = 'all' | 'unread'
 
+// "atrasada há 3 dias", "vence hoje", "vence em 2 dias"
+const when = (dueAt: string) => {
+  const days = daysUntil(dueAt)
+  if (days < 0) return `atrasada há ${-days} ${-days === 1 ? 'dia' : 'dias'}`
+  if (days === 0) return 'vence hoje'
+  if (days === 1) return 'vence amanhã'
+  return `vence em ${days} dias`
+}
+
+interface ItemProps {
+  item: Notification
+  onOpen: () => void
+  onRead: () => void
+}
+
+// Uma notificação, como no Minimals: o ícone, o texto com os nomes em
+// negrito, a data embaixo, o botão de ação e a bolinha de "não lida".
+const Item = ({ item, onOpen, onRead }: ItemProps) => (
+  <li
+    className={cn(
+      'animate-rise relative flex gap-3 border-b border-dashed px-5 py-4 transition-colors',
+      !item.read && 'bg-brand-50/50',
+    )}
+  >
+    <span
+      className={cn(
+        'flex size-10 shrink-0 items-center justify-center rounded-full',
+        item.overdue
+          ? 'bg-error-light text-error'
+          : 'bg-purple-light text-purple',
+      )}
+    >
+      <Syringe className="size-4.5" />
+    </span>
+    <div className="min-w-0 flex-1 pr-4">
+      <p className="text-sm leading-snug">
+        A dose de <strong>{item.vaccine.name}</strong> de{' '}
+        <strong>{item.patient.name}</strong>{' '}
+        <span className={cn(item.overdue && 'text-error font-semibold')}>
+          {when(item.dueAt)}
+        </span>
+      </p>
+      <p className="text-muted-foreground mt-1 text-xs">
+        {formatDate(item.dueAt)} · Vacina
+      </p>
+      <div className="mt-2.5 flex gap-2">
+        <Button size="sm" asChild>
+          <Link
+            to="/patients/$patientId"
+            params={{ patientId: item.patient.id }}
+            search={{ tab: 'vaccines' }}
+            onClick={onOpen}
+          >
+            Ver vacinas
+          </Link>
+        </Button>
+        {!item.read && (
+          <Button size="sm" variant="outline" onClick={onRead}>
+            Marcar como lida
+          </Button>
+        )}
+      </div>
+    </div>
+    {!item.read && (
+      <span
+        aria-label="Não lida"
+        className="bg-brand-500 absolute top-5 right-5 size-2 rounded-full"
+      />
+    )}
+  </li>
+)
+
+// O sino do header. Abre uma gaveta da direita, como no Minimals, com as
+// abas "Todas" e "Não lidas". Abrir a notificação já marca como lida.
 export const Notifications = () => {
   const [open, setOpen] = useState(false)
-  const { data = [] } = useQuery(dueVaccinesQuery)
-  const items = data
-    .filter((item) => daysUntil(item.nextDoseAt) <= SOON_DAYS)
-    .sort((a, b) => a.nextDoseAt.localeCompare(b.nextDoseAt))
-  const count = items.length
+  const [tab, setTab] = useState<Tab>('all')
+  const { data: items = [] } = useQuery(notificationsQuery)
+  const markRead = useMarkRead()
+  const unread = items.filter((item) => !item.read)
+  const shown = tab === 'unread' ? unread : items
+
+  const tabs: { value: Tab; label: string; count: number; tone: string }[] = [
+    {
+      value: 'all',
+      label: 'Todas',
+      count: items.length,
+      tone: 'bg-foreground text-background',
+    },
+    {
+      value: 'unread',
+      label: 'Não lidas',
+      count: unread.length,
+      tone: 'bg-brand-100 text-brand-700',
+    },
+  ]
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <Hint label="Avisos" side="bottom">
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="text-muted-foreground relative rounded-full"
-            aria-label={
-              count > 0 ? `Avisos: ${count} para ver` : 'Avisos: nenhum novo'
-            }
-          >
-            <Bell className="size-5" />
-            {count > 0 && (
-              <span className="bg-error absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold text-white">
-                {count > 9 ? '9+' : count}
-              </span>
+    <>
+      <Hint label="Notificações" side="bottom">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => setOpen(true)}
+          className="text-muted-foreground relative rounded-full"
+          aria-label={
+            unread.length > 0
+              ? `Notificações: ${unread.length} não lidas`
+              : 'Notificações: nenhuma nova'
+          }
+        >
+          <Bell
+            className={cn(
+              'size-5 origin-top',
+              unread.length > 0 && 'animate-ring',
             )}
-          </Button>
-        </PopoverTrigger>
+          />
+          {unread.length > 0 && (
+            <span className="bg-error absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold text-white">
+              {unread.length > 9 ? '9+' : unread.length}
+            </span>
+          )}
+        </Button>
       </Hint>
-      <PopoverContent align="end" className="w-[22rem] max-w-[92vw] p-0">
-        <div className="border-b px-4 py-3">
-          <p className="text-sm font-bold">Avisos</p>
-          <p className="text-muted-foreground text-xs">
-            Vacinas atrasadas ou que vencem em até {SOON_DAYS} dias
-          </p>
-        </div>
-        {count === 0 ? (
-          <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-8 text-center text-sm">
-            <CheckCheck className="text-brand-500 size-6" />
-            Tudo em dia por aqui.
-          </div>
-        ) : (
-          <ul className="max-h-80 overflow-y-auto py-1">
-            {items.map((item) => (
-              <li key={item.vaccineId}>
-                <Link
-                  to="/patients/$patientId"
-                  params={{ patientId: item.patient.id }}
-                  search={{ tab: 'vaccines' }}
-                  onClick={() => setOpen(false)}
-                  className="hover:bg-muted active:bg-brand-50 flex items-start gap-3 px-4 py-2.5 transition-colors"
+
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          // Sem foco automático no 1º botão: o tooltip dele abriria sozinho
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          className="data-[side=right]:data-open:slide-in-from-right data-[side=right]:data-closed:slide-out-to-right w-full gap-0 duration-300 ease-out data-[side=right]:w-full data-[side=right]:sm:max-w-[420px]"
+        >
+          <div className="flex items-center gap-2 py-4 pr-3 pl-5">
+            <div className="min-w-0 flex-1">
+              <SheetTitle className="text-lg font-bold">
+                Notificações
+              </SheetTitle>
+              <SheetDescription className="text-xs">
+                Doses atrasadas ou que vencem em até 7 dias
+              </SheetDescription>
+            </div>
+            {unread.length > 0 && (
+              <Hint label="Marcar todas como lidas" side="bottom">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Marcar todas como lidas"
+                  className="text-brand-600 hover:text-brand-700"
+                  onClick={() => markRead.mutate(undefined)}
                 >
-                  <span className="bg-purple-light text-purple mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg">
-                    <Syringe className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">
-                      {item.patient.name}, {item.name}
-                    </span>
-                    <span className="text-muted-foreground text-xs">
-                      {formatDate(item.nextDoseAt)}
-                    </span>
-                  </span>
+                  <CheckCheck />
+                </Button>
+              </Hint>
+            )}
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" aria-label="Fechar">
+                <X />
+              </Button>
+            </SheetClose>
+          </div>
+
+          {/* As abas: um "segmented control", como no Minimals */}
+          <div className="px-5 pb-3">
+            <div
+              role="tablist"
+              aria-label="Filtrar notificações"
+              className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1"
+            >
+              {tabs.map(({ value, label, count, tone }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === value}
+                  onClick={() => setTab(value)}
+                  className={cn(
+                    'flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-[background-color,color,box-shadow,scale] active:scale-[0.98]',
+                    tab === value
+                      ? 'bg-card text-foreground shadow-card'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {label}
                   <span
                     className={cn(
-                      'shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold',
-                      nextDoseTone(item.nextDoseAt),
+                      'rounded-md px-1.5 text-xs font-bold',
+                      count > 0 ? tone : 'bg-grey-300/60',
                     )}
                   >
-                    {nextDoseText(item.nextDoseAt)}
+                    {count}
                   </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </PopoverContent>
-    </Popover>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto border-t">
+            {shown.length === 0 ? (
+              <div className="text-muted-foreground flex flex-col items-center gap-3 px-6 py-16 text-center text-sm">
+                <span className="bg-brand-50 text-brand-500 flex size-14 items-center justify-center rounded-full">
+                  <CheckCheck className="size-7" />
+                </span>
+                {tab === 'unread'
+                  ? 'Você leu todas as notificações.'
+                  : 'Tudo em dia por aqui.'}
+              </div>
+            ) : (
+              <ul>
+                {shown.map((item) => (
+                  <Item
+                    key={item.id}
+                    item={item}
+                    onOpen={() => {
+                      if (!item.read) markRead.mutate([item.id])
+                      setOpen(false)
+                    }}
+                    onRead={() => markRead.mutate([item.id])}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="border-t p-3">
+            <Button variant="ghost" className="w-full" asChild>
+              <Link to="/" onClick={() => setOpen(false)}>
+                Ver todas as vacinas para avisar
+              </Link>
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   )
 }
