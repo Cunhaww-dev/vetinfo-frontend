@@ -43,7 +43,12 @@ export const useDueVaccines = () => useSuspenseQuery(dueVaccinesQuery).data
 
 const useInvalidateVaccines = () => {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: ['vaccines'] })
+  // A dose nova (ou apagada) muda também as notificações do sino
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['vaccines'] }),
+      queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    ])
 }
 
 export const useCreateVaccine = (patientId: string, visitId: string | null) => {
