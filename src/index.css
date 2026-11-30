@@ -100,8 +100,23 @@
     0 0 2px rgba(145, 158, 171, 0.24),
     -20px 20px 40px -4px rgba(145, 158, 171, 0.24);
 
-  /* A única animação de entrada do design */
+  /* A animação de entrada da página */
   --animate-fade-up: fade-up 0.4s ease both;
+
+  /* A entrada dos cards: mais curta e mais leve. Com animationDelay,
+     os cards sobem um depois do outro. */
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
   @keyframes fade-up {
     from {
@@ -204,6 +219,9 @@
     ::before,
     ::after {
       scale: none !important;
+    }
+    .animate-rise {
+      animation: none !important;
     }
   }
 }
