@@ -10,11 +10,8 @@ import {
 import { checkFile } from '@/lib/files'
 import type { Patient } from '@/types/models'
 import { useChangePatientPhoto } from '../hooks'
+import { PHOTO_MAX_MB, PHOTO_TYPES } from '../photo'
 import { PatientAvatar } from './patient-avatar'
-
-// O mesmo limite e os mesmos tipos do back
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const PHOTO_MAX_MB = 5
 
 interface PatientPhotoProps {
   patient: Patient

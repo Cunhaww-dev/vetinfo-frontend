@@ -39,7 +39,7 @@ function NewPatientPage() {
   ])
 
   return (
-    <div className="animate-fade-up mx-auto max-w-3xl">
+    <div className="animate-fade-up mx-auto max-w-5xl">
       <PageHeader
         title="Novo paciente"
         description="Os campos com * são obrigatórios. O resto pode ficar para depois."
@@ -57,16 +57,19 @@ function NewPatientPage() {
             ? navigate({ to: '/guardians/$guardianId', params: { guardianId } })
             : navigate({ to: '/patients' })
         }
-        onSubmit={(input) =>
-          createPatient.mutate(input, {
-            onSuccess: (patient) => {
-              toast.success('Paciente cadastrado')
-              navigate({
-                to: '/patients/$patientId',
-                params: { patientId: patient.id },
-              })
+        onSubmit={(input, photo) =>
+          createPatient.mutate(
+            { input, photo },
+            {
+              onSuccess: (patient) => {
+                toast.success('Paciente cadastrado')
+                navigate({
+                  to: '/patients/$patientId',
+                  params: { patientId: patient.id },
+                })
+              },
             },
-          })
+          )
         }
       />
     </div>
