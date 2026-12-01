@@ -7,11 +7,14 @@ import { Button } from '@/components/ui/button'
 import type { Medication } from '@/types/models'
 import { useDeleteMedication, useVisitMedications } from '../hooks'
 import { MedicationFormDialog } from './medication-form-dialog'
+import { canStop } from '../can-stop'
 import { MedicationItem } from './medication-item'
+import { StopMedicationDialog } from './stop-medication-dialog'
 
 interface VisitMedicationsProps {
   visitId: string
   // Finalizado: só leitura. Não prescreve, não edita, não apaga.
+  // Só o "Encerrar uso" do uso contínuo continua valendo.
   finished: boolean
 }
 
@@ -25,6 +28,7 @@ export const VisitMedications = ({
   // undefined = prescrição nova
   const [editing, setEditing] = useState<Medication>()
   const [deleting, setDeleting] = useState<Medication>()
+  const [stopping, setStopping] = useState<Medication>()
   const deleteMedication = useDeleteMedication()
 
   const openForm = (medication?: Medication) => {
@@ -74,6 +78,9 @@ export const VisitMedications = ({
               medication={medication}
               onEdit={finished ? undefined : () => openForm(medication)}
               onDelete={finished ? undefined : () => setDeleting(medication)}
+              onStop={
+                canStop(medication) ? () => setStopping(medication) : undefined
+              }
             />
           ))}
         </ul>
@@ -99,6 +106,11 @@ export const VisitMedications = ({
             },
           })
         }
+      />
+
+      <StopMedicationDialog
+        medication={stopping}
+        onClose={() => setStopping(undefined)}
       />
 
       <MedicationFormDialog

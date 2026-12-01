@@ -2,7 +2,10 @@ import { Pill } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { usePatientMedications } from '../hooks'
+import type { Medication } from '@/types/models'
+import { canStop } from '../can-stop'
 import { MedicationItem } from './medication-item'
+import { StopMedicationDialog } from './stop-medication-dialog'
 
 interface PatientMedicationsProps {
   patientId: string
@@ -12,6 +15,7 @@ interface PatientMedicationsProps {
 export const PatientMedications = ({ patientId }: PatientMedicationsProps) => {
   const medications = usePatientMedications(patientId)
   const activeCount = medications.filter(({ active }) => active).length
+  const [stopping, setStopping] = useState<Medication>()
   // Começa nas que estão em uso: é o que o vet quer ver primeiro
   const [onlyActive, setOnlyActive] = useState(activeCount > 0)
   const shown = onlyActive
@@ -68,10 +72,17 @@ export const PatientMedications = ({ patientId }: PatientMedicationsProps) => {
               key={medication.id}
               medication={medication}
               withVisitLink
+              onStop={
+                canStop(medication) ? () => setStopping(medication) : undefined
+              }
             />
           ))}
         </ul>
       )}
+      <StopMedicationDialog
+        medication={stopping}
+        onClose={() => setStopping(undefined)}
+      />
     </div>
   )
 }

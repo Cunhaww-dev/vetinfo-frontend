@@ -1,10 +1,11 @@
 import { api } from '@/lib/api-client'
 import type { Medication } from '@/types/models'
 
-// O POST e o PATCH recebem os mesmos campos. O `active` é calculado no back.
+// O POST e o PATCH recebem os mesmos campos. O `active` é calculado no back,
+// e o `stoppedAt` tem a rota dele.
 export type MedicationInput = Omit<
   Medication,
-  'id' | 'visitId' | 'active' | 'createdAt'
+  'id' | 'visitId' | 'active' | 'createdAt' | 'stoppedAt'
 >
 
 export const listVisitMedications = (visitId: string) =>
@@ -27,6 +28,13 @@ export const updateMedication = (
   api<Medication>(`/medications/${medicationId}`, {
     method: 'PATCH',
     body: input,
+  })
+
+// Encerra o uso contínuo. Funciona até com o atendimento finalizado.
+export const stopMedication = (medicationId: string, stoppedAt: string) =>
+  api<Medication>(`/medications/${medicationId}/stop`, {
+    method: 'POST',
+    body: { stoppedAt },
   })
 
 export const deleteMedication = (medicationId: string) =>

@@ -9,6 +9,7 @@ import {
   deleteMedication,
   listPatientMedications,
   listVisitMedications,
+  stopMedication,
   updateMedication,
   type MedicationInput,
 } from './api'
@@ -52,6 +53,16 @@ export const useUpdateMedication = (medicationId: string) => {
   return useMutation({
     mutationFn: (input: MedicationInput) =>
       updateMedication(medicationId, input),
+    onSuccess: invalidate,
+  })
+}
+
+export const useStopMedication = () => {
+  const invalidate = useInvalidateMedications()
+
+  return useMutation({
+    mutationFn: ({ id, stoppedAt }: { id: string; stoppedAt: string }) =>
+      stopMedication(id, stoppedAt),
     onSuccess: invalidate,
   })
 }
