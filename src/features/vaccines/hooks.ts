@@ -6,7 +6,6 @@ import {
 } from '@tanstack/react-query'
 import {
   createVaccine,
-  deleteVaccine,
   listDueVaccines,
   listPatientVaccines,
   listVisitVaccines,
@@ -66,15 +65,6 @@ export const useUpdateVaccine = (vaccineId: string) => {
 
   return useMutation({
     mutationFn: (input: VaccineInput) => updateVaccine(vaccineId, input),
-    onSuccess: invalidate,
-  })
-}
-
-export const useDeleteVaccine = () => {
-  const invalidate = useInvalidateVaccines()
-
-  return useMutation({
-    mutationFn: (id: string) => deleteVaccine(id),
     onSuccess: invalidate,
   })
 }
