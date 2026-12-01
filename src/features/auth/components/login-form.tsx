@@ -7,6 +7,7 @@ import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useSignIn } from '../hooks'
+import { LastUsedBadge } from './last-used-badge'
 
 const loginSchema = z.object({
   email: z.email('Informe um e-mail válido.'),
@@ -15,7 +16,7 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>
 
-export const LoginForm = () => {
+export const LoginForm = ({ lastUsed }: { lastUsed?: boolean }) => {
   const signIn = useSignIn()
   const {
     register,
@@ -63,15 +64,18 @@ export const LoginForm = () => {
         </p>
       )}
 
-      <Button
-        type="submit"
-        size="lg"
-        className="mt-2"
-        disabled={signIn.isPending}
-      >
-        {signIn.isPending && <Loader2 className="animate-spin" />}
-        Entrar
-      </Button>
+      <div className="relative mt-2">
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          disabled={signIn.isPending}
+        >
+          {signIn.isPending && <Loader2 className="animate-spin" />}
+          Entrar
+        </Button>
+        {lastUsed && <LastUsedBadge />}
+      </div>
 
       <p className="text-muted-foreground text-center text-[13px]">
         Ainda não tem conta?{' '}

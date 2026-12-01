@@ -9,6 +9,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_CRMV_FORMAT:
     'CRMV inválido. Use a UF e até 6 números, por exemplo SP 12345.',
   CRMV_ALREADY_ACTIVATED: 'Seu CRMV já está ativo.',
+  TYPE_ALREADY_CONFIRMED: 'Você já escolheu o tipo da conta.',
   USER_NOT_FOUND: 'Usuário não encontrado.',
   INVALID_PROFILE: 'Confira o nome (3 letras ou mais) e a UF.',
   // Do better-auth, na troca de senha

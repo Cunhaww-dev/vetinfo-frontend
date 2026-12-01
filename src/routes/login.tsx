@@ -1,22 +1,52 @@
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { AuthLayout } from '@/features/auth/components/auth-layout'
+import {
+  GoogleButton,
+  OrDivider,
+} from '@/features/auth/components/google-button'
 import { LoginForm } from '@/features/auth/components/login-form'
 import { sessionQuery } from '@/features/auth/hooks'
+import { getLastLoginMethod } from '@/features/auth/last-login-method'
 import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/login')({
+  // O Google volta com ?error= quando algo dá errado (a pessoa cancelou, por exemplo)
+  validateSearch: (search): { error?: string } =>
+    typeof search.error === 'string' ? { error: search.error } : {},
   // Quem já está logado vai direto para o início
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQuery)
     if (user) throw redirect({ to: '/' })
   },
   head: () => pageTitle('Entrar'),
-  component: () => (
+  component: LoginPage,
+})
+
+function LoginPage() {
+  const { error } = Route.useSearch()
+  const lastUsed = getLastLoginMethod()
+
+  return (
     <AuthLayout
       title="Entrar"
       description="Acesse seus pacientes e atendimentos."
     >
-      <LoginForm />
+      <div className="flex flex-col gap-5">
+        {error && (
+          <p
+            className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px]"
+            role="alert"
+          >
+            Não deu para entrar com o Google. Tente de novo.
+          </p>
+        )}
+        <GoogleButton
+          label="Entrar com Google"
+          lastUsed={lastUsed === 'google'}
+        />
+        <OrDivider />
+        <LoginForm lastUsed={lastUsed === 'email'} />
+      </div>
       {/* O tutor recebe um código do vet e não tem conta */}
       <p className="text-muted-foreground mt-8 border-t pt-6 text-center text-sm">
         Recebeu um código do veterinário?{' '}
@@ -25,5 +55,5 @@ export const Route = createFileRoute('/login')({
         </Link>
       </p>
     </AuthLayout>
-  ),
-})
+  )
+}
