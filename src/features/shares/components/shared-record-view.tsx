@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { SpeciesIcon } from '@/components/species-icon'
-import { StudentBadge } from '@/components/student-badge'
+import { StudentVisitBadge } from '@/components/student-badge'
 import { VaccinationBadge } from '@/components/vaccination-badge'
 import { fileUrl } from '@/lib/api-client'
 import { formatScore, scaleMax } from '@/lib/body-condition'
@@ -267,7 +267,7 @@ const VisitEntry = ({ visit }: { visit: SharedVisit }) => {
         <header className="flex flex-wrap items-center gap-2">
           <h3 className="font-bold">{formatDateTime(visit.visitedAt)}</h3>
           {visit.type === 'vaccination' && <VaccinationBadge />}
-          {visit.authorType === 'student' && <StudentBadge />}
+          {visit.authorType === 'student' && <StudentVisitBadge />}
         </header>
 
         {(vitals.length > 0 || score != null) && (

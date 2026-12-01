@@ -1,9 +1,11 @@
+import { cn } from '@/lib/utils'
 import { Hint } from '@/components/hint'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
   Check,
   CircleCheck,
+  GraduationCap,
   Loader2,
   Pencil,
   Stethoscope,
@@ -14,7 +16,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { OpenVisitBadge } from '@/components/open-visit-badge'
-import { StudentBadge } from '@/components/student-badge'
+import { StudentVisitBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
 import {
   bodyConditionLabel,
@@ -43,18 +45,26 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const scale = visit.vitalSigns.bodyConditionScale ?? '1-9'
   const isVaccination = visit.type === 'vaccination'
   const TypeIcon = isVaccination ? Syringe : Stethoscope
+  const isStudent = visit.authorType === 'student'
 
   return (
     <div className="flex flex-col gap-5">
       <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-        <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
+        <div
+          className={cn(
+            'flex size-14 shrink-0 items-center justify-center rounded-xl',
+            isStudent
+              ? 'bg-warning-light text-warning-dark'
+              : 'bg-brand-100 text-brand-600',
+          )}
+        >
           <TypeIcon className="size-7" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {isVaccination ? 'Vacinação' : 'Consulta'} de {patientName}
             {!visit.finishedAt && <OpenVisitBadge />}
-            {visit.authorType === 'student' && <StudentBadge />}
+            {visit.authorType === 'student' && <StudentVisitBadge />}
           </p>
           <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
             {formatDateTime(visit.visitedAt)}
@@ -81,6 +91,20 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
           </Button>
         </div>
       </div>
+
+      {/* Feito por estudante: o aviso fica no topo, para ninguém confundir com o atendimento de um vet */}
+      {isStudent && (
+        <div className="border-warning/60 bg-warning-light/60 text-warning-dark flex items-start gap-3 rounded-2xl border border-dashed p-4">
+          <GraduationCap className="mt-0.5 size-5 shrink-0" />
+          <div className="text-sm">
+            <p className="font-bold">Atendimento feito por estudante</p>
+            <p className="mt-0.5">
+              Foi registrado antes da ativação do CRMV. É um registro de estudo
+              e não vale como atendimento de um médico-veterinário.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Em andamento: o caminho para continuar ou finalizar fica no topo */}
       {visit.finishedAt ? (
