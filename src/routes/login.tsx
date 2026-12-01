@@ -9,6 +9,14 @@ import { sessionQuery } from '@/features/auth/hooks'
 import { getLastLoginMethod } from '@/features/auth/last-login-method'
 import { pageTitle } from '@/lib/page-title'
 
+// Os erros que o better-auth manda na volta do Google (?error=)
+const GOOGLE_ERRORS: Record<string, string> = {
+  // A conta com senha ainda não tem o e-mail verificado: a lib não junta as duas
+  account_not_linked:
+    'Já existe uma conta com este e-mail. Entre com a sua senha.',
+  access_denied: 'Você cancelou o login com o Google.',
+}
+
 export const Route = createFileRoute('/login')({
   // O Google volta com ?error= quando algo dá errado (a pessoa cancelou, por exemplo)
   validateSearch: (search): { error?: string } =>
@@ -37,7 +45,8 @@ function LoginPage() {
             className="bg-error-light text-error rounded-lg px-3.5 py-2.5 text-[13px]"
             role="alert"
           >
-            Não deu para entrar com o Google. Tente de novo.
+            {GOOGLE_ERRORS[error] ??
+              'Não deu para entrar com o Google. Tente de novo.'}
           </p>
         )}
         <GoogleButton
