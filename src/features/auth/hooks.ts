@@ -7,9 +7,11 @@ import {
 import { useNavigate } from '@tanstack/react-router'
 import {
   activateCrmv,
+  confirmUserType,
   getSession,
   registerUser,
   signIn,
+  signInWithGoogle,
   signOut,
   type RegisterInput,
   type SignInInput,
@@ -55,6 +57,23 @@ export const useRegister = () => {
         email: input.email,
         password: input.password,
       }),
+  })
+}
+
+// Sai do app para o Google. Em caso de sucesso, a página nem volta aqui.
+export const useGoogleSignIn = () =>
+  useMutation({ mutationFn: signInWithGoogle })
+
+export const useConfirmUserType = () => {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  return useMutation({
+    mutationFn: (crmv: string | null) => confirmUserType(crmv),
+    onSuccess: async () => {
+      queryClient.removeQueries({ queryKey: ['session'] })
+      await navigate({ to: '/' })
+    },
   })
 }
 

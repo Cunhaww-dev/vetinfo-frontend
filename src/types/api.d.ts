@@ -92,6 +92,46 @@ export interface paths {
         patch: operations["activateCrmv"];
         trace?: never;
     };
+    "/users/me/type": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Primeiro acesso: estudante ou profissional
+         * @description Só para a conta criada pelo Google, que nasce `student` e com `typeConfirmedAt` null. Com o `crmv`, vira professional. Com `crmv: null`, segue estudante. Acontece uma vez só.
+         */
+        post: operations["confirmUserType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cria a primeira senha (conta do Google)
+         * @description Para quem entrou pelo Google e ainda não tem senha. Não pede a senha atual. Depois disso, a pessoa entra com o Google ou com e-mail e senha. Para trocar uma senha que já existe, use `/api/auth/change-password`.
+         */
+        post: operations["setUserPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in/email": {
         parameters: {
             query?: never;
@@ -941,6 +981,8 @@ export interface components {
             crmv: string | null;
             /** @description Quando o CRMV foi validado. null = estudante */
             crmvActivatedAt: string | null;
+            /** @description Quando a pessoa escolheu o tipo. null = entrou pelo Google e ainda não passou pelo primeiro acesso */
+            typeConfirmedAt: string | null;
             /** @example 21999990000 */
             phone: string | null;
             /** @example Clínica Patas */
@@ -1982,6 +2024,119 @@ export interface operations {
             };
             /** @description CRMV fora do formato (INVALID_CRMV_FORMAT) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    confirmUserType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    crmv: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description O usuário com o tipo confirmado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O tipo já foi escolhido (TYPE_ALREADY_CONFIRMED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description CRMV fora do formato (INVALID_CRMV_FORMAT) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setUserPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    newPassword: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Senha criada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta já tem senha (PASSWORD_ALREADY_SET) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
