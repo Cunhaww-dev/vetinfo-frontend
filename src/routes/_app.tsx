@@ -17,6 +17,8 @@ export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQuery)
     if (!user) throw redirect({ to: '/login' })
+    // Conta do Google que ainda não escolheu estudante ou profissional
+    if (!user.typeConfirmedAt) throw redirect({ to: '/welcome' })
   },
   component: AppLayout,
 })
