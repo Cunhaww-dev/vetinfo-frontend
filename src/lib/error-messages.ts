@@ -28,8 +28,8 @@ const MESSAGES: Record<string, string> = {
     'Este tutor ainda tem pacientes. Apague os pacientes ou troque o tutor deles antes.',
   INVALID_BIRTH_DATE: 'A data de nascimento não pode estar no futuro.',
   VISIT_NOT_FOUND: 'Atendimento não encontrado.',
-  VACCINE_IN_FINISHED_VISIT:
-    'Esta vacina é de um atendimento finalizado e não pode ser apagada.',
+  VISIT_FINISHED:
+    'Este atendimento já foi finalizado e não pode mais ser alterado.',
   VACCINATION_VISIT_WITHOUT_VACCINE:
     'Adicione pelo menos 1 vacina antes de finalizar a vacinação.',
   INVALID_VISIT_DATE: 'A data do atendimento não pode estar no futuro.',

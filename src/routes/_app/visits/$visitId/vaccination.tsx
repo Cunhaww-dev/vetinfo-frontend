@@ -32,8 +32,8 @@ export const Route = createFileRoute('/_app/visits/$visitId/vaccination')({
       queryClient.fetchQuery(visitAttachmentsQuery(params.visitId)),
       queryClient.fetchQuery(attachmentTypesQuery),
     ])
-    // A consulta segue pelo SOAP
-    if (visit.type !== 'vaccination')
+    // A consulta segue pelo SOAP, e a vacinação finalizada não muda mais
+    if (visit.type !== 'vaccination' || visit.finishedAt)
       throw redirect({
         to: '/visits/$visitId',
         params: { visitId: params.visitId },

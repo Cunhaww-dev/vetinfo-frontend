@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Soap, Visit } from '@/types/models'
-import { useFinishVisit, useUpdateVisitSoap } from '../hooks'
+import { useUpdateVisitSoap } from '../hooks'
 import { SOAP_FIELDS } from '../soap'
 import { SoapSheet } from './soap-sheet'
 
@@ -74,15 +74,14 @@ const Progress = ({ visit, step, onStepChange }: SoapStepsProps) => (
 export const SoapSteps = ({ visit, step, onStepChange }: SoapStepsProps) => {
   const navigate = useNavigate()
   const updateSoap = useUpdateVisitSoap(visit.id)
-  const finish = useFinishVisit(visit.id)
   const index = SOAP_FIELDS.findIndex(({ name }) => name === step)
   const field = SOAP_FIELDS[index]
   const isLast = index === SOAP_FIELDS.length - 1
   const saved = visit.soap[step] ?? ''
   // O rascunho é da etapa: trocar de etapa monta o componente de novo (key)
   const [text, setText] = useState(saved)
-  const isPending = updateSoap.isPending || finish.isPending
-  const error = updateSoap.error ?? finish.error
+  const isPending = updateSoap.isPending
+  const error = updateSoap.error
 
   const goToVisit = () =>
     navigate({ to: '/visits/$visitId', params: { visitId: visit.id } })
@@ -104,10 +103,13 @@ export const SoapSteps = ({ visit, step, onStepChange }: SoapStepsProps) => {
     goToVisit()
   }
 
-  const saveAndFinish = async () => {
+  // O SOAP acabou, mas o atendimento não: na tela dele o vet ainda prescreve,
+  // registra vacinas e anexos. O "Finalizar" fica no fim daquela tela.
+  const saveAndReview = async () => {
     await save()
-    await finish.mutateAsync()
-    toast.success('Atendimento finalizado')
+    toast.success('SOAP concluído', {
+      description: 'Prescreva, registre vacinas e anexos, e finalize no fim.',
+    })
     goToVisit()
   }
 
@@ -168,10 +170,10 @@ export const SoapSteps = ({ visit, step, onStepChange }: SoapStepsProps) => {
               type="button"
               size="lg"
               disabled={isPending}
-              onClick={run(saveAndFinish)}
+              onClick={run(saveAndReview)}
             >
               {isPending ? <Loader2 className="animate-spin" /> : <Check />}
-              Salvar e finalizar
+              Concluir SOAP
             </Button>
           ) : (
             <Button

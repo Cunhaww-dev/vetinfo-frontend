@@ -28,6 +28,3 @@ export const createVaccine = (
 
 export const updateVaccine = (vaccineId: string, input: VaccineInput) =>
   api<Vaccine>(`/vaccines/${vaccineId}`, { method: 'PATCH', body: input })
-
-export const deleteVaccine = (vaccineId: string) =>
-  api<null>(`/vaccines/${vaccineId}`, { method: 'DELETE' })

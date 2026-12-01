@@ -25,6 +25,6 @@ export const VisitVaccines = ({
     visitDate={new Date(visitedAt).toLocaleDateString('sv-SE')}
     title="Vacinas aplicadas"
     emptyText="Nenhuma vacina aplicada neste atendimento."
-    canDelete={!finished}
+    canAdd={!finished}
   />
 )

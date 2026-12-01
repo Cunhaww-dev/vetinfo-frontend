@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
@@ -11,6 +11,12 @@ import { pageTitle } from '@/lib/page-title'
 export const Route = createFileRoute('/_app/visits/$visitId/edit')({
   loader: async ({ context: { queryClient }, params }) => {
     const visit = await queryClient.fetchQuery(visitQuery(params.visitId))
+    // Finalizado não muda mais: o link antigo volta para o atendimento
+    if (visit.finishedAt)
+      throw redirect({
+        to: '/visits/$visitId',
+        params: { visitId: params.visitId },
+      })
     // O paciente volta para o título da aba
     return queryClient.fetchQuery(patientQuery(visit.patientId))
   },

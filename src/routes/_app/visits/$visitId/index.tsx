@@ -11,6 +11,7 @@ import { VisitMedications } from '@/features/medications/components/visit-medica
 import { visitMedicationsQuery } from '@/features/medications/hooks'
 import { VisitVaccines } from '@/features/vaccines/components/visit-vaccines'
 import { visitVaccinesQuery } from '@/features/vaccines/hooks'
+import { FinishVisitBar } from '@/features/visits/components/finish-visit-bar'
 import { VisitDetails } from '@/features/visits/components/visit-details'
 import { useVisit, visitQuery } from '@/features/visits/hooks'
 import { pageTitle } from '@/lib/page-title'
@@ -44,13 +45,14 @@ function VisitPage() {
     { label: `Atendimento de ${formatDate(visit.visitedAt)}` },
   ])
 
+  const finished = Boolean(visit.finishedAt)
   const vaccines = (
     <VisitVaccines
       visitId={visitId}
       visitedAt={visit.visitedAt}
       patientId={patientId}
       birthDate={patient.birthDate}
-      finished={Boolean(visit.finishedAt)}
+      finished={finished}
     />
   )
   // Na vacinação, as vacinas vêm logo depois dos sinais vitais, e não tem medicação
@@ -61,9 +63,15 @@ function VisitPage() {
       <VisitDetails visitId={visitId} patientName={patient.name} />
       {/* Vacinação: só as vacinas. Consulta: medicações e, se precisar,
           a vacina de reforço aplicada na mesma visita. */}
-      {isVaccination ? vaccines : <VisitMedications visitId={visitId} />}
+      {isVaccination ? (
+        vaccines
+      ) : (
+        <VisitMedications visitId={visitId} finished={finished} />
+      )}
       {!isVaccination && vaccines}
       <VisitAttachments visitId={visitId} />
+      {/* O último passo, depois de tudo: só no atendimento em andamento */}
+      {!finished && <FinishVisitBar visit={visit} />}
     </div>
   )
 }

@@ -21,8 +21,8 @@ export const Route = createFileRoute('/_app/visits/$visitId/soap')({
   }),
   loader: async ({ context: { queryClient }, params }) => {
     const visit = await queryClient.fetchQuery(visitQuery(params.visitId))
-    // A vacinação não tem SOAP
-    if (visit.type === 'vaccination')
+    // A vacinação não tem SOAP, e o atendimento finalizado não muda mais
+    if (visit.type === 'vaccination' || visit.finishedAt)
       throw redirect({
         to: '/visits/$visitId',
         params: { visitId: params.visitId },

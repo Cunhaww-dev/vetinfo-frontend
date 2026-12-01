@@ -179,7 +179,6 @@ const VaccinesStep = ({
           title="Vacinas aplicadas"
           emptyText=""
           canAdd={false}
-          canDelete={!visit.finishedAt}
         />
       )}
 
