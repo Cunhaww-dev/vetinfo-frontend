@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useChangePassword } from '../hooks'
+import { useChangePassword, useLoginMethods } from '../hooks'
+import { CreatePasswordForm } from './create-password-form'
 
 const passwordSchema = z
   .object({
@@ -23,8 +24,18 @@ const passwordSchema = z
 
 type PasswordValues = z.infer<typeof passwordSchema>
 
-// A aba "Segurança": trocar a senha. Os outros aparelhos saem da conta.
+// A aba "Segurança". Quem entrou pelo Google e não tem senha cria a primeira.
 export const PasswordForm = () => {
+  const methods = useLoginMethods()
+  return methods.includes('credential') ? (
+    <ChangePasswordForm />
+  ) : (
+    <CreatePasswordForm />
+  )
+}
+
+// Trocar a senha. Os outros aparelhos saem da conta.
+const ChangePasswordForm = () => {
   const changePassword = useChangePassword()
   const {
     register,

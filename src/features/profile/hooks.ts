@@ -8,6 +8,8 @@ import {
   changePassword,
   changeProfilePhoto,
   getProfile,
+  listLoginMethods,
+  setPassword,
   updateProfile,
   type PasswordInput,
   type ProfileInput,
@@ -45,6 +47,24 @@ export const useChangeProfilePhoto = () => {
   return useMutation({
     mutationFn: (file: File | null) => changeProfilePhoto(file),
     onSuccess: refresh,
+  })
+}
+
+// Como a pessoa pode entrar: ['google'], ['credential'] ou os dois
+export const loginMethodsQuery = queryOptions({
+  queryKey: ['login-methods'],
+  queryFn: listLoginMethods,
+})
+
+export const useLoginMethods = () => useSuspenseQuery(loginMethodsQuery).data
+
+export const useSetPassword = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (newPassword: string) => setPassword(newPassword),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['login-methods'] }),
   })
 }
 
