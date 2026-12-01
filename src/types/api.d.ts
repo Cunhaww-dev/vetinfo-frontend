@@ -38,6 +38,37 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * O usuário edita o próprio perfil
+         * @description Só os campos enviados mudam. `null` ou `""` apaga o campo (menos o nome).
+         *
+         *     O e-mail, o tipo e o CRMV não mudam por aqui: um campo fora da lista dá 400. O CRMV validado não muda mais. O estudante vira profissional por `PATCH /users/me/crmv`.
+         */
+        patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/users/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra a foto do usuário */
+        get: operations["getUserPhoto"];
+        /**
+         * Envia ou troca a foto do usuário
+         * @description Corpo em `multipart/form-data`, com a imagem no campo `file`. JPEG, PNG ou WEBP, até 5 MB. A foto antiga é apagada.
+         */
+        put: operations["changeUserPhoto"];
+        post?: never;
+        /**
+         * Tira a foto do usuário
+         * @description Sem foto, responde 200 do mesmo jeito.
+         */
+        delete: operations["removeUserPhoto"];
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -380,7 +411,7 @@ export interface paths {
         put?: never;
         /**
          * Finaliza um atendimento
-         * @description Marca o atendimento como finalizado, com a data de agora. Finalizar de novo não é erro: a data continua a da primeira vez. Depois de finalizado, o atendimento ainda pode ser editado. A vacinação só finaliza com pelo menos 1 vacina.
+         * @description Marca o atendimento como finalizado, com a data de agora. Finalizar de novo não é erro: a data continua a da primeira vez. Depois de finalizado, o atendimento não muda mais: nem ele, nem as medicações, nem as vacinas dele. Não existe rota para apagar atendimento. A vacinação só finaliza com pelo menos 1 vacina.
          */
         post: operations["finishVisit"];
         delete?: never;
@@ -400,16 +431,12 @@ export interface paths {
         get: operations["getVisit"];
         put?: never;
         post?: never;
-        /**
-         * Apaga um atendimento (soft delete)
-         * @description O atendimento some do app, e com ele as medicações, vacinas e anexos dele. Os dados ficam no banco (soft delete). Não tem volta pela API.
-         */
-        delete: operations["deleteVisit"];
+        delete?: never;
         options?: never;
         head?: never;
         /**
          * Muda um atendimento
-         * @description Campo ausente não muda. `null` apaga o campo. O autor, o `authorType` e o `type` nunca mudam.
+         * @description Campo ausente não muda. `null` apaga o campo. O autor, o `authorType` e o `type` nunca mudam. Só o atendimento em andamento é editado.
          */
         patch: operations["updateVisit"];
         trace?: never;
@@ -467,16 +494,36 @@ export interface paths {
         post?: never;
         /**
          * Apaga uma medicação (soft delete)
-         * @description A medicação some do app e do compartilhamento. Fica no banco (soft delete).
+         * @description A medicação some do app e do compartilhamento. Fica no banco (soft delete). Só sai a medicação de um atendimento em andamento.
          */
         delete: operations["deleteMedication"];
         options?: never;
         head?: never;
         /**
          * Muda uma medicação
-         * @description Campo ausente não muda. `endDate` e `notes` aceitam `null`. Para encerrar a medicação, mande o `endDate`.
+         * @description Campo ausente não muda. `endDate` e `notes` aceitam `null`. Para encerrar um uso contínuo, use `POST /medications/{medicationId}/stop`.
          */
         patch: operations["updateMedication"];
+        trace?: never;
+    };
+    "/medications/{medicationId}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Encerra o uso contínuo
+         * @description Grava o dia em que o paciente parou. A prescrição não muda. Funciona mesmo com o atendimento finalizado. Sem `stoppedAt`, vale hoje.
+         */
+        post: operations["stopMedication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/patients/{patientId}/vaccines": {
@@ -491,7 +538,7 @@ export interface paths {
         put?: never;
         /**
          * Registra uma vacina no paciente
-         * @description O `visitId` é opcional: vacina de histórico antigo entra sem atendimento. Sem `appliedAt`, vale o dia do atendimento, ou hoje.
+         * @description O `visitId` é opcional: vacina de histórico antigo entra sem atendimento. Sem `appliedAt`, vale o dia do atendimento, ou hoje. O atendimento precisa estar em andamento. A vacina nunca é apagada, só editada.
          */
         post: operations["registerVaccine"];
         delete?: never;
@@ -547,11 +594,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Apaga uma vacina (soft delete)
-         * @description A vacina some do app, do lembrete e do compartilhamento. Fica no banco (soft delete).
-         */
-        delete: operations["deleteVaccine"];
+        delete?: never;
         options?: never;
         head?: never;
         /**
@@ -559,6 +602,63 @@ export interface paths {
          * @description Campo ausente não muda. Os campos opcionais aceitam `null`. O paciente e o atendimento nunca mudam.
          */
         patch: operations["updateVaccine"];
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notificações do usuário
+         * @description Doses de vacina atrasadas ou que vencem em até 7 dias, da mais perto para a mais longe. `read` diz se o usuário já leu.
+         */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marca notificações como lidas
+         * @description Um id que não existe agora é ignorado.
+         */
+        post: operations["markNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca todas as notificações de agora como lidas */
+        post: operations["markAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/attachment-types": {
@@ -839,6 +939,35 @@ export interface components {
             type: "professional" | "student";
             /** @example RJ54321 */
             crmv: string | null;
+            /** @description Quando o CRMV foi validado. null = estudante */
+            crmvActivatedAt: string | null;
+            /** @example 21999990000 */
+            phone: string | null;
+            /** @example Clínica Patas */
+            clinic: string | null;
+            /** @example Niterói */
+            city: string | null;
+            /** @example RJ */
+            state: string | null;
+            /**
+             * @description Áreas de atuação, até 5
+             * @example [
+             *       "small-animals",
+             *       "wild-and-exotic"
+             *     ]
+             */
+            specialties: ("small-animals" | "large-animals" | "equines" | "wild-and-exotic" | "birds" | "felines" | "surgery" | "anesthesiology" | "emergency-and-intensive-care" | "dermatology" | "cardiology" | "ophthalmology" | "dentistry" | "orthopedics" | "oncology" | "neurology" | "endocrinology" | "nephrology-and-urology" | "diagnostic-imaging" | "clinical-pathology" | "reproduction" | "nutrition" | "behavior" | "physiotherapy" | "acupuncture")[];
+            bio: string | null;
+            /**
+             * @description Rota da foto (pede a sessão). null = sem foto
+             * @example /users/me/photo?v=1f2e3d
+             */
+            photoUrl: string | null;
+            /**
+             * Format: date-time
+             * @description Data do cadastro
+             */
+            createdAt: string;
         };
         ValidationError: {
             /** @example VALIDATION_ERROR */
@@ -1223,7 +1352,12 @@ export interface components {
             endDate: string | null;
             /** @description Uso contínuo */
             continuousUse: boolean;
-            /** @description Calculado: sem término, ou o término é hoje ou depois */
+            /**
+             * @description O dia em que o uso contínuo foi encerrado. null = não foi
+             * @example 2026-12-01
+             */
+            stoppedAt: string | null;
+            /** @description Calculado: não foi encerrada, e não tem término ou o término é hoje ou depois */
             active: boolean;
             notes: string | null;
             /** Format: date-time */
@@ -1283,6 +1417,37 @@ export interface components {
                 /** @example Thor */
                 name: string;
             };
+        };
+        Notification: {
+            /**
+             * @description Chave estável. A mesma dose gera sempre o mesmo id
+             * @example vaccine-due:8641c516-3785-4f9f-bb2d-5a74479ce583:2026-12-05
+             */
+            id: string;
+            /** @enum {string} */
+            kind: "vaccine-due";
+            vaccine: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example V10 */
+                name: string;
+            };
+            patient: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Thor */
+                name: string;
+            };
+            /** Format: date-time */
+            dueAt: string;
+            overdue: boolean;
+            read: boolean;
         };
         AttachmentType: {
             /**
@@ -1556,6 +1721,195 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description O usuário */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    phone?: string | null;
+                    clinic?: string | null;
+                    city?: string | null;
+                    state?: string | null;
+                    specialties?: string[];
+                    bio?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description O usuário atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Nome curto ou UF que não existe (INVALID_PROFILE), ou telefone inválido (INVALID_PHONE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A imagem */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O usuário não tem foto (PHOTO_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changeUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O usuário com o photoUrl novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Sem arquivo no campo file (FILE_REQUIRED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Imagem maior que 5 MB (FILE_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Não é JPEG, PNG nem WEBP (INVALID_PHOTO_TYPE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    removeUserPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O usuário sem foto */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2899,44 +3253,6 @@ export interface operations {
             };
         };
     };
-    deleteVisit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                visitId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Atendimento apagado */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sem sessão (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Atendimento não existe, é de outro usuário ou já foi apagado (VISIT_NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     updateVisit: {
         parameters: {
             query?: never;
@@ -2997,6 +3313,15 @@ export interface operations {
             };
             /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O atendimento já foi finalizado e não muda mais (VISIT_FINISHED) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3117,6 +3442,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O atendimento já foi finalizado e não muda mais (VISIT_FINISHED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Término antes do início (INVALID_MEDICATION_DATES) */
             422: {
                 headers: {
@@ -3207,6 +3541,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O atendimento já foi finalizado e não muda mais (VISIT_FINISHED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     updateMedication: {
@@ -3271,7 +3614,93 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O atendimento já foi finalizado e não muda mais (VISIT_FINISHED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Término antes do início (INVALID_MEDICATION_DATES) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stopMedication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                medicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date
+                     * @description O dia em que parou. Sem ele, vale hoje
+                     */
+                    stoppedAt?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A medicação encerrada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Medication"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Medicação não existe ou é de outro usuário (MEDICATION_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O uso já foi encerrado (MEDICATION_ALREADY_STOPPED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Não é de uso contínuo (MEDICATION_NOT_CONTINUOUS), ou a data é antes do início ou no futuro (INVALID_STOP_DATE) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3382,6 +3811,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O atendimento já foi finalizado e não muda mais (VISIT_FINISHED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Aplicação no futuro ou antes do nascimento, ou próxima dose antes da aplicação (INVALID_VACCINE_DATES) */
             422: {
                 headers: {
@@ -3465,44 +3903,6 @@ export interface operations {
             };
         };
     };
-    deleteVaccine: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                vaccineId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Vacina apagada */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Sem sessão (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Vacina não existe, é de outro usuário ou já foi apagada (VACCINE_NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     updateVaccine: {
         parameters: {
             query?: never;
@@ -3564,6 +3964,104 @@ export interface operations {
             };
             /** @description Aplicação no futuro ou antes do nascimento, ou próxima dose antes da aplicação (INVALID_VACCINE_DATES) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As notificações */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Marcadas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    markAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marcadas */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

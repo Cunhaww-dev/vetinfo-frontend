@@ -14,11 +14,12 @@ import {
   UserRound,
   Venus,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { InfoRow, NotInformed } from '@/components/info-row'
 import { Button } from '@/components/ui/button'
+import { SpeciesIcon } from '@/components/species-icon'
 import { formatAge, formatDate } from '@/lib/format'
 import { maskPhone } from '@/lib/masks'
 import type { Guardian } from '@/types/models'
@@ -26,60 +27,93 @@ import { useDeletePatient, usePatient } from '../hooks'
 import { neuteredLabel, SEX_LABELS } from '../labels'
 import { PatientPhoto } from './patient-photo'
 
-interface PatientDetailsProps {
+interface PatientCoverProps {
   patientId: string
-  // Os tutores vêm da rota: uma feature não importa a outra
-  guardians: Guardian[]
+  // As abas da ficha: a rota monta, a capa só mostra na faixa branca
+  tabs: ReactNode
 }
 
-export const PatientDetails = ({
-  patientId,
-  guardians,
-}: PatientDetailsProps) => {
+// A capa da ficha, como o perfil do Minimals: o banner verde com a foto,
+// o nome e as ações, e as abas numa faixa branca embaixo.
+export const PatientCover = ({ patientId, tabs }: PatientCoverProps) => {
   const patient = usePatient(patientId)
-  // A lista de tutores já está no cache. Não precisa de outra chamada.
-  const guardian = guardians.find(({ id }) => id === patient.guardianId)
   const navigate = useNavigate()
   const deletePatient = useDeletePatient()
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-        <PatientPhoto patient={patient} />
-        <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-xs">Paciente</p>
-          <h1 className="truncate text-[22px] leading-tight font-extrabold tracking-tight">
-            {patient.name}
-          </h1>
+    <section className="bg-card shadow-card overflow-hidden rounded-2xl">
+      {/* Sem overflow-hidden aqui: no computador, a foto desce até a faixa das abas */}
+      <div className="from-brand-500 to-brand-700 relative h-64 bg-linear-135 md:h-56">
+        {/* A silhueta da espécie, grande e quase apagada */}
+        <div className="absolute inset-0 overflow-hidden">
+          <SpeciesIcon
+            species={patient.species.name}
+            strokeWidth={1.5}
+            className="absolute -top-6 right-10 size-56 rotate-12 text-white/10"
+          />
+          <SpeciesIcon
+            species={patient.species.name}
+            strokeWidth={1.5}
+            className="absolute top-8 left-1/3 size-16 -rotate-12 text-white/8"
+          />
         </div>
-        {/* No celular, os botões ganham uma linha só deles e o título não é cortado */}
-        <div className="flex w-full justify-end gap-2 sm:w-auto">
+
+        <div className="absolute top-3 right-3 z-10 flex gap-1.5 md:top-4 md:right-4">
           <Hint label="Apagar paciente">
             <Button
               variant="ghost"
               size="icon"
               aria-label="Apagar o paciente"
-              className="text-muted-foreground hover:text-destructive"
+              className="text-white hover:bg-white/15 hover:text-white"
               onClick={() => setConfirmOpen(true)}
             >
               <Trash2 />
             </Button>
           </Hint>
-          <Button variant="outline" asChild>
-            <Link to="/shares/new" search={{ patientId }}>
-              <Share2 />
-              Compartilhar
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
+          <Hint label="Compartilhar">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              asChild
+            >
+              <Link
+                to="/shares/new"
+                search={{ patientId }}
+                aria-label="Compartilhar o paciente"
+              >
+                <Share2 />
+              </Link>
+            </Button>
+          </Hint>
+          <Button className="text-brand-700 bg-white hover:bg-white/90" asChild>
             <Link to="/patients/$patientId/edit" params={{ patientId }}>
               <Pencil />
               Editar
             </Link>
           </Button>
         </div>
+
+        <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 px-6 pb-5 text-center md:flex-row md:items-end md:gap-5 md:pb-0 md:text-left">
+          <PatientPhoto
+            patient={patient}
+            className="ring-card size-24 rounded-full ring-4 md:size-32 md:translate-y-9"
+            iconClassName="size-10 md:size-12"
+          />
+          <div className="min-w-0 text-white md:pb-6">
+            <h1 className="truncate text-xl font-bold md:text-2xl">
+              {patient.name}
+            </h1>
+            <p className="mt-0.5 truncate text-sm text-white/85">
+              {patient.species.name}, {patient.breed.name} ·{' '}
+              {formatAge(patient.birthDate)}
+            </p>
+          </div>
+        </div>
       </div>
+
+      {tabs}
 
       <ConfirmDeleteDialog
         open={confirmOpen}
@@ -100,76 +134,94 @@ export const PatientDetails = ({
           })
         }
       />
+    </section>
+  )
+}
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
-          <h2 className="text-base font-bold">Dados do paciente</h2>
-          <InfoRow icon={PawPrint} label="Espécie e raça">
-            {`${patient.species.name}, ${patient.breed.name}`}
-          </InfoRow>
-          <InfoRow icon={patient.sex === 'female' ? Venus : Mars} label="Sexo">
-            {SEX_LABELS[patient.sex]}
-            <span className="text-muted-foreground font-normal">
-              {', '}
-              {neuteredLabel(patient).toLowerCase()}
-            </span>
-          </InfoRow>
-          <InfoRow icon={Cake} label="Data de nascimento">
-            {formatDate(patient.birthDate)}
-            <span className="text-muted-foreground font-normal">
-              {' '}
-              ({formatAge(patient.birthDate)})
-            </span>
-          </InfoRow>
-          <InfoRow icon={Palette} label="Pelagem">
-            {patient.coatColor ?? <NotInformed />}
-          </InfoRow>
-          <InfoRow icon={Microchip} label="Microchip">
-            {patient.microchip ?? <NotInformed />}
-          </InfoRow>
-        </section>
+interface PatientSummaryProps {
+  patientId: string
+  // Os tutores vêm da rota: uma feature não importa a outra
+  guardians: Guardian[]
+}
 
-        <section className="bg-card shadow-card flex flex-col gap-4 rounded-2xl p-5 md:p-6">
-          <h2 className="text-base font-bold">Tutor</h2>
-          {guardian ? (
-            <>
-              <InfoRow icon={UserRound} label="Nome">
-                <Link
-                  to="/guardians/$guardianId"
-                  params={{ guardianId: guardian.id }}
-                  className="text-brand-600 hover:underline"
-                >
-                  {guardian.name}
-                </Link>
-              </InfoRow>
-              <InfoRow icon={Phone} label="Telefone">
-                <a href={`tel:${guardian.phone}`} className="hover:underline">
-                  {maskPhone(guardian.phone)}
-                </a>
-              </InfoRow>
-              <InfoRow icon={Mail} label="E-mail">
-                <a
-                  href={`mailto:${guardian.email}`}
-                  className="hover:underline"
-                >
-                  {guardian.email}
-                </a>
-              </InfoRow>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col items-start justify-center gap-3">
-              <p className="text-muted-foreground">
-                Este paciente não tem tutor.
-              </p>
-              <Button variant="outline" size="sm" asChild>
-                <Link to="/patients/$patientId/edit" params={{ patientId }}>
-                  Escolher tutor
-                </Link>
-              </Button>
-            </div>
-          )}
-        </section>
-      </div>
+// A aba "Resumo": os dados do paciente e o tutor
+export const PatientSummary = ({
+  patientId,
+  guardians,
+}: PatientSummaryProps) => {
+  const patient = usePatient(patientId)
+  // A lista de tutores já está no cache. Não precisa de outra chamada.
+  const guardian = guardians.find(({ id }) => id === patient.guardianId)
+
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <section className="bg-card shadow-card animate-rise flex flex-col gap-4 rounded-2xl p-5 md:p-6">
+        <h2 className="text-base font-bold">Dados do paciente</h2>
+        <InfoRow icon={PawPrint} label="Espécie e raça">
+          {`${patient.species.name}, ${patient.breed.name}`}
+        </InfoRow>
+        <InfoRow icon={patient.sex === 'female' ? Venus : Mars} label="Sexo">
+          {SEX_LABELS[patient.sex]}
+          <span className="text-muted-foreground font-normal">
+            {', '}
+            {neuteredLabel(patient).toLowerCase()}
+          </span>
+        </InfoRow>
+        <InfoRow icon={Cake} label="Data de nascimento">
+          {formatDate(patient.birthDate)}
+          <span className="text-muted-foreground font-normal">
+            {' '}
+            ({formatAge(patient.birthDate)})
+          </span>
+        </InfoRow>
+        <InfoRow icon={Palette} label="Pelagem">
+          {patient.coatColor ?? <NotInformed />}
+        </InfoRow>
+        <InfoRow icon={Microchip} label="Microchip">
+          {patient.microchip ?? <NotInformed />}
+        </InfoRow>
+      </section>
+
+      <section
+        className="bg-card shadow-card animate-rise flex flex-col gap-4 rounded-2xl p-5 md:p-6"
+        style={{ animationDelay: '60ms' }}
+      >
+        <h2 className="text-base font-bold">Tutor</h2>
+        {guardian ? (
+          <>
+            <InfoRow icon={UserRound} label="Nome">
+              <Link
+                to="/guardians/$guardianId"
+                params={{ guardianId: guardian.id }}
+                className="text-brand-600 hover:underline"
+              >
+                {guardian.name}
+              </Link>
+            </InfoRow>
+            <InfoRow icon={Phone} label="Telefone">
+              <a href={`tel:${guardian.phone}`} className="hover:underline">
+                {maskPhone(guardian.phone)}
+              </a>
+            </InfoRow>
+            <InfoRow icon={Mail} label="E-mail">
+              <a href={`mailto:${guardian.email}`} className="hover:underline">
+                {guardian.email}
+              </a>
+            </InfoRow>
+          </>
+        ) : (
+          <div className="flex flex-1 flex-col items-start justify-center gap-3">
+            <p className="text-muted-foreground">
+              Este paciente não tem tutor.
+            </p>
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/patients/$patientId/edit" params={{ patientId }}>
+                Escolher tutor
+              </Link>
+            </Button>
+          </div>
+        )}
+      </section>
     </div>
   )
 }

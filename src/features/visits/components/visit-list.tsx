@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { SpeciesIcon } from '@/components/species-icon'
 import { OpenVisitBadge } from '@/components/open-visit-badge'
-import { StudentBadge } from '@/components/student-badge'
+import { StudentVisitBadge } from '@/components/student-badge'
 import { VaccinationBadge } from '@/components/vaccination-badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -259,13 +259,26 @@ export const VisitList = ({
           </p>
           <ul className="bg-card shadow-card divide-y rounded-2xl">
             {items.map((visit) => (
-              <li key={visit.id}>
+              <li
+                key={visit.id}
+                className={cn(
+                  visit.authorType === 'student' &&
+                    'bg-warning-light/40 shadow-[inset_4px_0_0_var(--color-warning)] first:rounded-t-2xl last:rounded-b-2xl',
+                )}
+              >
                 <Link
                   to="/visits/$visitId"
                   params={{ visitId: visit.id }}
                   className="hover:bg-muted/60 active:bg-muted focus-visible:ring-ring/50 flex items-center gap-4 px-5 py-4 outline-none first:rounded-t-2xl last:rounded-b-2xl focus-visible:ring-3"
                 >
-                  <span className="bg-brand-100 text-brand-600 flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <span
+                    className={cn(
+                      'flex size-10 shrink-0 items-center justify-center rounded-full',
+                      visit.authorType === 'student'
+                        ? 'bg-warning-light text-warning-dark'
+                        : 'bg-brand-100 text-brand-600',
+                    )}
+                  >
                     <SpeciesIcon
                       species={visit.patient.species.name}
                       className="size-5"
@@ -279,7 +292,7 @@ export const VisitList = ({
                       </span>
                       {visit.type === 'vaccination' && <VaccinationBadge />}
                       {!visit.finishedAt && <OpenVisitBadge />}
-                      {visit.authorType === 'student' && <StudentBadge />}
+                      {visit.authorType === 'student' && <StudentVisitBadge />}
                     </p>
                     <p className="text-muted-foreground mt-0.5 text-sm">
                       {formatDateTime(visit.visitedAt)}

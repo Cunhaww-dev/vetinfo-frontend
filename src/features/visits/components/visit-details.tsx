@@ -1,20 +1,15 @@
-import { Hint } from '@/components/hint'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
-  Check,
-  CircleCheck,
-  Loader2,
+  GraduationCap,
+  Lock,
   Pencil,
   Stethoscope,
   Syringe,
-  Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-import { ConfirmDeleteDialog } from '@/components/confirm-dialog'
 import { OpenVisitBadge } from '@/components/open-visit-badge'
-import { StudentBadge } from '@/components/student-badge'
+import { StudentVisitBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
 import {
   bodyConditionLabel,
@@ -23,7 +18,7 @@ import {
   scaleMax,
 } from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import { useDeleteVisit, useFinishVisit, useVisit } from '../hooks'
+import { useVisit } from '../hooks'
 import { firstEmptyStep, SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
 
@@ -34,68 +29,79 @@ interface VisitDetailsProps {
 
 export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const visit = useVisit(visitId)
-  const navigate = useNavigate()
-  const deleteVisit = useDeleteVisit()
-  const finish = useFinishVisit(visitId)
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const score = visit.vitalSigns.bodyConditionScore
   // O escore sempre vem com a escala dele. O '1-9' só cobre um dado antigo.
   const scale = visit.vitalSigns.bodyConditionScale ?? '1-9'
   const isVaccination = visit.type === 'vaccination'
   const TypeIcon = isVaccination ? Syringe : Stethoscope
+  const isStudent = visit.authorType === 'student'
 
   return (
     <div className="flex flex-col gap-5">
       <div className="bg-card shadow-card flex flex-wrap items-center gap-4 rounded-2xl p-5 md:p-6">
-        <div className="bg-brand-100 text-brand-600 flex size-14 shrink-0 items-center justify-center rounded-xl">
+        <div
+          className={cn(
+            'flex size-14 shrink-0 items-center justify-center rounded-xl',
+            isStudent
+              ? 'bg-warning-light text-warning-dark'
+              : 'bg-brand-100 text-brand-600',
+          )}
+        >
           <TypeIcon className="size-7" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {isVaccination ? 'Vacinação' : 'Consulta'} de {patientName}
             {!visit.finishedAt && <OpenVisitBadge />}
-            {visit.authorType === 'student' && <StudentBadge />}
+            {visit.authorType === 'student' && <StudentVisitBadge />}
           </p>
           <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
             {formatDateTime(visit.visitedAt)}
           </h1>
         </div>
-        {/* No celular, os botões ganham uma linha só deles e o título não é cortado */}
-        <div className="flex w-full justify-end gap-2 sm:w-auto">
-          <Hint label="Apagar atendimento">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Apagar o atendimento"
-              className="text-muted-foreground hover:text-destructive"
-              onClick={() => setConfirmOpen(true)}
-            >
-              <Trash2 />
+        {/* Finalizado não muda mais: o botão de editar só aparece em andamento.
+            No celular, o botão ganha uma linha só dele e o título não é cortado. */}
+        {!visit.finishedAt && (
+          <div className="flex w-full justify-end gap-2 sm:w-auto">
+            <Button variant="outline" asChild>
+              <Link to="/visits/$visitId/edit" params={{ visitId }}>
+                <Pencil />
+                Editar
+              </Link>
             </Button>
-          </Hint>
-          <Button variant="outline" asChild>
-            <Link to="/visits/$visitId/edit" params={{ visitId }}>
-              <Pencil />
-              Editar
-            </Link>
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
+
+      {/* Feito por estudante: o aviso fica no topo, para ninguém confundir com o atendimento de um vet */}
+      {isStudent && (
+        <div className="border-warning/60 bg-warning-light/60 text-warning-dark flex items-start gap-3 rounded-2xl border border-dashed p-4">
+          <GraduationCap className="mt-0.5 size-5 shrink-0" />
+          <div className="text-sm">
+            <p className="font-bold">Atendimento feito por estudante</p>
+            <p className="mt-0.5">
+              Foi registrado antes da ativação do CRMV. É um registro de estudo
+              e não vale como atendimento de um médico-veterinário.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Em andamento: o caminho para continuar ou finalizar fica no topo */}
       {visit.finishedAt ? (
         <p className="text-muted-foreground -mt-2 flex items-center gap-1.5 px-1 text-[13px]">
-          <CircleCheck className="text-brand-500 size-4" />
-          Finalizado em {formatDateTime(visit.finishedAt)}
+          <Lock className="text-brand-500 size-4" />
+          Finalizado em {formatDateTime(visit.finishedAt)}. O atendimento está
+          fechado e não pode mais ser editado.
         </p>
       ) : (
         <div className="border-warning bg-warning-light/50 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed px-5 py-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-60">
             <p className="font-bold">Atendimento em andamento</p>
             <p className="text-muted-foreground text-[13px]">
               {isVaccination
                 ? 'Continue as etapas da vacinação para finalizar.'
-                : 'Continue o SOAP de onde parou, ou finalize se já terminou.'}
+                : 'Continue o SOAP de onde parou. Quando terminar tudo, finalize no fim da página.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -112,64 +118,20 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
                 </Link>
               </Button>
             ) : (
-              <>
-                <Button
-                  variant="outline"
-                  disabled={finish.isPending}
-                  onClick={() =>
-                    finish.mutate(undefined, {
-                      onSuccess: () => toast.success('Atendimento finalizado'),
-                    })
-                  }
+              <Button asChild>
+                <Link
+                  to="/visits/$visitId/soap"
+                  params={{ visitId }}
+                  search={{ step: firstEmptyStep(visit.soap) }}
                 >
-                  {finish.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Check />
-                  )}
-                  Finalizar
-                </Button>
-                <Button asChild>
-                  <Link
-                    to="/visits/$visitId/soap"
-                    params={{ visitId }}
-                    search={{ step: firstEmptyStep(visit.soap) }}
-                  >
-                    Continuar atendimento
-                    <ArrowRight />
-                  </Link>
-                </Button>
-              </>
+                  Continuar atendimento
+                  <ArrowRight />
+                </Link>
+              </Button>
             )}
           </div>
-          {finish.error && (
-            <p className="text-error w-full text-[13px]" role="alert">
-              {finish.error.message}
-            </p>
-          )}
         </div>
       )}
-
-      <ConfirmDeleteDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title="Apagar o atendimento?"
-        description="Ele some da ficha, com as medicações, vacinas e anexos dele. Os dados ficam guardados no banco, mas você não consegue desfazer pela tela."
-        isPending={deleteVisit.isPending}
-        error={deleteVisit.error}
-        onConfirm={() =>
-          deleteVisit.mutate(visitId, {
-            onSuccess: () => {
-              toast.success('Atendimento apagado')
-              navigate({
-                to: '/patients/$patientId',
-                params: { patientId: visit.patientId },
-                replace: true,
-              })
-            },
-          })
-        }
-      />
 
       <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
         <h2 className="mb-4 text-base font-bold">Sinais vitais</h2>
@@ -225,16 +187,18 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
         <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-base font-bold">SOAP</h2>
-            <Button variant="outline" size="sm" asChild>
-              <Link
-                to="/visits/$visitId/soap"
-                params={{ visitId }}
-                search={{ step: 'subjective' }}
-              >
-                <Pencil />
-                Editar SOAP
-              </Link>
-            </Button>
+            {!visit.finishedAt && (
+              <Button variant="outline" size="sm" asChild>
+                <Link
+                  to="/visits/$visitId/soap"
+                  params={{ visitId }}
+                  search={{ step: 'subjective' }}
+                >
+                  <Pencil />
+                  Editar SOAP
+                </Link>
+              </Button>
+            )}
           </div>
           <div className="flex flex-col gap-5">
             {SOAP_FIELDS.map(({ name, letter, label }) => {

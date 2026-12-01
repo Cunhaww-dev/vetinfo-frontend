@@ -14,6 +14,7 @@ import {
   uploadPatientPhoto,
   type PatientInput,
 } from './api'
+import { toast } from 'sonner'
 import { invalidateAfterDelete } from '@/lib/invalidate-after-delete'
 
 // Igual aos tutores: invalidar ['patients'] atualiza todas as listas e detalhes
@@ -46,7 +47,24 @@ export const useCreatePatient = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: PatientInput) => createPatient(input),
+    // A foto precisa do id do paciente: sobe logo depois do cadastro
+    mutationFn: async ({
+      input,
+      photo,
+    }: {
+      input: PatientInput
+      photo: File | null
+    }) => {
+      const patient = await createPatient(input)
+      if (!photo) return patient
+      // O paciente já existe: se a foto falhar, a pessoa não pode cadastrar de novo
+      return uploadPatientPhoto(patient.id, photo).catch(() => {
+        toast.error(
+          'O paciente foi cadastrado, mas a foto não subiu. Envie de novo na ficha.',
+        )
+        return patient
+      })
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }),
   })
 }
@@ -59,7 +77,7 @@ export const useUpdatePatient = (patientId: string) => {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['patients'] }),
-        // A lista "Atendidos há pouco" da sidebar mostra o nome do paciente
+        // A lista "Últimos atendimentos" da sidebar mostra o nome do paciente
         queryClient.invalidateQueries({ queryKey: ['visits', 'recent'] }),
       ]),
   })

@@ -10,18 +10,22 @@ import {
 import { checkFile } from '@/lib/files'
 import type { Patient } from '@/types/models'
 import { useChangePatientPhoto } from '../hooks'
+import { PHOTO_MAX_MB, PHOTO_TYPES } from '../photo'
 import { PatientAvatar } from './patient-avatar'
-
-// O mesmo limite e os mesmos tipos do back
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const PHOTO_MAX_MB = 5
 
 interface PatientPhotoProps {
   patient: Patient
+  // Tamanho e forma da foto (ex.: a capa da ficha usa um círculo grande)
+  className?: string
+  iconClassName?: string
 }
 
 // A foto grande da ficha. O clique abre o menu para enviar, trocar ou remover.
-export const PatientPhoto = ({ patient }: PatientPhotoProps) => {
+export const PatientPhoto = ({
+  patient,
+  className = 'size-20 rounded-2xl',
+  iconClassName = 'size-9',
+}: PatientPhotoProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const changePhoto = useChangePatientPhoto(patient.id)
 
@@ -45,16 +49,16 @@ export const PatientPhoto = ({ patient }: PatientPhotoProps) => {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="group focus-visible:ring-ring/50 relative shrink-0 rounded-2xl outline-none focus-visible:ring-3"
+          className="group focus-visible:ring-ring/50 relative shrink-0 rounded-full outline-none focus-visible:ring-3"
           aria-label={patient.photoUrl ? 'Trocar a foto' : 'Enviar uma foto'}
           disabled={changePhoto.isPending}
         >
           <PatientAvatar
             patient={patient}
-            className="size-20 rounded-2xl"
-            iconClassName="size-9"
+            className={className}
+            iconClassName={iconClassName}
           />
-          <span className="bg-card shadow-soft text-muted-foreground group-hover:text-brand-600 absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full border transition-colors">
+          <span className="bg-card shadow-soft text-muted-foreground group-hover:text-brand-600 absolute right-1 bottom-1 flex size-8 items-center justify-center rounded-full border transition-colors">
             {changePhoto.isPending ? (
               <Loader2 className="size-3.5 animate-spin" />
             ) : (

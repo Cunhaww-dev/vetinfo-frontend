@@ -6,7 +6,6 @@ import {
 } from '@tanstack/react-query'
 import {
   createVaccine,
-  deleteVaccine,
   listDueVaccines,
   listPatientVaccines,
   listVisitVaccines,
@@ -43,7 +42,12 @@ export const useDueVaccines = () => useSuspenseQuery(dueVaccinesQuery).data
 
 const useInvalidateVaccines = () => {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: ['vaccines'] })
+  // A dose nova (ou apagada) muda também as notificações do sino
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['vaccines'] }),
+      queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+    ])
 }
 
 export const useCreateVaccine = (patientId: string, visitId: string | null) => {
@@ -61,15 +65,6 @@ export const useUpdateVaccine = (vaccineId: string) => {
 
   return useMutation({
     mutationFn: (input: VaccineInput) => updateVaccine(vaccineId, input),
-    onSuccess: invalidate,
-  })
-}
-
-export const useDeleteVaccine = () => {
-  const invalidate = useInvalidateVaccines()
-
-  return useMutation({
-    mutationFn: (id: string) => deleteVaccine(id),
     onSuccess: invalidate,
   })
 }

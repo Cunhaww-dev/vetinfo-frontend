@@ -7,19 +7,28 @@ import { Button } from '@/components/ui/button'
 import type { Medication } from '@/types/models'
 import { useDeleteMedication, useVisitMedications } from '../hooks'
 import { MedicationFormDialog } from './medication-form-dialog'
+import { canStop } from '../can-stop'
 import { MedicationItem } from './medication-item'
+import { StopMedicationDialog } from './stop-medication-dialog'
 
 interface VisitMedicationsProps {
   visitId: string
+  // Finalizado: só leitura. Não prescreve, não edita, não apaga.
+  // Só o "Encerrar uso" do uso contínuo continua valendo.
+  finished: boolean
 }
 
 // As prescrições do atendimento, na tela do atendimento
-export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
+export const VisitMedications = ({
+  visitId,
+  finished,
+}: VisitMedicationsProps) => {
   const medications = useVisitMedications(visitId)
   const [open, setOpen] = useState(false)
   // undefined = prescrição nova
   const [editing, setEditing] = useState<Medication>()
   const [deleting, setDeleting] = useState<Medication>()
+  const [stopping, setStopping] = useState<Medication>()
   const deleteMedication = useDeleteMedication()
 
   const openForm = (medication?: Medication) => {
@@ -47,10 +56,12 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
               </Link>
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => openForm()}>
-            <Plus />
-            Prescrever
-          </Button>
+          {!finished && (
+            <Button variant="outline" size="sm" onClick={() => openForm()}>
+              <Plus />
+              Prescrever
+            </Button>
+          )}
         </div>
       </div>
 
@@ -65,8 +76,11 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
             <MedicationItem
               key={medication.id}
               medication={medication}
-              onEdit={() => openForm(medication)}
-              onDelete={() => setDeleting(medication)}
+              onEdit={finished ? undefined : () => openForm(medication)}
+              onDelete={finished ? undefined : () => setDeleting(medication)}
+              onStop={
+                canStop(medication) ? () => setStopping(medication) : undefined
+              }
             />
           ))}
         </ul>
@@ -92,6 +106,11 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
             },
           })
         }
+      />
+
+      <StopMedicationDialog
+        medication={stopping}
+        onClose={() => setStopping(undefined)}
       />
 
       <MedicationFormDialog
