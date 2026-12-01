@@ -38,6 +38,10 @@ const MESSAGES: Record<string, string> = {
   INVALID_VITAL_SIGNS:
     'Algum sinal vital está fora da faixa. Confira os valores.',
   MEDICATION_NOT_FOUND: 'Medicação não encontrada.',
+  MEDICATION_NOT_CONTINUOUS:
+    'Só dá para encerrar uma medicação de uso contínuo.',
+  MEDICATION_ALREADY_STOPPED: 'O uso desta medicação já foi encerrado.',
+  INVALID_STOP_DATE: 'A data precisa ser entre o início da medicação e hoje.',
   INVALID_MEDICATION_DATES:
     'O término da medicação não pode ser antes do início.',
   VACCINE_NOT_FOUND: 'Vacina não encontrada.',

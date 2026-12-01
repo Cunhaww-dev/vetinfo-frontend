@@ -1,20 +1,25 @@
 import { Hint } from '@/components/hint'
 import { Link } from '@tanstack/react-router'
-import { CalendarRange, Pencil, Repeat, Trash2 } from 'lucide-react'
+import { CalendarRange, CircleStop, Pencil, Repeat, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import type { Medication } from '@/types/models'
 import { ROUTE_LABELS } from '@/lib/medication-routes'
 
-const period = ({ startDate, endDate }: Medication) =>
-  endDate
+const period = ({ startDate, endDate, stoppedAt }: Medication) => {
+  if (stoppedAt)
+    return `${formatDate(startDate)} a ${formatDate(stoppedAt)}, uso encerrado`
+  return endDate
     ? `${formatDate(startDate)} a ${formatDate(endDate)}`
     : `Desde ${formatDate(startDate)}, sem término`
+}
 
 interface MedicationItemProps {
   medication: Medication
   onEdit?: () => void
   onDelete?: () => void
+  // Encerrar o uso contínuo. Vale até no atendimento finalizado.
+  onStop?: () => void
   // Na ficha do paciente, o item leva para o atendimento da prescrição
   withVisitLink?: boolean
 }
@@ -23,10 +28,11 @@ export const MedicationItem = ({
   medication,
   onEdit,
   onDelete,
+  onStop,
   withVisitLink,
 }: MedicationItemProps) => (
-  <li className="flex items-start gap-4 px-5 py-4 md:px-6">
-    <div className="min-w-0 flex-1">
+  <li className="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4 md:px-6">
+    <div className="min-w-0 flex-1 basis-60">
       <p className="flex flex-wrap items-center gap-2 font-bold">
         {medication.name}
         {medication.active ? (
@@ -71,7 +77,18 @@ export const MedicationItem = ({
         </p>
       )}
     </div>
-    <div className="flex shrink-0 gap-1">
+    <div className="flex shrink-0 items-center gap-1">
+      {onStop && (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Encerrar o uso de ${medication.name}`}
+          onClick={onStop}
+        >
+          <CircleStop />
+          Encerrar uso
+        </Button>
+      )}
       {onDelete && (
         <Hint label="Apagar">
           <Button
