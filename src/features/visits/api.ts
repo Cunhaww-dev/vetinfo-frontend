@@ -73,7 +73,3 @@ export const updateVisitSoap = (visitId: string, soap: Partial<Soap>) =>
 // Finalizar de novo não muda nada no back: a data fica a da primeira vez
 export const finishVisit = (visitId: string) =>
   api<Visit>(`/visits/${visitId}/finish`, { method: 'POST' })
-
-// Soft delete: o atendimento some com as medicações, vacinas e anexos dele
-export const deleteVisit = (visitId: string) =>
-  api<null>(`/visits/${visitId}`, { method: 'DELETE' })

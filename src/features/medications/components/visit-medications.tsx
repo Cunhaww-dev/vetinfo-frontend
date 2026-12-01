@@ -11,10 +11,15 @@ import { MedicationItem } from './medication-item'
 
 interface VisitMedicationsProps {
   visitId: string
+  // Finalizado: só leitura. Não prescreve, não edita, não apaga.
+  finished: boolean
 }
 
 // As prescrições do atendimento, na tela do atendimento
-export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
+export const VisitMedications = ({
+  visitId,
+  finished,
+}: VisitMedicationsProps) => {
   const medications = useVisitMedications(visitId)
   const [open, setOpen] = useState(false)
   // undefined = prescrição nova
@@ -47,10 +52,12 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
               </Link>
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => openForm()}>
-            <Plus />
-            Prescrever
-          </Button>
+          {!finished && (
+            <Button variant="outline" size="sm" onClick={() => openForm()}>
+              <Plus />
+              Prescrever
+            </Button>
+          )}
         </div>
       </div>
 
@@ -65,8 +72,8 @@ export const VisitMedications = ({ visitId }: VisitMedicationsProps) => {
             <MedicationItem
               key={medication.id}
               medication={medication}
-              onEdit={() => openForm(medication)}
-              onDelete={() => setDeleting(medication)}
+              onEdit={finished ? undefined : () => openForm(medication)}
+              onDelete={finished ? undefined : () => setDeleting(medication)}
             />
           ))}
         </ul>
