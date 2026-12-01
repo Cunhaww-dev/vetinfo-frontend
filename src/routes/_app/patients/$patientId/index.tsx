@@ -19,6 +19,7 @@ import {
 import { PatientConsent } from '@/features/consents/components/patient-consent'
 import { consentsQuery } from '@/features/consents/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
+import { ActiveMedicationsCard } from '@/features/medications/components/active-medications-card'
 import { PatientMedications } from '@/features/medications/components/patient-medications'
 import { patientMedicationsQuery } from '@/features/medications/hooks'
 import {
@@ -126,6 +127,9 @@ function PatientPage() {
         />
         <TabsContent value="summary" className="flex flex-col gap-5">
           <PatientSummary patientId={patientId} guardians={guardians} />
+          <div className="animate-rise" style={{ animationDelay: '90ms' }}>
+            <ActiveMedicationsCard patientId={patientId} />
+          </div>
           <div className="animate-rise" style={{ animationDelay: '120ms' }}>
             <WeightChart patientId={patientId} />
           </div>
