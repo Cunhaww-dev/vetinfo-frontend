@@ -13,7 +13,7 @@ import { useMemo, useState } from 'react'
 import { EmptyState } from '@/components/empty-state'
 import { EmptyVisits } from '@/components/illustrations/empty-illustrations'
 import { OpenVisitBadge } from '@/components/open-visit-badge'
-import { StudentBadge } from '@/components/student-badge'
+import { StudentVisitBadge } from '@/components/student-badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -309,9 +309,11 @@ const TimelineItem = ({ visit, previousWeight, delay }: TimelineItemProps) => {
         <span
           className={cn(
             'ring-card z-[1] mt-2.5 flex size-8 items-center justify-center rounded-full ring-4',
-            isVaccination
-              ? 'bg-info-light text-info'
-              : 'bg-brand-100 text-brand-600',
+            visit.authorType === 'student'
+              ? 'bg-warning-light text-warning-dark'
+              : isVaccination
+                ? 'bg-info-light text-info'
+                : 'bg-brand-100 text-brand-600',
           )}
         >
           <Icon className="size-4" />
@@ -322,13 +324,18 @@ const TimelineItem = ({ visit, previousWeight, delay }: TimelineItemProps) => {
       <Link
         to="/visits/$visitId"
         params={{ visitId: visit.id }}
-        className="hover:border-brand-200 hover:bg-brand-50/30 active:bg-muted focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-xl border p-3.5 transition-[background-color,border-color,scale] outline-none focus-visible:ring-3 active:scale-[0.99] md:p-4"
+        className={cn(
+          'active:bg-muted focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-xl border p-3.5 transition-[background-color,border-color,scale] outline-none focus-visible:ring-3 active:scale-[0.99] md:p-4',
+          visit.authorType === 'student'
+            ? 'border-warning/70 bg-warning-light/40 hover:bg-warning-light/70 border-dashed'
+            : 'hover:border-brand-200 hover:bg-brand-50/30',
+        )}
       >
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
             {isVaccination ? 'Vacinação' : 'Consulta'}
             {!visit.finishedAt && <OpenVisitBadge />}
-            {visit.authorType === 'student' && <StudentBadge />}
+            {visit.authorType === 'student' && <StudentVisitBadge />}
           </p>
           {text && (
             <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
