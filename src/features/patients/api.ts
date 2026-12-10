@@ -1,12 +1,12 @@
 import { api } from '@/lib/api-client'
-import type { Patient } from '@/types/models'
+import type { Patient, PatientChange } from '@/types/models'
 
 // O POST e o PATCH recebem os mesmos campos. A espécie vem pela raça.
 // O backend cria o id e o createdAt, e manda a raça e a espécie com nome
 // só na resposta (o front envia só o breedId). A foto tem rota própria.
 export type PatientInput = Omit<
   Patient,
-  'id' | 'createdAt' | 'breed' | 'species' | 'photoUrl'
+  'id' | 'createdAt' | 'breed' | 'species' | 'photoUrl' | 'hasOwnerAccount'
 >
 
 export const listPatients = (guardianId?: string) =>
@@ -36,6 +36,10 @@ export const uploadPatientPhoto = (patientId: string, file: File) => {
 // Soft delete: o paciente some com tudo o que é dele, e os códigos dele são revogados
 export const deletePatient = (patientId: string) =>
   api<null>(`/patients/${patientId}`, { method: 'DELETE' })
+
+// Quem mudou os dados do pet: os vets com acesso e o tutor
+export const listPatientChanges = (patientId: string) =>
+  api<PatientChange[]>(`/patients/${patientId}/changes`)
 
 export const removePatientPhoto = (patientId: string) =>
   api<Patient>(`/patients/${patientId}/photo`, { method: 'DELETE' })

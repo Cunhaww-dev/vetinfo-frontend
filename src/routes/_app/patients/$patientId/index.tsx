@@ -26,7 +26,14 @@ import {
   PatientCover,
   PatientSummary,
 } from '@/features/patients/components/patient-details'
-import { patientQuery, usePatient } from '@/features/patients/hooks'
+import {
+  patientChangesQuery,
+  patientQuery,
+  usePatient,
+  usePatientChanges,
+} from '@/features/patients/hooks'
+import { ChangeHistory } from '@/components/change-history'
+import { OwnerInvite } from '@/features/invites/components/owner-invite'
 import { VisitHistory } from '@/features/visits/components/visit-history'
 import { NewVisitFab } from '@/features/visits/components/new-visit-fab'
 import { WeightChart } from '@/features/visits/components/weight-chart'
@@ -62,6 +69,7 @@ export const Route = createFileRoute('/_app/patients/$patientId/')({
       queryClient.fetchQuery(patientAttachmentsQuery(params.patientId)),
       queryClient.fetchQuery(attachmentTypesQuery),
       queryClient.fetchQuery(consentsQuery(params.patientId)),
+      queryClient.fetchQuery(patientChangesQuery(params.patientId)),
     ]),
   head: ({ loaderData }) => pageTitle(loaderData?.[0].name ?? 'Paciente'),
   component: PatientPage,
@@ -73,6 +81,7 @@ function PatientPage() {
   const navigate = Route.useNavigate()
   const guardians = useGuardians()
   const patient = usePatient(patientId)
+  const changes = usePatientChanges(patientId)
   useBreadcrumb([
     { label: 'Pacientes', to: '/patients' },
     { label: patient.name },
@@ -126,13 +135,24 @@ function PatientPage() {
           }
         />
         <TabsContent value="summary" className="flex flex-col gap-5">
-          <PatientSummary patientId={patientId} guardians={guardians} />
+          <PatientSummary
+            patientId={patientId}
+            guardians={guardians}
+            ownerSlot={
+              <OwnerInvite
+                patientId={patientId}
+                patientName={patient.name}
+                hasOwnerAccount={patient.hasOwnerAccount}
+              />
+            }
+          />
           <div className="animate-rise" style={{ animationDelay: '90ms' }}>
             <ActiveMedicationsCard patientId={patientId} />
           </div>
           <div className="animate-rise" style={{ animationDelay: '120ms' }}>
             <WeightChart patientId={patientId} />
           </div>
+          <ChangeHistory changes={changes} />
         </TabsContent>
         <TabsContent value="visits">
           <VisitHistory patientId={patientId} />

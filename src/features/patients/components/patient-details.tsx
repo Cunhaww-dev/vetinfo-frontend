@@ -2,6 +2,7 @@ import { Hint } from '@/components/hint'
 import { Link, useNavigate } from '@tanstack/react-router'
 import {
   Cake,
+  HeartHandshake,
   Mail,
   Mars,
   Microchip,
@@ -60,17 +61,20 @@ export const PatientCover = ({ patientId, tabs }: PatientCoverProps) => {
         </div>
 
         <div className="absolute top-3 right-3 z-10 flex gap-1.5 md:top-4 md:right-4">
-          <Hint label="Apagar paciente">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Apagar o paciente"
-              className="text-white hover:bg-white/15 hover:text-white"
-              onClick={() => setConfirmOpen(true)}
-            >
-              <Trash2 />
-            </Button>
-          </Hint>
+          {/* O pet com tutor dono é do tutor: o vet não apaga */}
+          {!patient.hasOwnerAccount && (
+            <Hint label="Apagar paciente">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Apagar o paciente"
+                className="text-white hover:bg-white/15 hover:text-white"
+                onClick={() => setConfirmOpen(true)}
+              >
+                <Trash2 />
+              </Button>
+            </Hint>
+          )}
           <Hint label="Compartilhar">
             <Button
               variant="ghost"
@@ -109,6 +113,12 @@ export const PatientCover = ({ patientId, tabs }: PatientCoverProps) => {
               {patient.species.name}, {patient.breed.name} ·{' '}
               {formatAge(patient.birthDate)}
             </p>
+            {patient.hasOwnerAccount && (
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold">
+                <HeartHandshake className="size-3.5" />
+                Tutor com conta no VetInfo
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -142,12 +152,15 @@ interface PatientSummaryProps {
   patientId: string
   // Os tutores vêm da rota: uma feature não importa a outra
   guardians: Guardian[]
+  // O convite do tutor (ou o aviso de que ele já tem conta), montado pela rota
+  ownerSlot?: ReactNode
 }
 
 // A aba "Resumo": os dados do paciente e o tutor
 export const PatientSummary = ({
   patientId,
   guardians,
+  ownerSlot,
 }: PatientSummaryProps) => {
   const patient = usePatient(patientId)
   // A lista de tutores já está no cache. Não precisa de outra chamada.
@@ -221,6 +234,7 @@ export const PatientSummary = ({
             </Button>
           </div>
         )}
+        {ownerSlot}
       </section>
     </div>
   )
