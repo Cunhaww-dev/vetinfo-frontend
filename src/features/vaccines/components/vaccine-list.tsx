@@ -1,3 +1,4 @@
+import { useIsMine } from '@/features/auth/hooks'
 import { Link } from '@tanstack/react-router'
 import { Pencil, Plus, Syringe } from 'lucide-react'
 import { useState } from 'react'
@@ -33,6 +34,7 @@ export const VaccineList = ({
   emptyText,
   canAdd = true,
 }: VaccineListProps) => {
+  const isMine = useIsMine()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<Vaccine>()
 
@@ -129,16 +131,19 @@ export const VaccineList = ({
                 )}
               </div>
               <div className="flex shrink-0 gap-1">
-                <Hint label="Editar">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Editar ${vaccine.name}`}
-                    onClick={() => openForm(vaccine)}
-                  >
-                    <Pencil />
-                  </Button>
-                </Hint>
+                {/* Só quem registrou a vacina muda */}
+                {isMine(vaccine.userId) && (
+                  <Hint label="Editar">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Editar ${vaccine.name}`}
+                      onClick={() => openForm(vaccine)}
+                    >
+                      <Pencil />
+                    </Button>
+                  </Hint>
+                )}
               </div>
             </li>
           ))}

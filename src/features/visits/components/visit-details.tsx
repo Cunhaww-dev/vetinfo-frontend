@@ -18,6 +18,8 @@ import {
   scaleMax,
 } from '@/lib/body-condition'
 import { formatDateTime, formatNumber } from '@/lib/format'
+import { useIsMine } from '@/features/auth/hooks'
+import { formatCrmv } from '@/features/auth/crmv'
 import { useVisit } from '../hooks'
 import { firstEmptyStep, SOAP_FIELDS } from '../soap'
 import { VITAL_SIGNS } from '../vital-signs'
@@ -35,6 +37,9 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
   const isVaccination = visit.type === 'vaccination'
   const TypeIcon = isVaccination ? Syringe : Stethoscope
   const isStudent = visit.authorType === 'student'
+  const isMine = useIsMine()(visit.userId)
+  // Só o autor mexe no atendimento em andamento
+  const canEdit = !visit.finishedAt && isMine
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,10 +63,16 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
           <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
             {formatDateTime(visit.visitedAt)}
           </h1>
+          {visit.author && (
+            <p className="text-muted-foreground mt-0.5 text-[13px]">
+              Por {isMine ? 'você' : visit.author.name}
+              {visit.author.crmv && ` · ${formatCrmv(visit.author.crmv)}`}
+            </p>
+          )}
         </div>
         {/* Finalizado não muda mais: o botão de editar só aparece em andamento.
             No celular, o botão ganha uma linha só dele e o título não é cortado. */}
-        {!visit.finishedAt && (
+        {canEdit && (
           <div className="flex w-full justify-end gap-2 sm:w-auto">
             <Button variant="outline" asChild>
               <Link to="/visits/$visitId/edit" params={{ visitId }}>
@@ -88,7 +99,14 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
       )}
 
       {/* Em andamento: o caminho para continuar ou finalizar fica no topo */}
-      {visit.finishedAt ? (
+      {!isMine && (
+        <p className="text-muted-foreground -mt-2 flex items-center gap-1.5 px-1 text-[13px]">
+          <Lock className="text-brand-500 size-4" />
+          Atendimento de outro veterinário. Você lê, mas só o autor muda.
+        </p>
+      )}
+
+      {!isMine ? null : visit.finishedAt ? (
         <p className="text-muted-foreground -mt-2 flex items-center gap-1.5 px-1 text-[13px]">
           <Lock className="text-brand-500 size-4" />
           Finalizado em {formatDateTime(visit.finishedAt)}. O atendimento está
@@ -187,7 +205,7 @@ export const VisitDetails = ({ visitId, patientName }: VisitDetailsProps) => {
         <section className="bg-card shadow-card rounded-2xl p-5 md:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-base font-bold">SOAP</h2>
-            {!visit.finishedAt && (
+            {canEdit && (
               <Button variant="outline" size="sm" asChild>
                 <Link
                   to="/visits/$visitId/soap"
