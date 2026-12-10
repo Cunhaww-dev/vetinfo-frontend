@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as TutorRouteImport } from './routes/tutor'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as ConviteCodeRouteImport } from './routes/convite/$code'
 import { Route as SIndexRouteImport } from './routes/s/index'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as TutorIndexRouteImport } from './routes/tutor/index'
 import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/index'
 import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
 import { Route as AppPatientsIndexRouteImport } from './routes/_app/patients/index'
@@ -26,6 +29,8 @@ import { Route as AppSharesShareIdRouteImport } from './routes/_app/shares/$shar
 import { Route as AppSharesNewRouteImport } from './routes/_app/shares/new'
 import { Route as AppVisitsIndexRouteImport } from './routes/_app/visits/index'
 import { Route as AppVisitsNewRouteImport } from './routes/_app/visits/new'
+import { Route as TutorPetsPetIdRouteImport } from './routes/tutor/pets/$petId'
+import { Route as TutorPetsNewRouteImport } from './routes/tutor/pets/new'
 import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
 import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
 import { Route as AppPatientsPatientIdIndexRouteImport } from './routes/_app/patients/$patientId/index'
@@ -51,6 +56,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutorRoute = TutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -66,6 +76,11 @@ const AppProfileRoute = AppProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
+const ConviteCodeRoute = ConviteCodeRouteImport.update({
+  id: '/convite/$code',
+  path: '/convite/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SIndexRoute = SIndexRouteImport.update({
   id: '/s/',
   path: '/s/',
@@ -75,6 +90,11 @@ const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TutorIndexRoute = TutorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TutorRoute,
 } as any)
 const AppGuardiansIndexRoute = AppGuardiansIndexRouteImport.update({
   id: '/guardians/',
@@ -120,6 +140,16 @@ const AppVisitsNewRoute = AppVisitsNewRouteImport.update({
   id: '/visits/new',
   path: '/visits/new',
   getParentRoute: () => AppRoute,
+} as any)
+const TutorPetsPetIdRoute = TutorPetsPetIdRouteImport.update({
+  id: '/pets/$petId',
+  path: '/pets/$petId',
+  getParentRoute: () => TutorRoute,
+} as any)
+const TutorPetsNewRoute = TutorPetsNewRouteImport.update({
+  id: '/pets/new',
+  path: '/pets/new',
+  getParentRoute: () => TutorRoute,
 } as any)
 const AppGuardiansGuardianIdIndexRoute =
   AppGuardiansGuardianIdIndexRouteImport.update({
@@ -183,15 +213,20 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/tutor': typeof TutorRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
   '/s/': typeof SIndexRoute
+  '/tutor/': typeof TutorIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
   '/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/guardians/': typeof AppGuardiansIndexRoute
   '/patients/': typeof AppPatientsIndexRoute
   '/shares/': typeof AppSharesIndexRoute
@@ -212,14 +247,18 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/welcome': typeof WelcomeRoute
   '/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
   '/': typeof AppIndexRoute
   '/s': typeof SIndexRoute
+  '/tutor': typeof TutorIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
   '/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/guardians': typeof AppGuardiansIndexRoute
   '/patients': typeof AppPatientsIndexRoute
   '/shares': typeof AppSharesIndexRoute
@@ -240,16 +279,21 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/tutor': typeof TutorRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/_app/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
   '/_app/': typeof AppIndexRoute
   '/s/': typeof SIndexRoute
+  '/tutor/': typeof TutorIndexRoute
   '/_app/guardians/new': typeof AppGuardiansNewRoute
   '/_app/patients/new': typeof AppPatientsNewRoute
   '/_app/shares/$shareId': typeof AppSharesShareIdRoute
   '/_app/shares/new': typeof AppSharesNewRoute
   '/_app/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/_app/guardians/': typeof AppGuardiansIndexRoute
   '/_app/patients/': typeof AppPatientsIndexRoute
   '/_app/shares/': typeof AppSharesIndexRoute
@@ -271,15 +315,20 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/tutor'
     | '/welcome'
     | '/profile'
+    | '/convite/$code'
     | '/s/$code'
     | '/s/'
+    | '/tutor/'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
     | '/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/guardians/'
     | '/patients/'
     | '/shares/'
@@ -300,14 +349,18 @@ export interface FileRouteTypes {
     | '/register'
     | '/welcome'
     | '/profile'
+    | '/convite/$code'
     | '/s/$code'
     | '/'
     | '/s'
+    | '/tutor'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
     | '/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/guardians'
     | '/patients'
     | '/shares'
@@ -327,16 +380,21 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/register'
+    | '/tutor'
     | '/welcome'
     | '/_app/profile'
+    | '/convite/$code'
     | '/s/$code'
     | '/_app/'
     | '/s/'
+    | '/tutor/'
     | '/_app/guardians/new'
     | '/_app/patients/new'
     | '/_app/shares/$shareId'
     | '/_app/shares/new'
     | '/_app/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/_app/guardians/'
     | '/_app/patients/'
     | '/_app/shares/'
@@ -357,7 +415,9 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  TutorRoute: typeof TutorRouteWithChildren
   WelcomeRoute: typeof WelcomeRoute
+  ConviteCodeRoute: typeof ConviteCodeRoute
   SCodeRoute: typeof SCodeRoute
   SIndexRoute: typeof SIndexRoute
 }
@@ -385,6 +445,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutor': {
+      id: '/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/welcome': {
       id: '/welcome'
       path: '/welcome'
@@ -406,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
+    '/convite/$code': {
+      id: '/convite/$code'
+      path: '/convite/$code'
+      fullPath: '/convite/$code'
+      preLoaderRoute: typeof ConviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/': {
       id: '/s/'
       path: '/s'
@@ -419,6 +493,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/tutor/': {
+      id: '/tutor/'
+      path: '/'
+      fullPath: '/tutor/'
+      preLoaderRoute: typeof TutorIndexRouteImport
+      parentRoute: typeof TutorRoute
     }
     '/_app/guardians/': {
       id: '/_app/guardians/'
@@ -482,6 +563,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/visits/new'
       preLoaderRoute: typeof AppVisitsNewRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/tutor/pets/$petId': {
+      id: '/tutor/pets/$petId'
+      path: '/pets/$petId'
+      fullPath: '/tutor/pets/$petId'
+      preLoaderRoute: typeof TutorPetsPetIdRouteImport
+      parentRoute: typeof TutorRoute
+    }
+    '/tutor/pets/new': {
+      id: '/tutor/pets/new'
+      path: '/pets/new'
+      fullPath: '/tutor/pets/new'
+      preLoaderRoute: typeof TutorPetsNewRouteImport
+      parentRoute: typeof TutorRoute
     }
     '/_app/guardians/$guardianId/': {
       id: '/_app/guardians/$guardianId/'
@@ -606,11 +701,27 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface TutorRouteChildren {
+  TutorIndexRoute: typeof TutorIndexRoute
+  TutorPetsPetIdRoute: typeof TutorPetsPetIdRoute
+  TutorPetsNewRoute: typeof TutorPetsNewRoute
+}
+
+const TutorRouteChildren: TutorRouteChildren = {
+  TutorIndexRoute: TutorIndexRoute,
+  TutorPetsPetIdRoute: TutorPetsPetIdRoute,
+  TutorPetsNewRoute: TutorPetsNewRoute,
+}
+
+const TutorRouteWithChildren = TutorRoute._addFileChildren(TutorRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  TutorRoute: TutorRouteWithChildren,
   WelcomeRoute: WelcomeRoute,
+  ConviteCodeRoute: ConviteCodeRoute,
   SCodeRoute: SCodeRoute,
   SIndexRoute: SIndexRoute,
 }
