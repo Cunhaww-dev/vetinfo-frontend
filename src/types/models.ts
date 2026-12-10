@@ -29,6 +29,13 @@ export type Share = Schemas['Share']
 export type ShareType = Share['type']
 export type ShareStatus = Share['status']
 export type SharedRecord = Schemas['SharedRecord']
+export type PatientChange = Schemas['PatientChange']
+export type CreatedInvite = Schemas['CreatedInvite']
+export type InviteKind = CreatedInvite['kind']
+export type MyPet = Schemas['MyPet']
+export type PetAccess = Schemas['PetAccess']
+export type PetRecord = Schemas['PetRecord']
+export type PetVisitSummary = PetRecord['visits'][number]
 
 // Montados no front a partir das rotas do catálogo (features/catalog).
 // Ficam aqui porque mais de uma feature usa.

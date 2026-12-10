@@ -102,8 +102,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Primeiro acesso: estudante ou profissional
-         * @description Só para a conta criada pelo Google, que nasce `student` e com `typeConfirmedAt` null. Com o `crmv`, vira professional. Com `crmv: null`, segue estudante. Acontece uma vez só.
+         * Primeiro acesso: estudante, profissional ou tutor
+         * @description Só para a conta criada pelo Google, que nasce `student` e com `typeConfirmedAt` null. Com o `crmv`, vira professional. Com `crmv: null`, segue estudante. Com `guardian: true`, vira tutor (o `crmv` não conta). Acontece uma vez só.
          */
         post: operations["confirmUserType"];
         delete?: never;
@@ -335,6 +335,26 @@ export interface paths {
          * @description Campo ausente não muda. `null` apaga o campo. O nascimento não aceita `null`.
          */
         patch: operations["updatePatient"];
+        trace?: never;
+    };
+    "/patients/{patientId}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Histórico de mudanças nos dados do pet
+         * @description Cada edição dos dados (e da foto), com quem mudou e quando. O mais novo primeiro. Quem tem acesso ao pet vê as mudanças de todos os vets.
+         */
+        get: operations["listPatientChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/patients/{patientId}/photo": {
@@ -958,6 +978,243 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patientId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * O vet convida o tutor para ser o dono do pet
+         * @description Qualquer vet com acesso ao pet convida. O convite novo revoga o anterior. O tutor abre o link (ou lê o QR), cria a conta de tutor e aceita.
+         */
+        post: operations["createOwnerInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * O tutor gera o QR code para o vet
+         * @description O vet que ler o QR (ou digitar o código) ganha acesso ao pet. Vale 30 minutos e uma vez. O QR novo revoga o anterior. Só a conta de vet profissional aceita.
+         */
+        post: operations["createVetInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invites/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mostra o convite (rota pública)
+         * @description A tela do convite mostra o pet e quem convidou antes do login.
+         */
+        get: operations["previewInvite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/invites/{code}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceita o convite
+         * @description owner: só a conta de tutor aceita, e vira dona do pet. vet: só a conta de vet (profissional) aceita, e ganha acesso ao pet. O convite serve uma vez.
+         */
+        post: operations["acceptInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O resumo dos atendimentos do pet
+         * @description Os atendimentos de todos os vets, do mais novo para o mais antigo. O S e o O do SOAP ficam de fora: o tutor vê o diagnóstico (A), as orientações (P), as medicações, as vacinas e os anexos.
+         */
+        get: operations["getMyPetRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/attachments/{attachmentId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O tutor baixa um anexo do pet */
+        get: operations["downloadMyPetAttachment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quem mudou os dados do pet */
+        get: operations["listMyPetChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/accesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Os vets com acesso ao pet
+         * @description Os ativos primeiro, depois os que o tutor tirou.
+         */
+        get: operations["listMyPetAccesses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}/accesses/{accessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * O tutor tira o acesso de um vet
+         * @description O vet deixa de ver o pet. Os atendimentos que ele escreveu continuam com ele (guarda do prontuário, CFMV).
+         */
+        delete: operations["revokeMyPetAccess"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os pets do tutor */
+        get: operations["listMyPets"];
+        put?: never;
+        /**
+         * O tutor cadastra o próprio pet
+         * @description O pet já nasce do tutor. Nenhum vet vê o pet até o tutor dar o acesso pelo QR code.
+         */
+        post: operations["registerMyPet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/pets/{patientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra um pet do tutor */
+        get: operations["getMyPet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * O tutor muda o nome do pet
+         * @description O tutor só muda o nome. Os outros dados são do vet. A mudança entra no histórico.
+         */
+        patch: operations["renameMyPet"];
+        trace?: never;
+    };
+    "/me/pets/{patientId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mostra a foto do pet */
+        get: operations["getMyPetPhoto"];
+        /**
+         * O tutor envia ou troca a foto do pet
+         * @description Corpo em `multipart/form-data`, com a imagem no campo `file`. JPEG, PNG ou WEBP, até 5 MB.
+         */
+        put: operations["changeMyPetPhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -975,8 +1232,11 @@ export interface components {
              * @example joao@test.com
              */
             email: string;
-            /** @enum {string} */
-            type: "professional" | "student";
+            /**
+             * @description guardian = tutor: vê os próprios pets e escolhe os vets
+             * @enum {string}
+             */
+            type: "professional" | "student" | "guardian";
             /** @example RJ54321 */
             crmv: string | null;
             /** @description Quando o CRMV foi validado. null = estudante */
@@ -1161,6 +1421,35 @@ export interface components {
              * @description Data do cadastro
              */
             createdAt: string;
+            /** @description O tutor tem conta no VetInfo e é dono do pet */
+            hasOwnerAccount: boolean;
+        };
+        PatientChange: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /** Format: date-time */
+            changedAt: string;
+            user: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Dra. Ana */
+                name: string;
+                /** @example SP12345 */
+                crmv: string | null;
+            };
+            changes: {
+                /** @enum {string} */
+                field: "name" | "sex" | "neutered" | "coatColor" | "birthDate" | "microchip" | "breed" | "guardianId" | "photo";
+                from: string | boolean | null;
+                /** @description A raça vai pelo nome, a data como AAAA-MM-DD, a foto como true ou false */
+                to: string | boolean | null;
+            }[];
         };
         Visit: {
             /**
@@ -1173,6 +1462,19 @@ export interface components {
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
              */
             patientId: string;
+            /**
+             * Format: uuid
+             * @description O autor. Só ele muda o atendimento: o front esconde o editar quando não é o usuário logado
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            userId: string;
+            /** @description null só na resposta do cadastro (é o usuário logado) */
+            author: {
+                /** @example Dra. Ana */
+                name: string;
+                /** @example SP12345 */
+                crmv: string | null;
+            } | null;
             /**
              * @description Snapshot do tipo do autor no dia do atendimento. Nunca muda. Base do badge "atendimento de estudante".
              * @enum {string}
@@ -1368,6 +1670,12 @@ export interface components {
             id: string;
             /**
              * Format: uuid
+             * @description O autor. Só ele muda o registro: o front esconde os botões quando não é o usuário logado
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            userId: string;
+            /**
+             * Format: uuid
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
              */
             visitId: string;
@@ -1411,6 +1719,12 @@ export interface components {
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
              */
             id: string;
+            /**
+             * Format: uuid
+             * @description O autor. Só ele muda o registro: o front esconde os botões quando não é o usuário logado
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            userId: string;
             /**
              * Format: uuid
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
@@ -1506,6 +1820,12 @@ export interface components {
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
              */
             id: string;
+            /**
+             * Format: uuid
+             * @description O autor. Só ele muda o registro: o front esconde os botões quando não é o usuário logado
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            userId: string;
             /**
              * Format: uuid
              * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
@@ -1685,6 +2005,174 @@ export interface components {
                 }[];
             }[];
         };
+        CreatedInvite: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * @description owner = o vet convida o tutor para ser o dono do pet (vale 7 dias). vet = o tutor dá acesso ao pet para um vet (QR code, vale 30 minutos)
+             * @enum {string}
+             */
+            kind: "owner" | "vet";
+            /**
+             * @description Aparece só nesta resposta. O banco guarda o hash. O front monta o link e o QR com ele
+             * @example K7MXQ2PA9R
+             */
+            code: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PetRecord: {
+            visits: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** Format: date-time */
+                visitedAt: string;
+                /** @enum {string} */
+                type: "consultation" | "vaccination";
+                finished: boolean;
+                author: {
+                    /** @example Dra. Ana */
+                    name: string;
+                    crmv: string | null;
+                };
+                weightKg: number | null;
+                /** @description O A do SOAP (avaliação) */
+                diagnosis: string | null;
+                /** @description O P do SOAP (plano) */
+                orientations: string | null;
+                medications: {
+                    name: string;
+                    dosage: string;
+                    frequency: string;
+                    route: string;
+                    /** Format: date */
+                    startDate: string;
+                    endDate: string | null;
+                    continuousUse: boolean;
+                    stoppedAt: string | null;
+                    notes: string | null;
+                }[];
+                vaccines: {
+                    /** @example V10 */
+                    name: string;
+                    /** Format: date */
+                    appliedAt: string;
+                    nextDoseAt: string | null;
+                    manufacturer: string | null;
+                    batch: string | null;
+                }[];
+                attachments: {
+                    /**
+                     * Format: uuid
+                     * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                     */
+                    id: string;
+                    /** @example Laudo */
+                    type: string;
+                    fileName: string;
+                    contentType: string;
+                    sizeBytes: number;
+                    description: string | null;
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** @description Rota para baixar o arquivo */
+                    url: string;
+                }[];
+            }[];
+            /** @description Vacinas antigas, sem atendimento */
+            otherVaccines: {
+                /** @example V10 */
+                name: string;
+                /** Format: date */
+                appliedAt: string;
+                nextDoseAt: string | null;
+                manufacturer: string | null;
+                batch: string | null;
+            }[];
+        };
+        PetAccess: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            vet: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Dra. Ana */
+                name: string;
+                /** @example SP12345 */
+                crmv: string | null;
+                /** @example Clínica Patas */
+                clinic: string | null;
+                city: string | null;
+                state: string | null;
+            };
+            /** Format: date-time */
+            grantedAt: string;
+            /** @description Quem deu o acesso: o tutor (QR code) ou o vet que cadastrou */
+            grantedBy: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                name: string;
+            };
+            revokedAt: string | null;
+            active: boolean;
+        };
+        MyPet: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /** @example Thor */
+            name: string;
+            breed: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example SRD */
+                name: string;
+            };
+            species: {
+                /**
+                 * Format: uuid
+                 * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                 */
+                id: string;
+                /** @example Cão */
+                name: string;
+            };
+            /** @enum {string} */
+            sex: "male" | "female";
+            neutered: boolean;
+            /** @example Caramelo */
+            coatColor: string | null;
+            /**
+             * Format: date
+             * @example 2020-05-31
+             */
+            birthDate: string;
+            microchip: string | null;
+            /** @example /me/pets/8641c516-3785-4f9f-bb2d-5a74479ce583/photo?v=1f2e3d */
+            photoUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1709,7 +2197,7 @@ export interface operations {
                     email: string;
                     password: string;
                     /** @enum {string} */
-                    type: "professional" | "student";
+                    type: "professional" | "student" | "guardian";
                     crmv?: string | null;
                 };
             };
@@ -2043,7 +2531,10 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": {
-                    crmv: string | null;
+                    /** @default null */
+                    crmv?: string | null;
+                    /** @default false */
+                    guardian?: boolean;
                 };
             };
         };
@@ -2485,6 +2976,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Tutor não existe ou é de outro usuário (GUARDIAN_NOT_FOUND) */
             404: {
                 headers: {
@@ -2548,6 +3048,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2627,6 +3136,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2833,7 +3351,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Paciente não existe, é de outro usuário ou já foi apagado (PATIENT_NOT_FOUND) */
+            /** @description Paciente não existe, é de outro usuário, tem tutor dono ou já foi apagado (PATIENT_NOT_FOUND) */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2917,6 +3435,46 @@ export interface operations {
             };
             /** @description Data de nascimento no futuro (INVALID_BIRTH_DATE) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPatientChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As mudanças */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientChange"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Paciente não existe ou é de outro usuário (PATIENT_NOT_FOUND) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3348,6 +3906,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
             404: {
                 headers: {
@@ -3459,6 +4026,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3588,6 +4164,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Atendimento não existe ou é de outro usuário (VISIT_NOT_FOUND) */
             404: {
                 headers: {
@@ -3687,6 +4272,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Medicação não existe, é de outro usuário ou já foi apagada (MEDICATION_NOT_FOUND) */
             404: {
                 headers: {
@@ -3753,6 +4347,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3830,6 +4433,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3950,6 +4562,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4101,6 +4722,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4349,6 +4979,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Atendimento (VISIT_NOT_FOUND) ou tipo de anexo (ATTACHMENT_TYPE_NOT_FOUND) não existe */
             404: {
                 headers: {
@@ -4478,6 +5117,15 @@ export interface operations {
             };
             /** @description Sem sessão (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O vet vê o registro, mas não é o autor dele (NOT_THE_AUTHOR) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4980,6 +5628,859 @@ export interface operations {
             };
             /** @description Código revogado, vencido, sem usos ou sem consentimento (SHARE_NOT_AVAILABLE) */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createOwnerInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O convite, com o código aberto */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedInvite"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de vet (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Pet não existe ou sem acesso (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet já tem um tutor com conta (PATIENT_ALREADY_OWNED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createVetInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O convite, com o código aberto */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedInvite"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O convite */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description owner = o vet convida o tutor para ser o dono do pet (vale 7 dias). vet = o tutor dá acesso ao pet para um vet (QR code, vale 30 minutos)
+                         * @enum {string}
+                         */
+                        kind: "owner" | "vet";
+                        /** Format: date-time */
+                        expiresAt: string;
+                        patient: {
+                            /** @example Thor */
+                            name: string;
+                            /** @example Cão */
+                            species: string;
+                            /** @example SRD */
+                            breed: string;
+                        };
+                        createdBy: {
+                            /** @example Dra. Ana */
+                            name: string;
+                            /** @example SP12345 */
+                            crmv: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Convite não existe (INVITE_NOT_FOUND, 404) ou já foi usado, revogado ou venceu (INVITE_NOT_AVAILABLE, 410) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Convite não existe (INVITE_NOT_FOUND, 404) ou já foi usado, revogado ou venceu (INVITE_NOT_AVAILABLE, 410) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    acceptInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O que o convite fez */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description owner = o vet convida o tutor para ser o dono do pet (vale 7 dias). vet = o tutor dá acesso ao pet para um vet (QR code, vale 30 minutos)
+                         * @enum {string}
+                         */
+                        kind: "owner" | "vet";
+                        /**
+                         * Format: uuid
+                         * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+                         */
+                        patientId: string;
+                    };
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O tipo da conta não aceita este convite (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Convite não existe (INVITE_NOT_FOUND, 404) ou já foi usado, revogado ou venceu (INVITE_NOT_AVAILABLE, 410) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet já tem outro dono (PATIENT_ALREADY_OWNED) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Convite não existe (INVITE_NOT_FOUND, 404) ou já foi usado, revogado ou venceu (INVITE_NOT_AVAILABLE, 410) */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMyPetRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O resumo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PetRecord"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadMyPetAttachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O arquivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe (PATIENT_NOT_FOUND) ou o anexo não é dele (ATTACHMENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMyPetChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As mudanças, a mais nova primeiro */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientChange"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMyPetAccesses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os acessos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PetAccess"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    revokeMyPetAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+                accessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Acesso tirado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe (PATIENT_NOT_FOUND) ou o acesso não existe ou já foi tirado (ACCESS_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMyPets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os pets, por nome */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPet"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    registerMyPet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    breedId: string;
+                    name: string;
+                    /** @enum {string} */
+                    sex: "male" | "female";
+                    neutered?: boolean;
+                    coatColor?: string | null;
+                    /** Format: date */
+                    birthDate: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O pet */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPet"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Raça não existe (BREED_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Data de nascimento no futuro (INVALID_BIRTH_DATE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMyPet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description O pet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPet"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    renameMyPet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O pet */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPet"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMyPetPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A imagem */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe (PATIENT_NOT_FOUND) ou não tem foto (PHOTO_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changeMyPetPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description O pet com o photoUrl novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPet"];
+                };
+            };
+            /** @description Sem arquivo no campo file (FILE_REQUIRED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pet não existe ou é de outro tutor (PATIENT_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Imagem maior que 5 MB (FILE_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Não é JPEG, PNG nem WEBP (INVALID_PHOTO_TYPE) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
