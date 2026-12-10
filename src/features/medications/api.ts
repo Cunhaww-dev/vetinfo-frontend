@@ -5,7 +5,7 @@ import type { Medication } from '@/types/models'
 // e o `stoppedAt` tem a rota dele.
 export type MedicationInput = Omit<
   Medication,
-  'id' | 'visitId' | 'active' | 'createdAt' | 'stoppedAt'
+  'id' | 'userId' | 'visitId' | 'active' | 'createdAt' | 'stoppedAt'
 >
 
 export const listVisitMedications = (visitId: string) =>

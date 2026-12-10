@@ -13,6 +13,7 @@ import {
   signIn,
   signInWithGoogle,
   signOut,
+  type ConfirmTypeInput,
   type RegisterInput,
   type SignInInput,
 } from './api'
@@ -69,12 +70,19 @@ export const useConfirmUserType = () => {
   const navigate = useNavigate()
 
   return useMutation({
-    mutationFn: (crmv: string | null) => confirmUserType(crmv),
+    mutationFn: (input: ConfirmTypeInput) => confirmUserType(input),
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: ['session'] })
       await navigate({ to: '/' })
     },
   })
+}
+
+// Compara o autor de um registro com o usuário logado. Só o autor muda
+// o atendimento, a medicação, a vacina e o anexo (o back responde 403).
+export const useIsMine = () => {
+  const user = useCurrentUser()
+  return (userId: string | undefined) => userId === user.id
 }
 
 export const useSignOut = () => {
