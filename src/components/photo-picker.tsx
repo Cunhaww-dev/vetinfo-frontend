@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { checkFile } from '@/lib/files'
-import { PHOTO_MAX_MB, PHOTO_TYPES } from '../photo'
+import { PHOTO_MAX_MB, PHOTO_TYPES } from '@/lib/photo'
 
 interface PhotoPickerProps {
   file: File | null

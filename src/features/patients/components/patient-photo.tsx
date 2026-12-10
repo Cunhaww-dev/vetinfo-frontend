@@ -10,7 +10,7 @@ import {
 import { checkFile } from '@/lib/files'
 import type { Patient } from '@/types/models'
 import { useChangePatientPhoto } from '../hooks'
-import { PHOTO_MAX_MB, PHOTO_TYPES } from '../photo'
+import { PHOTO_MAX_MB, PHOTO_TYPES } from '@/lib/photo'
 import { PatientAvatar } from './patient-avatar'
 
 interface PatientPhotoProps {
