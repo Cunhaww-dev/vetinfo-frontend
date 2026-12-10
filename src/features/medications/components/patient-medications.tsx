@@ -1,3 +1,4 @@
+import { useIsMine } from '@/features/auth/hooks'
 import { Pill } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,8 @@ interface PatientMedicationsProps {
 
 // Todas as medicações do paciente. A prescrição nova nasce no atendimento.
 export const PatientMedications = ({ patientId }: PatientMedicationsProps) => {
+  // Só quem receitou suspende o remédio
+  const isMine = useIsMine()
   const medications = usePatientMedications(patientId)
   const activeCount = medications.filter(({ active }) => active).length
   const [stopping, setStopping] = useState<Medication>()
@@ -73,7 +76,9 @@ export const PatientMedications = ({ patientId }: PatientMedicationsProps) => {
               medication={medication}
               withVisitLink
               onStop={
-                canStop(medication) ? () => setStopping(medication) : undefined
+                canStop(medication) && isMine(medication.userId)
+                  ? () => setStopping(medication)
+                  : undefined
               }
             />
           ))}

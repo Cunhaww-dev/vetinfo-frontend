@@ -1,3 +1,4 @@
+import { useIsMine } from '@/features/auth/hooks'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowDown,
@@ -285,6 +286,7 @@ const TimelineItem = ({ visit, previousWeight, delay }: TimelineItemProps) => {
   const diff =
     weight != null && previousWeight != null ? weight - previousWeight : null
   const Icon = isVaccination ? Syringe : Stethoscope
+  const isMine = useIsMine()
 
   return (
     <li
@@ -337,6 +339,12 @@ const TimelineItem = ({ visit, previousWeight, delay }: TimelineItemProps) => {
             {!visit.finishedAt && <OpenVisitBadge />}
             {visit.authorType === 'student' && <StudentVisitBadge />}
           </p>
+          {/* Vários vets atendem o mesmo pet: o nome mostra quem fez */}
+          {visit.author && !isMine(visit.userId) && (
+            <p className="text-muted-foreground mt-0.5 text-xs font-semibold">
+              {visit.author.name}
+            </p>
+          )}
           {text && (
             <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
               {text}

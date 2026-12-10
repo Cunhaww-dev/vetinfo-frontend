@@ -9,7 +9,7 @@ export interface SessionUser {
   email: string
   type: UserType
   crmv: string | null
-  // null = entrou pelo Google e ainda não escolheu estudante ou profissional
+  // null = entrou pelo Google e ainda não escolheu o tipo (vet, estudante ou tutor)
   typeConfirmedAt: string | null
 }
 
@@ -54,9 +54,12 @@ export const signInWithGoogle = async () => {
   window.location.href = url
 }
 
-// Primeiro acesso: com o CRMV vira profissional, com null segue estudante
-export const confirmUserType = (crmv: string | null) =>
-  api<User>('/users/me/type', { method: 'POST', body: { crmv } })
+// Primeiro acesso: com o CRMV vira profissional, com null segue estudante.
+// guardian: true vira tutor.
+export type ConfirmTypeInput = { crmv: string | null; guardian?: boolean }
+
+export const confirmUserType = (input: ConfirmTypeInput) =>
+  api<User>('/users/me/type', { method: 'POST', body: input })
 
 export const signOut = () =>
   api<unknown>('/api/auth/sign-out', { method: 'POST', body: {} })

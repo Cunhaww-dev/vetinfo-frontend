@@ -16,7 +16,7 @@ import { MICROCHIP_LENGTHS, maskMicrochip, withMask } from '@/lib/masks'
 import type { Catalog, Guardian, Patient } from '@/types/models'
 import type { PatientInput } from '../api'
 import { PatientPhoto } from './patient-photo'
-import { PhotoPicker } from './photo-picker'
+import { PhotoPicker } from '@/components/photo-picker'
 
 // "none" quer dizer "sem tutor" (o campo não fica vazio).
 const NO_GUARDIAN = 'none'

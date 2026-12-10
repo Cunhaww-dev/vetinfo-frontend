@@ -8,6 +8,7 @@ import {
   createPatient,
   deletePatient,
   getPatient,
+  listPatientChanges,
   listPatients,
   removePatientPhoto,
   updatePatient,
@@ -34,6 +35,15 @@ export const patientQuery = (patientId: string) =>
     queryKey: ['patients', patientId],
     queryFn: () => getPatient(patientId),
   })
+
+export const patientChangesQuery = (patientId: string) =>
+  queryOptions({
+    queryKey: ['patients', patientId, 'changes'],
+    queryFn: () => listPatientChanges(patientId),
+  })
+
+export const usePatientChanges = (patientId: string) =>
+  useSuspenseQuery(patientChangesQuery(patientId)).data
 
 export const usePatients = () => useSuspenseQuery(patientsQuery).data
 

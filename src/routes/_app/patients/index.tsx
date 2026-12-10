@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useBreadcrumb } from '@/components/layout/use-breadcrumb'
 import { PageHeader } from '@/components/page-header'
+import { CodeEntryDialog } from '@/features/invites/components/code-entry-dialog'
 import { Button } from '@/components/ui/button'
 import { catalogQuery, useCatalog } from '@/features/catalog/hooks'
 import { guardiansQuery, useGuardians } from '@/features/guardians/hooks'
@@ -32,12 +33,15 @@ function PatientsPage() {
         title="Pacientes"
         description="Os animais que você atende."
         action={
-          <Button asChild>
-            <Link to="/patients/new">
-              <Plus />
-              Novo paciente
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <CodeEntryDialog />
+            <Button asChild>
+              <Link to="/patients/new">
+                <Plus />
+                Novo paciente
+              </Link>
+            </Button>
+          </div>
         }
       />
       <PatientList catalog={catalog} guardians={guardians} />

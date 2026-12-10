@@ -73,6 +73,13 @@ const MESSAGES: Record<string, string> = {
   INVALID_SHARE_GUARDIAN: 'O código do tutor precisa do tutor escolhido.',
   INVALID_SHARE_EXPIRATION: 'O prazo do código vai de agora até 90 dias.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
+  NOT_THE_AUTHOR: 'Só quem escreveu este registro pode mudar.',
+  WRONG_ACCOUNT_TYPE: 'O tipo da sua conta não faz isso.',
+  INVITE_NOT_FOUND: 'Código não encontrado. Confira as letras e os números.',
+  INVITE_NOT_AVAILABLE:
+    'Este código não vale mais: ele venceu ou já foi usado. Peça um novo.',
+  PATIENT_ALREADY_OWNED: 'Este pet já tem um tutor com conta no VetInfo.',
+  ACCESS_NOT_FOUND: 'Este acesso não existe ou já foi tirado.',
 }
 
 export const errorMessage = (code: string) =>
