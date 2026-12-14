@@ -87,3 +87,13 @@ export const sendVerificationEmail = (email: string, returnTo?: string) =>
     method: 'POST',
     body: { email, ...(returnTo ? { callbackURL: returnTo } : {}) },
   })
+
+// Também responde igual para qualquer e-mail: ninguém descobre quem tem conta
+export const requestPasswordReset = (email: string) =>
+  api<unknown>('/api/auth/request-password-reset', {
+    method: 'POST',
+    body: { email },
+  })
+
+export const resetPassword = (input: { token: string; newPassword: string }) =>
+  api<unknown>('/api/auth/reset-password', { method: 'POST', body: input })

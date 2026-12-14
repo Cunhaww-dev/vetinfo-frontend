@@ -53,6 +53,14 @@ export const LoginForm = ({ lastUsed }: { lastUsed?: boolean }) => {
         label="Senha"
         htmlFor="password"
         error={errors.password?.message}
+        action={
+          <Link
+            to="/forgot-password"
+            className="text-brand-600 text-[13px] font-semibold hover:underline"
+          >
+            Esqueci minha senha
+          </Link>
+        }
       >
         <Input
           id="password"

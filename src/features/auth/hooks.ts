@@ -10,6 +10,8 @@ import {
   confirmUserType,
   getSession,
   registerUser,
+  requestPasswordReset,
+  resetPassword,
   sendVerificationEmail,
   signIn,
   signInWithGoogle,
@@ -71,6 +73,11 @@ export const useSendVerificationEmail = () =>
     mutationFn: (input: { email: string; returnTo?: string }) =>
       sendVerificationEmail(input.email, input.returnTo),
   })
+
+export const useRequestPasswordReset = () =>
+  useMutation({ mutationFn: requestPasswordReset })
+
+export const useResetPassword = () => useMutation({ mutationFn: resetPassword })
 
 // Sai do app para o Google. Em caso de sucesso, a página nem volta aqui.
 export const useGoogleSignIn = () =>
