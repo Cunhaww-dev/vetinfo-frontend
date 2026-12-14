@@ -10,6 +10,9 @@ import {
   confirmUserType,
   getSession,
   registerUser,
+  requestPasswordReset,
+  resetPassword,
+  sendVerificationEmail,
   signIn,
   signInWithGoogle,
   signOut,
@@ -47,19 +50,34 @@ export const useSignIn = () => {
   })
 }
 
+// O cadastro não entra: a pessoa confirma o e-mail primeiro.
+// A tela "Confira o seu e-mail" mostra para onde foi o link.
 export const useRegister = () => {
-  const signInMutation = useSignIn()
+  const navigate = useNavigate()
 
   return useMutation({
     mutationFn: (input: RegisterInput) => registerUser(input),
-    // Depois do cadastro, já entra com o mesmo e-mail e senha
     onSuccess: (_user, input) =>
-      signInMutation.mutateAsync({
-        email: input.email,
-        password: input.password,
+      navigate({
+        to: '/verify-email',
+        search: {
+          email: input.email,
+          ...(input.returnTo ? { next: input.returnTo } : {}),
+        },
       }),
   })
 }
+
+export const useSendVerificationEmail = () =>
+  useMutation({
+    mutationFn: (input: { email: string; returnTo?: string }) =>
+      sendVerificationEmail(input.email, input.returnTo),
+  })
+
+export const useRequestPasswordReset = () =>
+  useMutation({ mutationFn: requestPasswordReset })
+
+export const useResetPassword = () => useMutation({ mutationFn: resetPassword })
 
 // Sai do app para o Google. Em caso de sucesso, a página nem volta aqui.
 export const useGoogleSignIn = () =>
