@@ -20,6 +20,8 @@ interface SessionResponse {
 export interface SignInInput {
   email: string
   password: string
+  // Sem o e-mail confirmado, o login manda um link novo. Ele volta para cá.
+  callbackURL?: string
 }
 
 export interface RegisterInput {
@@ -28,6 +30,8 @@ export interface RegisterInput {
   password: string
   type: UserType
   crmv: string | null
+  // A tela para voltar depois de confirmar o e-mail (ex.: o convite do tutor)
+  returnTo: string | null
 }
 
 export const getSession = async () => {
@@ -69,3 +73,17 @@ export const registerUser = (input: RegisterInput) =>
 
 export const activateCrmv = (crmv: string) =>
   api<User>('/users/me/crmv', { method: 'PATCH', body: { crmv } })
+
+// O link do e-mail traz o token. Confirmado, o back já cria a sessão (cookie).
+// user null: o e-mail já estava confirmado, e o back não cria outra sessão.
+export const verifyEmail = (token: string) =>
+  api<{ status: boolean; user: SessionUser | null }>(
+    `/api/auth/verify-email?token=${encodeURIComponent(token)}`,
+  )
+
+// Manda outro link. O back responde igual para qualquer e-mail.
+export const sendVerificationEmail = (email: string, returnTo?: string) =>
+  api<unknown>('/api/auth/send-verification-email', {
+    method: 'POST',
+    body: { email, ...(returnTo ? { callbackURL: returnTo } : {}) },
+  })

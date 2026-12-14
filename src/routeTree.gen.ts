@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as TutorRouteImport } from './routes/tutor'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
@@ -59,6 +60,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const TutorRoute = TutorRouteImport.update({
   id: '/tutor',
   path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/tutor': typeof TutorRouteWithChildren
+  '/verify-email': typeof VerifyEmailRoute
   '/welcome': typeof WelcomeRoute
   '/profile': typeof AppProfileRoute
   '/convite/$code': typeof ConviteCodeRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/welcome': typeof WelcomeRoute
   '/profile': typeof AppProfileRoute
   '/convite/$code': typeof ConviteCodeRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/tutor': typeof TutorRouteWithChildren
+  '/verify-email': typeof VerifyEmailRoute
   '/welcome': typeof WelcomeRoute
   '/_app/profile': typeof AppProfileRoute
   '/convite/$code': typeof ConviteCodeRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/tutor'
+    | '/verify-email'
     | '/welcome'
     | '/profile'
     | '/convite/$code'
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/register'
+    | '/verify-email'
     | '/welcome'
     | '/profile'
     | '/convite/$code'
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/tutor'
+    | '/verify-email'
     | '/welcome'
     | '/_app/profile'
     | '/convite/$code'
@@ -416,6 +428,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   TutorRoute: typeof TutorRouteWithChildren
+  VerifyEmailRoute: typeof VerifyEmailRoute
   WelcomeRoute: typeof WelcomeRoute
   ConviteCodeRoute: typeof ConviteCodeRoute
   SCodeRoute: typeof SCodeRoute
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/tutor'
       fullPath: '/tutor'
       preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -720,6 +740,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   TutorRoute: TutorRouteWithChildren,
+  VerifyEmailRoute: VerifyEmailRoute,
   WelcomeRoute: WelcomeRoute,
   ConviteCodeRoute: ConviteCodeRoute,
   SCodeRoute: SCodeRoute,

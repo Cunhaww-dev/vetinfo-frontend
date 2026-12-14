@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { getPendingInvite } from '@/features/invites/pending-invite'
 import { useSignIn } from '../hooks'
 import { LastUsedBadge } from './last-used-badge'
 
@@ -26,7 +27,14 @@ export const LoginForm = ({ lastUsed }: { lastUsed?: boolean }) => {
 
   return (
     <form
-      onSubmit={handleSubmit((values) => signIn.mutate(values))}
+      onSubmit={handleSubmit((values) => {
+        // Sem o e-mail confirmado, o back manda um link novo. Ele volta ao convite.
+        const invite = getPendingInvite()
+        signIn.mutate({
+          ...values,
+          ...(invite ? { callbackURL: `/convite/${invite.code}` } : {}),
+        })
+      })}
       className="flex flex-col gap-4"
       noValidate
     >

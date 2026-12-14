@@ -2,6 +2,12 @@
 // O front mostra a mensagem em português pelo `code`.
 const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: 'E-mail ou senha incorretos.',
+  // Do better-auth: confirmação de e-mail e troca de senha pelo link
+  EMAIL_NOT_VERIFIED:
+    'Confirme o seu e-mail antes de entrar. Mandamos um link novo para a sua caixa de entrada.',
+  INVALID_TOKEN: 'Este link não vale mais. Peça um novo.',
+  TOKEN_EXPIRED: 'Este link venceu. Peça um novo.',
+  EMAIL_ALREADY_VERIFIED: 'Este e-mail já está confirmado. Entre com a senha.',
   UNAUTHORIZED: 'Sua sessão expirou. Entre de novo.',
   EMAIL_ALREADY_IN_USE: 'Este e-mail já está cadastrado.',
   CRMV_REQUIRED_FOR_PROFESSIONAL:

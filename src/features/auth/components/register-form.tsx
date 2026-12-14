@@ -58,6 +58,8 @@ export const RegisterForm = () => {
       ...values,
       name: values.name.trim(),
       crmv: values.type === 'professional' ? normalizeCrmv(values.crmv) : null,
+      // O link do e-mail de confirmação volta para o convite, mesmo em outra aba
+      returnTo: invite ? `/convite/${invite.code}` : null,
     })
 
   return (
