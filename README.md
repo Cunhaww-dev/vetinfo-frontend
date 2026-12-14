@@ -13,6 +13,10 @@ locally too.
 - Create an account as a vet (with CRMV), as a student or as a guardian. A
   student can add the CRMV later, from the user menu. The sign up shows a
   clear "Conta de tutor" box, so a guardian knows the account type
+- Confirm the email before the first login. The link in the email logs the
+  person in. If the person came from an invite, the link goes back to the
+  invite, even in another tab
+- Change a forgotten password with a link sent by email ("Esqueci minha senha")
 - Add guardians (tutores), with phone, CPF and address
 - Add patients, with species, breed, sex, birth date and microchip. A patient
   can have a guardian or not
@@ -96,27 +100,30 @@ backend only accepts login from this port.
 
 ## Screens
 
-| Path                       | Screen                                               |
-| -------------------------- | ---------------------------------------------------- |
-| `/login` and `/register`   | Login and sign up                                    |
-| `/`                        | Home, with quick actions and patients                |
-| `/guardians`               | Guardian list                                        |
-| `/guardians/new`           | New guardian                                         |
-| `/guardians/:id`           | Guardian details and their patients                  |
-| `/patients`                | Patient list                                         |
-| `/patients/new`            | New patient                                          |
-| `/patients/:id`            | Patient details and visit history                    |
-| `/patients/:id/visits/new` | New visit                                            |
-| `/visits/:id`              | Visit details, medications, vaccines and attachments |
-| `/visits/:id/prescription` | Prescription, ready to print or save as PDF          |
-| `/shares`                  | Share codes                                          |
-| `/shares/new`              | New share code                                       |
-| `/shares/:id`              | Code, link and access log                            |
-| `/s` and `/s/:code`        | Public page to open a shared record (no login)       |
-| `/convite/:code`           | Public page to accept an invite                      |
-| `/tutor`                   | Guardian area: my pets                               |
-| `/tutor/pets/new`          | The guardian registers a pet                         |
-| `/tutor/pets/:id`          | Visit summary, vets with access and change history   |
+| Path                       | Screen                                                          |
+| -------------------------- | --------------------------------------------------------------- |
+| `/login` and `/register`   | Login and sign up                                               |
+| `/verify-email`            | "Check your email" after sign up, and the link that confirms it |
+| `/forgot-password`         | Ask for a link to change the password                           |
+| `/reset-password`          | Choose a new password with the link from the email              |
+| `/`                        | Home, with quick actions and patients                           |
+| `/guardians`               | Guardian list                                                   |
+| `/guardians/new`           | New guardian                                                    |
+| `/guardians/:id`           | Guardian details and their patients                             |
+| `/patients`                | Patient list                                                    |
+| `/patients/new`            | New patient                                                     |
+| `/patients/:id`            | Patient details and visit history                               |
+| `/patients/:id/visits/new` | New visit                                                       |
+| `/visits/:id`              | Visit details, medications, vaccines and attachments            |
+| `/visits/:id/prescription` | Prescription, ready to print or save as PDF                     |
+| `/shares`                  | Share codes                                                     |
+| `/shares/new`              | New share code                                                  |
+| `/shares/:id`              | Code, link and access log                                       |
+| `/s` and `/s/:code`        | Public page to open a shared record (no login)                  |
+| `/convite/:code`           | Public page to accept an invite                                 |
+| `/tutor`                   | Guardian area: my pets                                          |
+| `/tutor/pets/new`          | The guardian registers a pet                                    |
+| `/tutor/pets/:id`          | Visit summary, vets with access and change history              |
 
 Guardians, patients and visits also have an `/edit` screen.
 
