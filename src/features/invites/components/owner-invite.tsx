@@ -53,7 +53,11 @@ export const OwnerInvite = ({
           if (!next) create.reset()
         }}
         title="Convidar o tutor"
-        description={`O tutor lê o QR code ou abre o link, cria a conta de tutor e passa a ser o dono do ${patientName}. O convite vale 7 dias e uma vez.`}
+        description={
+          create.data?.sentTo
+            ? `Mandamos o convite para ${create.data.sentTo}. O tutor entra com esse e-mail, confirma que o ${patientName} é dele e passa a ser o dono. Você também pode mandar o link ou mostrar o QR code. Vale 7 dias e uma vez.`
+            : `O tutor entra com o e-mail do cadastro dele, confirma que o ${patientName} é dele e passa a ser o dono. O convite vale 7 dias e uma vez.`
+        }
         message={`Oi! Criei o prontuário do ${patientName} no VetInfo. Crie sua conta de tutor para acompanhar:`}
         invite={create.data}
         isPending={create.isPending}

@@ -7,6 +7,8 @@ export interface InvitePreview {
   expiresAt: string
   patient: { name: string; species: string; breed: string }
   createdBy: { name: string; crmv: string | null }
+  // Convite de dono: o e-mail que recebeu, com parte escondida
+  sentTo: string | null
 }
 
 export interface AcceptedInvite {
@@ -25,7 +27,15 @@ export const createVetInvite = (patientId: string) =>
 export const previewInvite = (code: string) =>
   api<InvitePreview>(`/invites/${encodeURIComponent(code)}`)
 
-export const acceptInvite = (code: string) =>
+// confirm: o tutor confirma que o pet é dele (o convite de dono pede)
+export const acceptInvite = ({
+  code,
+  confirm = false,
+}: {
+  code: string
+  confirm?: boolean
+}) =>
   api<AcceptedInvite>(`/invites/${encodeURIComponent(code)}/accept`, {
     method: 'POST',
+    body: { confirm },
   })

@@ -35,6 +35,8 @@ export type InviteKind = CreatedInvite['kind']
 export type MyPet = Schemas['MyPet']
 export type PetAccess = Schemas['PetAccess']
 export type PetRecord = Schemas['PetRecord']
+export type AccessRequest = Schemas['AccessRequest']
+export type ReceivedAccessRequest = Schemas['ReceivedAccessRequest']
 export type PetVisitSummary = PetRecord['visits'][number]
 
 // Montados no front a partir das rotas do catálogo (features/catalog).

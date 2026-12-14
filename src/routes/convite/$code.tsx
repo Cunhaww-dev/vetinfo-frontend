@@ -7,7 +7,7 @@ import {
   Stethoscope,
   TimerOff,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { sessionQuery, useSignOut } from '@/features/auth/hooks'
 import { previewInvite, type InvitePreview } from '@/features/invites/api'
@@ -90,6 +90,8 @@ function InviteCard({
 }) {
   const { data: user, isPending } = useQuery(sessionQuery)
   const accept = useAcceptInvite()
+  // Convite de dono: o tutor confirma que o pet é dele antes de aceitar
+  const [confirmed, setConfirmed] = useState(false)
   const signOut = useSignOut()
   const navigate = useNavigate()
   const forOwner = preview.kind === 'owner'
@@ -101,21 +103,27 @@ function InviteCard({
     savePendingInvite({ code, kind: preview.kind, petName: pet })
 
   const onAccept = () =>
-    accept.mutate(code, {
-      onSuccess: ({ patientId }) =>
-        forOwner
-          ? navigate({ to: '/tutor/pets/$petId', params: { petId: patientId } })
-          : navigate({
-              to: '/patients/$patientId',
-              params: { patientId },
-            }),
-    })
+    accept.mutate(
+      { code, confirm: forOwner && confirmed },
+      {
+        onSuccess: ({ patientId }) =>
+          forOwner
+            ? navigate({
+                to: '/tutor/pets/$petId',
+                params: { petId: patientId },
+              })
+            : navigate({
+                to: '/patients/$patientId',
+                params: { patientId },
+              }),
+      },
+    )
 
   return (
     <Card icon={forOwner ? <HeartHandshake /> : <Stethoscope />}>
       <h1 className="text-[22px] leading-tight font-extrabold tracking-tight">
         {forOwner
-          ? `Você foi convidado para cuidar do ${pet}`
+          ? `Este é o seu pet, o ${pet}?`
           : `Acesso ao prontuário do ${pet}`}
       </h1>
       <p className="text-muted-foreground mt-2 text-sm">
@@ -125,9 +133,9 @@ function InviteCard({
             {preview.createdBy.crmv &&
               ` (${formatCrmv(preview.createdBy.crmv)})`}{' '}
             cadastrou o {pet} ({preview.patient.species},{' '}
-            {preview.patient.breed}). Com a conta de tutor, você vê os
-            atendimentos, as vacinas e os remédios dele, e escolhe quais
-            veterinários têm acesso.
+            {preview.patient.breed}) e convidou você para ser o tutor dele. Com
+            a conta de tutor, você vê os atendimentos, as vacinas e os remédios
+            dele, e escolhe quais veterinários têm acesso.
           </>
         ) : (
           <>
@@ -138,6 +146,12 @@ function InviteCard({
           </>
         )}
       </p>
+      {forOwner && preview.sentTo && (
+        <p className="bg-brand-50 text-brand-700 mt-3 rounded-lg px-3.5 py-2.5 text-[13px]">
+          O convite foi para <strong>{preview.sentTo}</strong>. Entre ou crie a
+          conta de tutor com esse e-mail.
+        </p>
+      )}
       <p className="text-muted-foreground mt-2 text-xs">
         Vale até {formatDateTime(preview.expiresAt)}, uma vez só.
       </p>
@@ -167,10 +181,31 @@ function InviteCard({
             </Button>
           )
         ) : user.type === rightType ? (
-          <Button size="lg" onClick={onAccept} disabled={accept.isPending}>
-            {accept.isPending && <Loader2 className="animate-spin" />}
-            {forOwner ? `Aceitar e cuidar do ${pet}` : 'Aceitar o acesso'}
-          </Button>
+          <>
+            {forOwner && (
+              <label className="border-input has-checked:border-brand-500 has-checked:bg-brand-100/50 has-focus-visible:ring-ring/50 flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-[13px] transition-colors has-focus-visible:ring-3">
+                <input
+                  type="checkbox"
+                  checked={confirmed}
+                  onChange={(e) => setConfirmed(e.target.checked)}
+                  className="accent-brand-500 mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  Confirmo que o {pet} é meu e aceito que{' '}
+                  {preview.createdBy.name} continue vendo o histórico dele.
+                  Posso tirar esse acesso quando quiser.
+                </span>
+              </label>
+            )}
+            <Button
+              size="lg"
+              onClick={onAccept}
+              disabled={accept.isPending || (forOwner && !confirmed)}
+            >
+              {accept.isPending && <Loader2 className="animate-spin" />}
+              {forOwner ? `Sim, o ${pet} é meu` : 'Aceitar o acesso'}
+            </Button>
+          </>
         ) : (
           <>
             <p className="bg-warning-light text-warning-dark rounded-lg px-3.5 py-2.5 text-[13px]">

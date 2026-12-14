@@ -14,8 +14,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Cadastra um veterinário
-         * @description `professional` exige CRMV: UF + 1 a 6 números, com `S` no fim na inscrição secundária (ex.: `RJ54321`, `SP1234S`). `student` entra sem CRMV.
+         * Cadastra uma conta e envia o e-mail de confirmação
+         * @description `professional` exige CRMV: UF + 1 a 6 números, com `S` no fim na inscrição secundária (ex.: `RJ54321`, `SP1234S`). `student` e `guardian` entram sem CRMV.
+         *
+         *     Não faz login. A conta nasce com o e-mail sem confirmar, e o login responde 403 `EMAIL_NOT_VERIFIED` até a pessoa clicar no link do e-mail. O link abre `/verify-email?token=...` no front. Com `returnTo` (ex.: `/convite/K7MXQ2PA9R`), o link leva `next` com esse caminho.
          */
         post: operations["registerUser"];
         delete?: never;
@@ -989,7 +991,7 @@ export interface paths {
         put?: never;
         /**
          * O vet convida o tutor para ser o dono do pet
-         * @description Qualquer vet com acesso ao pet convida. O convite novo revoga o anterior. O tutor abre o link (ou lê o QR), cria a conta de tutor e aceita.
+         * @description Qualquer vet com acesso ao pet convida. O convite novo revoga o anterior. O convite vai por e-mail para o tutor cadastrado no pet, e só a conta com esse e-mail aceita.
          */
         post: operations["createOwnerInvite"];
         delete?: never;
@@ -1049,9 +1051,101 @@ export interface paths {
         put?: never;
         /**
          * Aceita o convite
-         * @description owner: só a conta de tutor aceita, e vira dona do pet. vet: só a conta de vet (profissional) aceita, e ganha acesso ao pet. O convite serve uma vez.
+         * @description owner: só a conta de tutor com o e-mail do convite aceita, e só com confirm = true (o tutor confirma que o pet é dele e aceita o acesso do vet). Ela vira dona do pet. vet: só a conta de vet (profissional) aceita, e ganha acesso ao pet. O convite serve uma vez.
          */
         post: operations["acceptInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os pedidos que o vet fez */
+        get: operations["listSentAccessRequests"];
+        put?: never;
+        /**
+         * O vet pede para ver os pets de um tutor
+         * @description O pedido vai por e-mail para o tutor e fica guardado pelo e-mail. A resposta é igual com ou sem conta nesse e-mail. O pedido repetido devolve o mesmo, sem outro e-mail.
+         */
+        post: operations["requestAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/access-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** O vet cancela o pedido sem resposta */
+        delete: operations["cancelAccessRequest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/access-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os pedidos sem resposta para o e-mail do tutor */
+        get: operations["listReceivedAccessRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/access-requests/{requestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * O tutor aprova e escolhe os pets
+         * @description O vet passa a ver os pets escolhidos. O tutor vê e tira o acesso na aba Veterinários do pet.
+         */
+        post: operations["approveAccessRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/access-requests/{requestId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O tutor recusa o pedido */
+        post: operations["declineAccessRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2023,6 +2117,56 @@ export interface components {
             code: string;
             /** Format: date-time */
             expiresAt: string;
+            /**
+             * Format: email
+             * @description Só no convite de dono: o e-mail do tutor que recebeu o convite
+             * @example marina@exemplo.com
+             */
+            sentTo?: string;
+        };
+        AccessRequest: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: email
+             * @example marina@exemplo.com
+             */
+            guardianEmail: string;
+            message: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "declined" | "cancelled";
+            /** Format: date-time */
+            createdAt: string;
+            decidedAt: string | null;
+        };
+        ReceivedAccessRequest: {
+            /**
+             * Format: uuid
+             * @example 8641c516-3785-4f9f-bb2d-5a74479ce583
+             */
+            id: string;
+            /**
+             * Format: email
+             * @example marina@exemplo.com
+             */
+            guardianEmail: string;
+            message: string | null;
+            /** @enum {string} */
+            status: "pending" | "approved" | "declined" | "cancelled";
+            /** Format: date-time */
+            createdAt: string;
+            decidedAt: string | null;
+            vet: {
+                /** @example Dra. Ana Souza */
+                name: string;
+                crmv: string | null;
+                clinic: string | null;
+                city: string | null;
+                state: string | null;
+            };
         };
         PetRecord: {
             visits: {
@@ -2199,6 +2343,7 @@ export interface operations {
                     /** @enum {string} */
                     type: "professional" | "student" | "guardian";
                     crmv?: string | null;
+                    returnTo?: string | null;
                 };
             };
         };
@@ -5693,6 +5838,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description O pet não tem tutor com e-mail (GUARDIAN_EMAIL_REQUIRED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     createVetInvite: {
@@ -5783,6 +5937,11 @@ export interface operations {
                             /** @example SP12345 */
                             crmv: string | null;
                         };
+                        /**
+                         * @description Convite de dono: o e-mail que recebeu, com parte escondida. O tutor entra com ele
+                         * @example ma***@exemplo.com
+                         */
+                        sentTo: string | null;
                     };
                 };
             };
@@ -5815,7 +5974,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Convite de dono: true = "este pet é meu e aceito o acesso do vet" */
+                    confirm?: boolean;
+                };
+            };
+        };
         responses: {
             /** @description O que o convite fez */
             200: {
@@ -5846,7 +6012,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description O tipo da conta não aceita este convite (WRONG_ACCOUNT_TYPE) */
+            /** @description O tipo da conta não aceita este convite (WRONG_ACCOUNT_TYPE) ou o convite foi para outro e-mail (INVITE_EMAIL_MISMATCH) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5875,6 +6041,287 @@ export interface operations {
             };
             /** @description Convite não existe (INVITE_NOT_FOUND, 404) ou já foi usado, revogado ou venceu (INVITE_NOT_AVAILABLE, 410) */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Falta confirmar o pet (INVITE_CONFIRMATION_REQUIRED) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listSentAccessRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os pedidos, do mais novo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    requestAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    email: string;
+                    message?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description O pedido */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequest"];
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de vet (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Pedidos demais sem resposta (TOO_MANY_PENDING_REQUESTS) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    cancelAccessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pedido não existe, não é desta conta ou já teve resposta (ACCESS_REQUEST_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listReceivedAccessRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Os pedidos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedAccessRequest"][];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A conta não é de tutor (WRONG_ACCOUNT_TYPE) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    approveAccessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    patientIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Os pets liberados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        patientIds: string[];
+                    };
+                };
+            };
+            /** @description Corpo fora do formato (VALIDATION_ERROR) ou JSON quebrado (INVALID_JSON) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pedido não existe, não é desta conta ou já teve resposta (ACCESS_REQUEST_NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Algum pet não é do tutor (INVALID_PET_SELECTION) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    declineAccessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recusado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sem sessão (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description O pedido não existe, não é desta conta ou já teve resposta (ACCESS_REQUEST_NOT_FOUND) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
