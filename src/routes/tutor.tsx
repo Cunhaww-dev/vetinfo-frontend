@@ -1,8 +1,16 @@
-import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router'
-import { HeartHandshake, LogOut } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  redirect,
+  useLocation,
+} from '@tanstack/react-router'
+import { HeartHandshake, KeyRound, LogOut, PawPrint } from 'lucide-react'
 import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { sessionQuery, useCurrentUser, useSignOut } from '@/features/auth/hooks'
+import { receivedRequestsQuery } from '@/features/access-requests/hooks'
 import { getPendingInvite } from '@/features/invites/pending-invite'
 
 // A área do tutor: sem a sidebar da clínica. Só a conta de tutor entra.
@@ -19,9 +27,17 @@ export const Route = createFileRoute('/tutor')({
   component: TutorLayout,
 })
 
+// O menu do tutor. O link ativo fica verde.
+const navClass =
+  'text-muted-foreground hover:bg-muted hover:text-foreground data-[status=active]:bg-brand-100 data-[status=active]:text-brand-700 flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors'
+
 function TutorLayout() {
   const user = useCurrentUser()
   const signOut = useSignOut()
+  // O número de pedidos sem resposta aparece no menu
+  const { data: requests } = useQuery(receivedRequestsQuery)
+  const pending = requests?.length ?? 0
+  const onRequests = useLocation().pathname.startsWith('/tutor/pedidos')
 
   return (
     <div className="bg-background min-h-svh">
@@ -47,6 +63,29 @@ function TutorLayout() {
             </Button>
           </div>
         </div>
+        <nav
+          aria-label="Menu do tutor"
+          className="mx-auto flex max-w-4xl gap-1 overflow-x-auto px-4 pb-2 md:px-6"
+        >
+          <Link
+            to="/tutor"
+            // Na tela de pedidos, só o /tutor exato acende. Nos pets, acende.
+            activeOptions={{ exact: onRequests }}
+            className={navClass}
+          >
+            <PawPrint className="size-4" />
+            Meus pets
+          </Link>
+          <Link to="/tutor/pedidos" className={navClass}>
+            <KeyRound className="size-4" />
+            Pedidos de acesso
+            {pending > 0 && (
+              <span className="bg-error flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white">
+                {pending}
+              </span>
+            )}
+          </Link>
+        </nav>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6 md:px-6 md:py-8">
         <Outlet />

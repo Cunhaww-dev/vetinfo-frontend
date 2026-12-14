@@ -85,6 +85,15 @@ const MESSAGES: Record<string, string> = {
   INVITE_NOT_AVAILABLE:
     'Este código não vale mais: ele venceu ou já foi usado. Peça um novo.',
   PATIENT_ALREADY_OWNED: 'Este pet já tem um tutor com conta no VetInfo.',
+  GUARDIAN_EMAIL_REQUIRED:
+    'Cadastre o tutor com e-mail neste paciente antes de convidar. O convite vai para esse e-mail.',
+  INVITE_EMAIL_MISMATCH:
+    'Este convite foi para outro e-mail. Entre com a conta do e-mail que recebeu o convite.',
+  INVITE_CONFIRMATION_REQUIRED: 'Confirme que este pet é seu para aceitar.',
+  ACCESS_REQUEST_NOT_FOUND: 'Este pedido não existe mais ou já foi respondido.',
+  TOO_MANY_PENDING_REQUESTS:
+    'Você tem muitos pedidos sem resposta. Cancele alguns antes de pedir de novo.',
+  INVALID_PET_SELECTION: 'Escolha um ou mais pets seus.',
   ACCESS_NOT_FOUND: 'Este acesso não existe ou já foi tirado.',
 }
 

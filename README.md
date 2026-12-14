@@ -28,6 +28,14 @@ locally too.
   late ones
 - Send attachments (PDF or image) to a visit, and add a photo to the patient
 - Register the guardian consent for study, and revoke it
+- Invite the guardian to own a pet. The invite goes to the guardian email, and
+  the guardian must confirm "Este é o seu pet?" before the pet moves to their
+  account. Another account can't accept it
+- Ask a guardian for access to their pets, by email ("Pedidos de acesso"). The
+  guardian picks which pets the vet can see, or says no
+- Guardian area with a menu: my pets and access requests (with a counter)
+- If you log in with another account in another tab, the open tabs reload with
+  the new account, so a tab never talks to the API as the wrong account
 - Create a read only code for the guardian or for study. The person opens the
   record at `/s/:code`, without login, and you see each access
 - Find the last patients you saw in the sidebar
@@ -119,11 +127,13 @@ backend only accepts login from this port.
 | `/shares`                  | Share codes                                                     |
 | `/shares/new`              | New share code                                                  |
 | `/shares/:id`              | Code, link and access log                                       |
+| `/access-requests`         | Access requests the vet sent to guardians                       |
 | `/s` and `/s/:code`        | Public page to open a shared record (no login)                  |
 | `/convite/:code`           | Public page to accept an invite                                 |
 | `/tutor`                   | Guardian area: my pets                                          |
 | `/tutor/pets/new`          | The guardian registers a pet                                    |
 | `/tutor/pets/:id`          | Visit summary, vets with access and change history              |
+| `/tutor/pedidos`           | Access requests from vets: pick the pets, approve or decline    |
 
 Guardians, patients and visits also have an `/edit` screen.
 

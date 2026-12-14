@@ -20,11 +20,16 @@ import {
   type RegisterInput,
   type SignInInput,
 } from './api'
+import { rememberSessionUser } from '@/lib/session-sync'
 
 // A mesma configuração serve para o hook e para o guarda da rota (_app.tsx).
 export const sessionQuery = queryOptions({
   queryKey: ['session'],
-  queryFn: getSession,
+  queryFn: async () => {
+    const user = await getSession()
+    rememberSessionUser(user?.id ?? null) // avisa as outras abas
+    return user
+  },
   staleTime: 5 * 60_000,
 })
 

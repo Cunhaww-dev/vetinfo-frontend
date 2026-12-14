@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import {
   House,
+  KeyRound,
   PawPrint,
   Share2,
   Stethoscope,
@@ -68,6 +69,12 @@ const NAV_ITEMS: NavItem[] = [
     to: '/shares',
     icon: Share2,
     paths: ['/shares'],
+  },
+  {
+    label: 'Pedidos de acesso',
+    to: '/access-requests',
+    icon: KeyRound,
+    paths: ['/access-requests'],
   },
 ]
 
