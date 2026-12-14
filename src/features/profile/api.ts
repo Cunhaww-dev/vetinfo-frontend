@@ -31,6 +31,18 @@ export const changeProfilePhoto = (file: File | null) => {
   return api<User>('/users/me/photo', { method: 'PUT', body })
 }
 
+// Rota do better-auth: como a pessoa pode entrar. "credential" = tem senha.
+export const listLoginMethods = async () => {
+  const accounts = await api<{ providerId: string }[]>(
+    '/api/auth/list-accounts',
+  )
+  return accounts.map(({ providerId }) => providerId)
+}
+
+// Quem entrou pelo Google cria a primeira senha (não pede a atual)
+export const setPassword = (newPassword: string) =>
+  api<null>('/users/me/password', { method: 'POST', body: { newPassword } })
+
 // Rota do better-auth. revokeOtherSessions: quem estava logado em outro
 // aparelho precisa entrar de novo com a senha nova.
 export const changePassword = (input: PasswordInput) =>

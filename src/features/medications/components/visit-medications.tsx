@@ -1,3 +1,4 @@
+import { useIsMine } from '@/features/auth/hooks'
 import { Link } from '@tanstack/react-router'
 import { FileText, Pill, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -23,6 +24,8 @@ export const VisitMedications = ({
   visitId,
   finished,
 }: VisitMedicationsProps) => {
+  // Só quem receitou suspende o remédio
+  const isMine = useIsMine()
   const medications = useVisitMedications(visitId)
   const [open, setOpen] = useState(false)
   // undefined = prescrição nova
@@ -79,7 +82,9 @@ export const VisitMedications = ({
               onEdit={finished ? undefined : () => openForm(medication)}
               onDelete={finished ? undefined : () => setDeleting(medication)}
               onStop={
-                canStop(medication) ? () => setStopping(medication) : undefined
+                canStop(medication) && isMine(medication.userId)
+                  ? () => setStopping(medication)
+                  : undefined
               }
             />
           ))}

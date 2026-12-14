@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { NotFound } from '@/components/not-found'
 import { RouteError } from '@/components/route-error'
 import { queryClient } from '@/lib/query-client'
+import { watchSessionUser } from '@/lib/session-sync'
 import { routeTree } from './routeTree.gen'
 import './index.css'
 
@@ -18,6 +19,9 @@ try {
 } catch {
   // Sem acesso ao localStorage (aba anônima): não tem nada para limpar
 }
+
+// Outra aba entrou com outra conta: esta aba recarrega com a conta nova
+watchSessionUser()
 
 const router = createRouter({
   routeTree,

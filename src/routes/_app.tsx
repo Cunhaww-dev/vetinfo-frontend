@@ -10,6 +10,7 @@ import { UserMenu } from '@/components/layout/user-menu'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { sessionQuery } from '@/features/auth/hooks'
+import { getPendingInvite } from '@/features/invites/pending-invite'
 
 // O "_" no nome deixa a rota sem URL própria. Ela só embrulha as telas
 // logadas com a sidebar e confere a sessão antes de abrir qualquer uma.
@@ -17,6 +18,14 @@ export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context }) => {
     const user = await context.queryClient.ensureQueryData(sessionQuery)
     if (!user) throw redirect({ to: '/login' })
+    // Conta do Google que ainda não escolheu estudante ou profissional
+    if (!user.typeConfirmedAt) throw redirect({ to: '/welcome' })
+    // Abriu um convite antes de entrar: volta para ele
+    const invite = getPendingInvite()
+    if (invite)
+      throw redirect({ to: '/convite/$code', params: { code: invite.code } })
+    // O tutor tem a área dele, sem as telas da clínica
+    if (user.type === 'guardian') throw redirect({ to: '/tutor' })
   },
   component: AppLayout,
 })

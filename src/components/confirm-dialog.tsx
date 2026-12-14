@@ -17,6 +17,8 @@ interface ConfirmDeleteDialogProps {
   isPending: boolean
   error: Error | null
   onConfirm: () => void
+  // O texto do botão vermelho. Padrão: "Apagar"
+  confirmLabel?: string
 }
 
 // Confirmação antes de apagar. O back faz soft delete: o registro some do
@@ -29,6 +31,7 @@ export const ConfirmDeleteDialog = ({
   isPending,
   error,
   onConfirm,
+  confirmLabel = 'Apagar',
 }: ConfirmDeleteDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="sm:max-w-md">
@@ -53,7 +56,7 @@ export const ConfirmDeleteDialog = ({
         </Button>
         <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
           {isPending && <Loader2 className="animate-spin" />}
-          Apagar
+          {confirmLabel}
         </Button>
       </DialogFooter>
     </DialogContent>

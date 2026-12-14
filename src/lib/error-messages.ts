@@ -2,6 +2,12 @@
 // O front mostra a mensagem em português pelo `code`.
 const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: 'E-mail ou senha incorretos.',
+  // Do better-auth: confirmação de e-mail e troca de senha pelo link
+  EMAIL_NOT_VERIFIED:
+    'Confirme o seu e-mail antes de entrar. Mandamos um link novo para a sua caixa de entrada.',
+  INVALID_TOKEN: 'Este link não vale mais. Peça um novo.',
+  TOKEN_EXPIRED: 'Este link venceu. Peça um novo.',
+  EMAIL_ALREADY_VERIFIED: 'Este e-mail já está confirmado. Entre com a senha.',
   UNAUTHORIZED: 'Sua sessão expirou. Entre de novo.',
   EMAIL_ALREADY_IN_USE: 'Este e-mail já está cadastrado.',
   CRMV_REQUIRED_FOR_PROFESSIONAL:
@@ -9,6 +15,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_CRMV_FORMAT:
     'CRMV inválido. Use a UF e até 6 números, por exemplo SP 12345.',
   CRMV_ALREADY_ACTIVATED: 'Seu CRMV já está ativo.',
+  TYPE_ALREADY_CONFIRMED: 'Você já escolheu o tipo da conta.',
+  PASSWORD_ALREADY_SET: 'Sua conta já tem senha. Use "Trocar a senha".',
   USER_NOT_FOUND: 'Usuário não encontrado.',
   INVALID_PROFILE: 'Confira o nome (3 letras ou mais) e a UF.',
   // Do better-auth, na troca de senha
@@ -71,6 +79,22 @@ const MESSAGES: Record<string, string> = {
   INVALID_SHARE_GUARDIAN: 'O código do tutor precisa do tutor escolhido.',
   INVALID_SHARE_EXPIRATION: 'O prazo do código vai de agora até 90 dias.',
   VALIDATION_ERROR: 'Confira os campos do formulário.',
+  NOT_THE_AUTHOR: 'Só quem escreveu este registro pode mudar.',
+  WRONG_ACCOUNT_TYPE: 'O tipo da sua conta não faz isso.',
+  INVITE_NOT_FOUND: 'Código não encontrado. Confira as letras e os números.',
+  INVITE_NOT_AVAILABLE:
+    'Este código não vale mais: ele venceu ou já foi usado. Peça um novo.',
+  PATIENT_ALREADY_OWNED: 'Este pet já tem um tutor com conta no VetInfo.',
+  GUARDIAN_EMAIL_REQUIRED:
+    'Cadastre o tutor com e-mail neste paciente antes de convidar. O convite vai para esse e-mail.',
+  INVITE_EMAIL_MISMATCH:
+    'Este convite foi para outro e-mail. Entre com a conta do e-mail que recebeu o convite.',
+  INVITE_CONFIRMATION_REQUIRED: 'Confirme que este pet é seu para aceitar.',
+  ACCESS_REQUEST_NOT_FOUND: 'Este pedido não existe mais ou já foi respondido.',
+  TOO_MANY_PENDING_REQUESTS:
+    'Você tem muitos pedidos sem resposta. Cancele alguns antes de pedir de novo.',
+  INVALID_PET_SELECTION: 'Escolha um ou mais pets seus.',
+  ACCESS_NOT_FOUND: 'Este acesso não existe ou já foi tirado.',
 }
 
 export const errorMessage = (code: string) =>

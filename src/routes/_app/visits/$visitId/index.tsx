@@ -14,6 +14,7 @@ import { visitVaccinesQuery } from '@/features/vaccines/hooks'
 import { FinishVisitBar } from '@/features/visits/components/finish-visit-bar'
 import { VisitDetails } from '@/features/visits/components/visit-details'
 import { useVisit, visitQuery } from '@/features/visits/hooks'
+import { useIsMine } from '@/features/auth/hooks'
 import { pageTitle } from '@/lib/page-title'
 
 export const Route = createFileRoute('/_app/visits/$visitId/')({
@@ -45,14 +46,16 @@ function VisitPage() {
     { label: `Atendimento de ${formatDate(visit.visitedAt)}` },
   ])
 
-  const finished = Boolean(visit.finishedAt)
+  // O atendimento de outro vet só se lê: só o autor muda o que ele escreveu
+  const isMine = useIsMine()(visit.userId)
+  const locked = Boolean(visit.finishedAt) || !isMine
   const vaccines = (
     <VisitVaccines
       visitId={visitId}
       visitedAt={visit.visitedAt}
       patientId={patientId}
       birthDate={patient.birthDate}
-      finished={finished}
+      finished={locked}
     />
   )
   // Na vacinação, as vacinas vêm logo depois dos sinais vitais, e não tem medicação
@@ -66,12 +69,12 @@ function VisitPage() {
       {isVaccination ? (
         vaccines
       ) : (
-        <VisitMedications visitId={visitId} finished={finished} />
+        <VisitMedications visitId={visitId} finished={locked} />
       )}
       {!isVaccination && vaccines}
-      <VisitAttachments visitId={visitId} />
+      <VisitAttachments visitId={visitId} readOnly={!isMine} />
       {/* O último passo, depois de tudo: só no atendimento em andamento */}
-      {!finished && <FinishVisitBar visit={visit} />}
+      {!locked && <FinishVisitBar visit={visit} />}
     </div>
   )
 }

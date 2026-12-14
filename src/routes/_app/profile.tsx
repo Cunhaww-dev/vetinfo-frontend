@@ -10,7 +10,11 @@ import { PasswordForm } from '@/features/profile/components/password-form'
 import { ProfileAbout } from '@/features/profile/components/profile-about'
 import { ProfileCover } from '@/features/profile/components/profile-cover'
 import { ProfileForm } from '@/features/profile/components/profile-form'
-import { profileQuery, useProfile } from '@/features/profile/hooks'
+import {
+  loginMethodsQuery,
+  profileQuery,
+  useProfile,
+} from '@/features/profile/hooks'
 import { quickVisitRecentQuery } from '@/features/visits/hooks'
 import { formatDate } from '@/lib/format'
 import { pageTitle } from '@/lib/page-title'
@@ -30,6 +34,7 @@ export const Route = createFileRoute('/_app/profile')({
       queryClient.fetchQuery(patientsQuery),
       queryClient.fetchQuery(guardiansQuery),
       queryClient.prefetchQuery(quickVisitRecentQuery),
+      queryClient.prefetchQuery(loginMethodsQuery),
     ]),
   head: () => pageTitle('Meu perfil'),
   component: ProfilePage,

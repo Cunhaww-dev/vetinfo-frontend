@@ -10,12 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TutorRouteImport } from './routes/tutor'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAccessRequestsRouteImport } from './routes/_app/access-requests'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
+import { Route as ConviteCodeRouteImport } from './routes/convite/$code'
 import { Route as SIndexRouteImport } from './routes/s/index'
 import { Route as SCodeRouteImport } from './routes/s/$code'
+import { Route as TutorIndexRouteImport } from './routes/tutor/index'
+import { Route as TutorPedidosRouteImport } from './routes/tutor/pedidos'
 import { Route as AppGuardiansIndexRouteImport } from './routes/_app/guardians/index'
 import { Route as AppGuardiansNewRouteImport } from './routes/_app/guardians/new'
 import { Route as AppPatientsIndexRouteImport } from './routes/_app/patients/index'
@@ -25,6 +34,8 @@ import { Route as AppSharesShareIdRouteImport } from './routes/_app/shares/$shar
 import { Route as AppSharesNewRouteImport } from './routes/_app/shares/new'
 import { Route as AppVisitsIndexRouteImport } from './routes/_app/visits/index'
 import { Route as AppVisitsNewRouteImport } from './routes/_app/visits/new'
+import { Route as TutorPetsPetIdRouteImport } from './routes/tutor/pets/$petId'
+import { Route as TutorPetsNewRouteImport } from './routes/tutor/pets/new'
 import { Route as AppGuardiansGuardianIdIndexRouteImport } from './routes/_app/guardians/$guardianId/index'
 import { Route as AppGuardiansGuardianIdEditRouteImport } from './routes/_app/guardians/$guardianId/edit'
 import { Route as AppPatientsPatientIdIndexRouteImport } from './routes/_app/patients/$patientId/index'
@@ -40,6 +51,11 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -50,15 +66,45 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutorRoute = TutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccessRequestsRoute = AppAccessRequestsRouteImport.update({
+  id: '/access-requests',
+  path: '/access-requests',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => AppRoute,
+} as any)
+const ConviteCodeRoute = ConviteCodeRouteImport.update({
+  id: '/convite/$code',
+  path: '/convite/$code',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SIndexRoute = SIndexRouteImport.update({
   id: '/s/',
@@ -69,6 +115,16 @@ const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TutorIndexRoute = TutorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TutorRoute,
+} as any)
+const TutorPedidosRoute = TutorPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => TutorRoute,
 } as any)
 const AppGuardiansIndexRoute = AppGuardiansIndexRouteImport.update({
   id: '/guardians/',
@@ -114,6 +170,16 @@ const AppVisitsNewRoute = AppVisitsNewRouteImport.update({
   id: '/visits/new',
   path: '/visits/new',
   getParentRoute: () => AppRoute,
+} as any)
+const TutorPetsPetIdRoute = TutorPetsPetIdRouteImport.update({
+  id: '/pets/$petId',
+  path: '/pets/$petId',
+  getParentRoute: () => TutorRoute,
+} as any)
+const TutorPetsNewRoute = TutorPetsNewRouteImport.update({
+  id: '/pets/new',
+  path: '/pets/new',
+  getParentRoute: () => TutorRoute,
 } as any)
 const AppGuardiansGuardianIdIndexRoute =
   AppGuardiansGuardianIdIndexRouteImport.update({
@@ -175,16 +241,27 @@ const AppPatientsPatientIdVisitsNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/tutor': typeof TutorRouteWithChildren
+  '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
+  '/access-requests': typeof AppAccessRequestsRoute
   '/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/tutor/pedidos': typeof TutorPedidosRoute
   '/s/': typeof SIndexRoute
+  '/tutor/': typeof TutorIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
   '/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/guardians/': typeof AppGuardiansIndexRoute
   '/patients/': typeof AppPatientsIndexRoute
   '/shares/': typeof AppSharesIndexRoute
@@ -201,17 +278,27 @@ export interface FileRoutesByFullPath {
   '/patients/$patientId/visits/new': typeof AppPatientsPatientIdVisitsNewRoute
 }
 export interface FileRoutesByTo {
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
+  '/access-requests': typeof AppAccessRequestsRoute
   '/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/tutor/pedidos': typeof TutorPedidosRoute
   '/': typeof AppIndexRoute
   '/s': typeof SIndexRoute
+  '/tutor': typeof TutorIndexRoute
   '/guardians/new': typeof AppGuardiansNewRoute
   '/patients/new': typeof AppPatientsNewRoute
   '/shares/$shareId': typeof AppSharesShareIdRoute
   '/shares/new': typeof AppSharesNewRoute
   '/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/guardians': typeof AppGuardiansIndexRoute
   '/patients': typeof AppPatientsIndexRoute
   '/shares': typeof AppSharesIndexRoute
@@ -230,17 +317,28 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/tutor': typeof TutorRouteWithChildren
+  '/verify-email': typeof VerifyEmailRoute
+  '/welcome': typeof WelcomeRoute
+  '/_app/access-requests': typeof AppAccessRequestsRoute
   '/_app/profile': typeof AppProfileRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/s/$code': typeof SCodeRoute
+  '/tutor/pedidos': typeof TutorPedidosRoute
   '/_app/': typeof AppIndexRoute
   '/s/': typeof SIndexRoute
+  '/tutor/': typeof TutorIndexRoute
   '/_app/guardians/new': typeof AppGuardiansNewRoute
   '/_app/patients/new': typeof AppPatientsNewRoute
   '/_app/shares/$shareId': typeof AppSharesShareIdRoute
   '/_app/shares/new': typeof AppSharesNewRoute
   '/_app/visits/new': typeof AppVisitsNewRoute
+  '/tutor/pets/$petId': typeof TutorPetsPetIdRoute
+  '/tutor/pets/new': typeof TutorPetsNewRoute
   '/_app/guardians/': typeof AppGuardiansIndexRoute
   '/_app/patients/': typeof AppPatientsIndexRoute
   '/_app/shares/': typeof AppSharesIndexRoute
@@ -260,16 +358,27 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/register'
+    | '/reset-password'
+    | '/tutor'
+    | '/verify-email'
+    | '/welcome'
+    | '/access-requests'
     | '/profile'
+    | '/convite/$code'
     | '/s/$code'
+    | '/tutor/pedidos'
     | '/s/'
+    | '/tutor/'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
     | '/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/guardians/'
     | '/patients/'
     | '/shares/'
@@ -286,17 +395,27 @@ export interface FileRouteTypes {
     | '/patients/$patientId/visits/new'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/forgot-password'
     | '/login'
     | '/register'
+    | '/reset-password'
+    | '/verify-email'
+    | '/welcome'
+    | '/access-requests'
     | '/profile'
+    | '/convite/$code'
     | '/s/$code'
+    | '/tutor/pedidos'
     | '/'
     | '/s'
+    | '/tutor'
     | '/guardians/new'
     | '/patients/new'
     | '/shares/$shareId'
     | '/shares/new'
     | '/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/guardians'
     | '/patients'
     | '/shares'
@@ -314,17 +433,28 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/forgot-password'
     | '/login'
     | '/register'
+    | '/reset-password'
+    | '/tutor'
+    | '/verify-email'
+    | '/welcome'
+    | '/_app/access-requests'
     | '/_app/profile'
+    | '/convite/$code'
     | '/s/$code'
+    | '/tutor/pedidos'
     | '/_app/'
     | '/s/'
+    | '/tutor/'
     | '/_app/guardians/new'
     | '/_app/patients/new'
     | '/_app/shares/$shareId'
     | '/_app/shares/new'
     | '/_app/visits/new'
+    | '/tutor/pets/$petId'
+    | '/tutor/pets/new'
     | '/_app/guardians/'
     | '/_app/patients/'
     | '/_app/shares/'
@@ -343,8 +473,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  TutorRoute: typeof TutorRouteWithChildren
+  VerifyEmailRoute: typeof VerifyEmailRoute
+  WelcomeRoute: typeof WelcomeRoute
+  ConviteCodeRoute: typeof ConviteCodeRoute
   SCodeRoute: typeof SCodeRoute
   SIndexRoute: typeof SIndexRoute
 }
@@ -356,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -372,11 +515,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutor': {
+      id: '/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof TutorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/access-requests': {
+      id: '/_app/access-requests'
+      path: '/access-requests'
+      fullPath: '/access-requests'
+      preLoaderRoute: typeof AppAccessRequestsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/profile': {
@@ -385,6 +563,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/profile'
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/convite/$code': {
+      id: '/convite/$code'
+      path: '/convite/$code'
+      fullPath: '/convite/$code'
+      preLoaderRoute: typeof ConviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/s/': {
       id: '/s/'
@@ -399,6 +584,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$code'
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/tutor/': {
+      id: '/tutor/'
+      path: '/'
+      fullPath: '/tutor/'
+      preLoaderRoute: typeof TutorIndexRouteImport
+      parentRoute: typeof TutorRoute
+    }
+    '/tutor/pedidos': {
+      id: '/tutor/pedidos'
+      path: '/pedidos'
+      fullPath: '/tutor/pedidos'
+      preLoaderRoute: typeof TutorPedidosRouteImport
+      parentRoute: typeof TutorRoute
     }
     '/_app/guardians/': {
       id: '/_app/guardians/'
@@ -462,6 +661,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/visits/new'
       preLoaderRoute: typeof AppVisitsNewRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/tutor/pets/$petId': {
+      id: '/tutor/pets/$petId'
+      path: '/pets/$petId'
+      fullPath: '/tutor/pets/$petId'
+      preLoaderRoute: typeof TutorPetsPetIdRouteImport
+      parentRoute: typeof TutorRoute
+    }
+    '/tutor/pets/new': {
+      id: '/tutor/pets/new'
+      path: '/pets/new'
+      fullPath: '/tutor/pets/new'
+      preLoaderRoute: typeof TutorPetsNewRouteImport
+      parentRoute: typeof TutorRoute
     }
     '/_app/guardians/$guardianId/': {
       id: '/_app/guardians/$guardianId/'
@@ -537,6 +750,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAccessRequestsRoute: typeof AppAccessRequestsRoute
   AppProfileRoute: typeof AppProfileRoute
   AppIndexRoute: typeof AppIndexRoute
   AppGuardiansNewRoute: typeof AppGuardiansNewRoute
@@ -561,6 +775,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAccessRequestsRoute: AppAccessRequestsRoute,
   AppProfileRoute: AppProfileRoute,
   AppIndexRoute: AppIndexRoute,
   AppGuardiansNewRoute: AppGuardiansNewRoute,
@@ -586,10 +801,32 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface TutorRouteChildren {
+  TutorPedidosRoute: typeof TutorPedidosRoute
+  TutorIndexRoute: typeof TutorIndexRoute
+  TutorPetsPetIdRoute: typeof TutorPetsPetIdRoute
+  TutorPetsNewRoute: typeof TutorPetsNewRoute
+}
+
+const TutorRouteChildren: TutorRouteChildren = {
+  TutorPedidosRoute: TutorPedidosRoute,
+  TutorIndexRoute: TutorIndexRoute,
+  TutorPetsPetIdRoute: TutorPetsPetIdRoute,
+  TutorPetsNewRoute: TutorPetsNewRoute,
+}
+
+const TutorRouteWithChildren = TutorRoute._addFileChildren(TutorRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  TutorRoute: TutorRouteWithChildren,
+  VerifyEmailRoute: VerifyEmailRoute,
+  WelcomeRoute: WelcomeRoute,
+  ConviteCodeRoute: ConviteCodeRoute,
   SCodeRoute: SCodeRoute,
   SIndexRoute: SIndexRoute,
 }
